@@ -100,3 +100,37 @@ function drawJunction(s,q,project){
  }
  if(q.secret&&s.x>=-.87)spark(M-2*radius+10,H*Math.min(.43,Math.max(.205,114/innerHeight))-29,16,gold)
 }
+
+function drawLodge(s,q,project){
+ const v=s.course.mountain.vault
+ if(!v)return
+ if(v.save){
+   const hand=M+s.x*U*.76
+   path([M,H*.52,hand,537],null,ink,10)
+   path([M,H*.52,hand,537],null,gold,5)
+   oval(hand,554,15,18,null,ink,9);oval(hand,554,15,18,null,gold,5)
+   label('Jump to grab rope!',H*.45,1,gold)
+   rect(M-90,H*.49,180*v.save/96,9,4,gold)
+   return
+ }
+ if(!v.lodge||!v.loot)return
+ const d=q.start+1360
+ const z=Math.min(W/408,innerHeight<450?2:1.24)
+ for(const side of [-1,1]){
+   const bank=side<0||!v.loot||v.mult===5,active=side===(s.x>0?1:-1)
+   const [x,y,r]=project(d,side*.82)
+   if(d-s.d<260){
+     if(side<0)cabin(x,y,r*.73)
+     else spark(x,y-42*r,34*r,gold)
+   }
+   at(M+side*99*z,H*Math.min(.43,Math.max(.225,120/innerHeight)),z)
+   rect(-93,-33,186,75,16,bank?'#066555':'#81234e',active?gold:white,active?6:3)
+   c.fillStyle=white;c.font='900 21px Arial';c.textAlign='center'
+   const heal=side<0&&s.hearts<3&&s.time>=v.healAt&&v.loot>=300
+   c.fillText(bank?'Bank +'+(v.loot-(heal&&s.x<-.77?300:0))*v.mult:'Carry ×'+Math.min(5,v.mult*2),0,-4,165)
+   c.font='bold 17px Arial'
+   c.fillText(heal?'‹ Far left ♥ −'+300*v.mult:bank?'Keep points':'Crash loses all',0,19,165)
+   rect(-78,26,156*Math.min(1,(d-s.d)/330),5,2,gold)
+   end()
+ }
+}

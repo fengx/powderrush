@@ -296,6 +296,8 @@ function updateHud(s){
   if(s.course.mountain){
     const m=s.course.mountain
     text=Mountain.sites[(m.current||m.sections[0]).k][0]+' · '+Math.round(m.alt)+' m'
+    const v=m.vault
+    if(v&&!watch)put('#combo','◆ '+v.loot+' ×'+v.mult)
     const j=m.current||m.sections[0]
     if(j.choices&&!j.locked)text='Choose · '+Math.ceil((j.start-s.d)/4)+' m'
     else if(j.rank!=null)text=Mountain.sites[j.k][0]+' · Coins ×'+(j.rank+1)
@@ -307,6 +309,10 @@ function updateHud(s){
     else if(s.air&&s.trick)text=s.prepared?'Landing':'Release upright'
     else if(gap)text=s.air?'Over the gap':gap.d-s.d<48?'Jump!':'Gap · '+Math.ceil((gap.d-s.d)/4)+' m'
   }
+  const purse=s.course.mountain?.vault
+  if(purse?.save)text='Jump now!'
+  else if(purse?.lodge)text=!purse.loot?'Empty purse · keep skiing':purse.mult===5?'Maximum · banking':'Lodge · steer to choose'
+  $('#tally').classList.toggle('danger',!!purse&&s.hearts===1)
   put('#status',text)
 }
 function redraw(){

@@ -1,5 +1,6 @@
 // One course unit is 25 cm. Rendering and collisions sample the same cross section.
 const Mountain=(()=>{
+ const stakes=typeof module==='undefined'?Stakes:require('./stakes')
  const forks=typeof module==='undefined'?Junctions:require('./junctions')
  const span=1800
  // Name, half width, amplitude, bends, grade multiplier, shoulder
@@ -23,6 +24,7 @@ const Mountain=(()=>{
    }))
    if(site===null)sections.forEach((q,i)=>forks.setup(q,layout??(seed+7*i)%30))
    const m={sections,api,site,layout,path:[],total,seed,alt:4800}
+   stakes.init(m)
    return m
  }
  function section(m,d){return m.sections[Math.min(m.total-1,Math.max(0,Math.floor(d/span)))]}
@@ -68,6 +70,12 @@ const Mountain=(()=>{
  }
  function impact(s,emit,hurt,name,fall=false){
    if(s.shield||s.immune||s.outcome)return
+   const v=s.course.mountain.vault
+   if(fall&&v&&!v.used&&s.hearts===1&&s.d>1800){
+     v.used=true;v.save=96;s.shield=1.4;s.speed=40
+     emit('warning',{name:'Last chance!'})
+     return
+   }
    hurt()
    s.speed*=.54;s.crash=.52
    emit('crash',{name,fall})

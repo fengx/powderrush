@@ -1,4 +1,5 @@
 const Ski = (() => {
+  const stakes=typeof module==='undefined'?Stakes:require('./stakes')
   const edges=typeof module==='undefined'?Edges:require('./edges')
   const hills=typeof module==='undefined'?Mountain:require('./mountain')
   const modes=typeof module==='undefined'?Modes:require('./modes.js')
@@ -25,6 +26,14 @@ const Ski = (() => {
     function emit(type,data={}){
       s.first[type]??=s.time;s.last[type]=s.time
       s.events.push({type,t:s.time,x:s.x,...data})
+    }
+    const vault=C.mountain?.vault
+    if(vault?.save){
+      if(jump){vault.save=0;s.charge=0;emit('rope',{name:'Rope save!'})}
+      else if(!--vault.save){
+        s.hearts=0;s.outcome='Wipeout!';stakes.settle(s,emit,false,true);emit('lose')
+      }
+      return
     }
     magic.update(s,dt)
     if(!s.powers.freeze)s.worldTime+=dt*s.timeScale
@@ -197,6 +206,7 @@ const Ski = (() => {
     if(!s.outcome)events.update(s,emit)
     if(!s.outcome)modes.update(s,emit)
     if(!s.outcome&&s.d>=C.end)s.outcome=s.failed?'Challenge missed':C.show===4?'Yeti escaped!':s.started?'Avalanche escaped!':'Finish!'
+    if(vault)stakes.update(s,emit,hills.sample(C.mountain.current,s.d))
     if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')
     s.score=modes.score(s)
     if(s.tick%120===0){

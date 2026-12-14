@@ -68,7 +68,7 @@ const Effects=(()=>{
         if(k==='perfect')text='Perfect!'+(s.perfects>1?' ×'+s.perfects:'')
       }
       if(['land','smash','crash','boost'].includes(k))spray(px,620,k==='boost'?gold:white,1,0,'ring')
-      if(until>s.time&&['cash','recoverHeart','dropped','signature','carve','perfectLaunch'].includes(accent)&&!['crash','alarm','recoverHeart','cash'].includes(k))continue
+      if(until>s.time&&['cash','recoverHeart','dropped','signature','carve','perfectLaunch'].includes(accent)&&!['crash','alarm','recoverHeart','cash','rope'].includes(k))continue
       if(until>s.time&&(accent==='discovery'&&k!=='crash'||k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
       if((s.id==='race'||s.id==='frenzy'&&k==='land')&&text)text=text.replace(/ *\+\d+$/,'')
       if(text){message=text;accent=k;until=s.time+(['alarm','ramp','boost'].includes(k)?1.08:.72)}
@@ -108,7 +108,7 @@ const Effects=(()=>{
     }
     if(until>s.time){
       const bump=reduced?1:1+.06*Math.sin(Math.min(1,(until-s.time)*4)*pi)
-      label(message,Math.max(171,(s.course.mountain && (s.air||s.charge)?116:90)*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
+      if(!s.course.mountain?.vault?.lodge||!s.course.mountain.vault.loot)label(message,Math.max(171,(s.course.mountain && (s.air||s.charge)?116:90)*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
     }
   }
   return {tick,reset,tracks,drawFx,pop:()=>pop}

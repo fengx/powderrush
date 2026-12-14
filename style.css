@@ -165,3 +165,4 @@ body>canvas:focus{outline:none}
  #hud #brake{bottom:calc(4% + 15px + env(safe-area-inset-bottom));right:calc(var(--edge) + 91px)}
  #hud:has(#jump.left) #brake{left:calc(var(--edge) + 91px);right:auto}
 }
+#tally.danger{background:#881a40;border-color:#ffacbd}

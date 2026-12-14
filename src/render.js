@@ -234,6 +234,7 @@ function playfield(s){
   c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)
+  if(s.course.mountain)drawLodge(s,s.course.mountain.current,project)
   if(s.course.mountain)drawJunction(s,s.course.mountain.current||s.course.mountain.sections[0],project)
   end()
 }

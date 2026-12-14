@@ -72,3 +72,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-C · Reward braking, clean carving and timed takeoffs
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&site=7). Both reviewers passed controls, braking and timing after fixing the speed cap, Chalet limit, Brake contrast and short-screen meter overlap. Both arches cost a heart at cruising speed and clear with 10 units of braking in the rehearsals. A 78-tick hold yields 1.75 seconds of flight. Chrome replay matched 2,539 ticks and 490 points. Pausing releases held controls, including a charged jump on resume. Brake can graze ski tails at maximum steering on a 390×844 viewport.
+
+### M14-D · Risk the purse and earn a rescue
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=quick). Both reviewers approved after closing the empty-purse carry exploit, resetting perfect streaks on crashes and clearing obstructed lodge and rope feedback. Five skim levels pay 75–1,200. Six recovery sources share a 32-second cooldown. One 96-tick last-heart rope chance follows the first section. The seed 37 comparison before later encounters earned 42,750 banking versus 94,900 carrying. Reload replay matched 11,275 ticks. A simultaneous charge can brush card outlines on short landscape screens.

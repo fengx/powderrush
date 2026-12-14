@@ -49,3 +49,33 @@ test('C · release window, carving and mandatory speed checks',()=>{
  e.steer(s,0,()=>{},S.dt);e.gate(s,true,()=>{})
  assert.equal(s.points,75);assert.equal(s.speed,195)
 })
+const V=require('../src/stakes')
+test('D · a lodge protects the purse, a crash costs only unbanked points',()=>{
+ for(const x of [-.5,.5]){
+  const s=S.create('descent',37),m=s.course.mountain,v=m.vault
+  while(s.d<1460)drive(s)
+  assert(v.lodge&&v.loot)
+  const n=v.loot,p=s.points
+  while(s.d<1722)S.step(s,steer(s,x))
+  assert.equal(v.bank,x<0?n:0)
+  assert.equal(v.mult,x<0?1:2)
+  V.settle(s,()=>{},false,true)
+  assert.equal(v.lost,x<0?0:n*2)
+  assert.equal(s.points,x<0?p+n:p)
+ }
+})
+test('D · close call ladder, cooldown and one rescue attempt',()=>{
+ const s=S.create('descent'),v=s.course.mountain.vault
+ s.speed=90;s.hearts=1
+ for(let i=0;i<5;i++){s.time++;V.skim(s,()=>{});V.skim(s,()=>{})}
+ assert.equal(v.loot,2325);assert.equal(s.hearts,2)
+ assert.equal(V.recover(s,()=>{},'again'),false)
+ for(const jump of [true,false]){
+  const r=S.create('descent'),m=r.course.mountain
+  r.d=1900;r.hearts=1
+  M.impact(r,()=>{},()=>assert.fail(),'Edge',true)
+  for(let i=0;i<96;i++)S.step(r,0,jump&&i===95)
+  assert.equal(r.hearts,+jump);assert.equal(!!r.outcome,!jump)
+  assert(m.vault.used)
+ }
+})

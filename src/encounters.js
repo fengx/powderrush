@@ -15,7 +15,7 @@ const Encounters=(()=>{
  ]
  const clamp=x=>Math.max(0,Math.min(1,x))
  function setup(m,q,sample){
-   if(m.duel!=null||m.site!=null||m.layout!=null)return
+   if(q.rest||m.duel!=null||m.site!=null||m.layout!=null)return
    const i=m.sections.indexOf(q),n=m.seed+13*i
    const special=m.rare!=null||m.hazard==null&&i%4===2
    const k=special?m.rare??n%15:m.hazard??n%18

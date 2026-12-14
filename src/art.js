@@ -92,7 +92,7 @@ scenery(!run);redraw()
 
 function logo(){
 let z=Math.min(1,W/680,innerHeight<510?.84:1)
-at(M,W<610?174:145,z)
+at(M,innerHeight<410?238:W<610?174:145,z)
 c.transform(1,-.045,-.21,1,0,0)
 c.textAlign='center';c.font='1000 122px "Arial Black",Arial,sans-serif'
 for(let [word,y,width] of [['POWDER',0,582],['RUSH',118,422]]){

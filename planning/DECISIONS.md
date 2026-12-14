@@ -84,3 +84,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-F · Invite five rivals and charge rider abilities
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&duel=5). Both reviewers signed off. All six challenges replayed and the five badges survived reload. Rex follows the snow speed, Frost waits for actual landings and demonstrates off to the side. All three abilities activated in ordinary seed 37 runs. Added session fallback for blocked badge storage and hid skill meters in short practice. A matching star on the fork card now marks the invite when it briefly occludes the physical sign.
+
+### M14-G · Connect summit and village with three adaptive journeys
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=expert). Both reviewers approved. Across 90 drives, Quick ran 86–113 seconds, Adventure 201–230 and Expert 399–424. Crashes ease the next section and clean gates tighten it. Every fifth cycle includes a respite. The route log, separate records, interface clearance and replay-to-retry length were checked, including narrow touch layouts. Moved the home title below the top controls on short landscape screens.

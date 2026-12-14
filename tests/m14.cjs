@@ -131,3 +131,14 @@ test('F · three riders earn distinct expedition abilities',()=>{
   assert(id==='nova'?s.air>1.4:id==='pip'?s.v>4:s.powers.slow>2)
  }
 })
+test('G · connected journeys reach the village with adaptive pacing',()=>{
+ for(const [seed,n,lo,hi] of [[20000,6,70,120],[21000,15,180,300],[22000,30,360,600]]){
+   const s=S.create('descent',seed),m=s.course.mountain
+   while(!s.outcome&&s.tick<90000)S.step(s,...pilot(s))
+   assert(m.arrived&&s.first.win&&s.time>lo&&s.time<hi)
+   assert.equal(m.path.length,n);assert.equal(m.current.zoneName,'Village')
+   assert.equal(m.sections[0].zoneName,'Summit');assert.equal(m.band,4)
+   assert.equal(m.vault.choices.length,n-1)
+   assert(m.sections.some(q=>q.rest&&!q.encounter))
+ }
+})

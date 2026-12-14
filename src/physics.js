@@ -211,6 +211,7 @@ const Ski = (() => {
     if(!s.outcome)events.update(s,emit)
     if(!s.outcome)modes.update(s,emit)
     if(!s.outcome&&s.d>=C.end)s.outcome=s.failed?'Challenge missed':C.show===4?'Yeti escaped!':s.started?'Avalanche escaped!':'Finish!'
+    if(vault)hills.journey.track(s)
     if(vault)stakes.update(s,emit,hills.sample(C.mountain.current,s.d))
     if(C.mountain)rivals.update(s,emit,hills.sample)
     if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')

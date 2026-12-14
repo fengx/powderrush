@@ -1,6 +1,7 @@
 // One course unit is 25 cm. Rendering and collisions sample the same cross section.
 const Mountain=(()=>{
  const encounters=typeof module==='undefined'?Encounters:require('./encounters')
+ const journey=typeof module==='undefined'?Journey:require('./journey')
  const rivals=typeof module==='undefined'?Challengers:require('./challengers')
  const stakes=typeof module==='undefined'?Stakes:require('./stakes')
  const forks=typeof module==='undefined'?Junctions:require('./junctions')
@@ -24,7 +25,7 @@ const Mountain=(()=>{
    const rare=seed>=13000&&seed<13015?seed-13000:null
    const duel=seed>=14000&&seed<14006?seed-14000:null
    const demo=duel!=null||hazard!=null||rare!=null
-   const total=demo||site!=null||layout!=null?1:6
+   const total=demo||site!=null||layout!=null?1:[6,15,30][journey.index(seed)]
    const sections=Array.from({length:total},(_,i)=>({
      start:i*span+360,k:site??(seed+i*7)%15,sign:(i+seed)%2?1:-1
    }))
@@ -33,7 +34,7 @@ const Mountain=(()=>{
    const m={duel,hazard,rare,sections,api,site,layout,path:[],total,seed,alt:4800}
    if(duel===4)sections[0].rank=2
    sections.forEach(q=>rivals.plan(m,q))
-   stakes.init(m)
+   stakes.init(m);journey.build(m)
    return m
  }
  function section(m,d){return m.sections[Math.min(m.total-1,Math.max(0,Math.floor(d/span)))]}
@@ -41,10 +42,12 @@ const Mountain=(()=>{
    const t=d-q.start,[,width,amp,bends,grade,wall]=sites[q.k]
    const fade=clamp(Math.min(t/175,(1050-t)/150))
    const x=amp*Math.sin(2*Math.PI*bends*clamp(t/1050))*q.sign*fade
-   let w=1.1+(width-1.1)*fade
+   let w=1.1+(width-1.1+(q.adjust||0))*fade
    if(q.k===10&&t>540)w-=.16*fade
    if(q.k===1)w+=.16*fade
    if(q.rank!=null)w+=(q.rank===0?.21:q.rank===1?.09:q.rank>=3?-.05:0)*fade
+   // Leave room to pass moving traffic even on the narrowest expert ridge.
+   if(q.encounter&&t>118&&t<546)w+=Math.max(0,.43-w)*clamp(Math.min((t-118)/125,(546-t)/76))
    let lo=q.k===1?-1.08:x-w,hi=x+w
    if(q.locked&&t>=0&&t<=140){
      const split=-.72*(t/140)
@@ -59,7 +62,7 @@ const Mountain=(()=>{
    const clear=!!q.encounter
    for(const t of [202,490,844]){
      const x=sample(q,a+t).x
-     gate(a+t,x,q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank])
+     gate(a+t,x,q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank]+(q.adjust||0)*.5)
      for(let i=1;i<=5;i++)add('coin',a+t-i*23,sample(q,a+t-i*23).x)
    }
    if(q.k===7||q.k===9)add('arch',a+645,sample(q,a+645).x,{limit:q.k===7?74:91})
@@ -94,14 +97,14 @@ const Mountain=(()=>{
  }
  function update(s,emit,hurt,launch){
    const m=s.course.mountain,q=section(m,s.d)
-   m.current=q
+   m.current=q;journey.enter(s,q)
    if(q.choices&&!q.locked){
      if(s.d<q.start){m.grade=1;m.alt-=(s.d-(m.prevD||0))*.1;m.prevD=s.d;return}
      forks.commit(s,q,emit,sites)
    }
    if(!q.ready)populate(m,q)
    const g=sample(q,s.d),t=g.t
-   m.current=q;m.grade=g.grade
+   m.current=q;m.grade=g.grade*(q.rate||1)
    m.alt=Math.max(0,m.alt-(s.d-(m.prevD||0))*.25*(g.grade-.55))
    m.prevD=s.d
    s.course.world=[8,8,5,3,9,4,11,6,8,7,8,4,0,11,5][q.k]
@@ -153,6 +156,6 @@ const Mountain=(()=>{
      else impact(s,emit,hurt,'Missed the crossing',true)
    }
  }
- return {span,sites,build,section,sample,update,contact,impact,clamp}
+ return {journey,span,sites,build,section,sample,update,contact,impact,clamp}
 })()
 if(typeof module!=='undefined')module.exports=Mountain

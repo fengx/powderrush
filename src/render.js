@@ -118,6 +118,7 @@ function avalanche(s){
 function playfield(s){
   d=s.d;x=s.x;clock=s.time
   let zone=s.id==='endless'?Math.floor(d/1100)%3:Worlds.themes[s.course.world]||0
+  if(s.course.mountain?.vault)zone=[2,1,0,0,2][s.course.mountain.current?.zone||0]
   if(stage!==zone){stage=zone;scenery(false)}
   const zoom=reduced?1:1-.205*clamp((s.speed-82)/91)
   const size=Math.min(.83,U/228)*zoom
@@ -146,7 +147,18 @@ function playfield(s){
     c.restore()
   }
   terrain(s,project)
-  if(s.course.mountain)mountainTerrain(s,project)
+  if(s.course.mountain){
+    mountainTerrain(s,project)
+    const m=s.course.mountain,q=m.current
+    if(m.vault&&q?.zone>=2)for(let j=0;j<4;j++){
+      const y=Math.floor(d/81)*81+81*j
+      for(const side of [-1,1]){
+        const [a,b,z]=project(y,side*1.32)
+        if(q.zone===4||q.zone===3&&j%2===0)cabin(a,b,z*.74)
+        else pine(a,b,132*z)
+      }
+    }
+  }
   else sceneryProps(s,project)
   Effects.tracks(s,project,size)
   if(s.course.mountain)drawChallenger(s,s.course.mountain.current||s.course.mountain.sections[0],project)

@@ -20,9 +20,12 @@ function mountainTerrain(s,project){
        if(g.wall==='pine')pine(0,0,195,true)
        else if(g.wall==='house')house('#c45342')
        else if(g.wall==='rock'||g.wall==='cave'){
-         path([-55,0,-25,-112,21,-147,70,0],g.wall==='rock'?'#af615c':'#8b80f8',ink,4)
-         path([-38,-70,-25,-112,21,-147,36,-95,6,-108],white)
-       }else if(g.wall==='drift')oval(0,-10,59,22,white)
+         Facets.crag(g.wall==='rock'?'granite':'amethyst')
+       }else if(g.wall==='drift'){
+         path([-62,0,-37,-23,-3,-37,34,-33,60,-4,30,8,-13,11],'#c7e2fa')
+         path([-62,0,-37,-23,-3,-37,34,-33,8,-15],white)
+         path([8,-15,34,-33,60,-4],'#8eb6de')
+       }
        else{
          rect(-60*side-3,-82,6,82,2,ink)
          rect(-60*side-10,-85,20,50,3,ink,white,2)
@@ -52,7 +55,8 @@ function mountainPiece(o,a,b,z){
    at(a,b,z)
    for(const side of [-1,1])rect(side*.52*U-6,-162,12,162,2,ink)
    rect(-.56*U,-175,U*1.12,49,8,'#a42140',white,5)
-   c.fillStyle=white;c.font='900 26px Arial';c.textAlign='center';c.fillText('BRAKE · '+o.limit+' MAX',0,-141,U*.98)
+   c.fillStyle=white;c.font='900 26px Arial';c.textAlign='center';c.fillText('↓ CROUCH ↓',0,-141,U*.98)
+   for(const side of [-1,1])path([side*.52*U-15,-102,side*.52*U,-86,side*.52*U+15,-102],null,'#bf1546',9)
    end()
  }
  if(o.type==='mound')oval(a,b-6*z,U*.24*z,14*z,white,'#80b4dd',3*z)
@@ -98,7 +102,7 @@ function drawJunction(s,q,project){
    c.textAlign='center';c.fillStyle=white;c.font='900 17px Arial'
    c.fillText((i?'':'‹ ')+Mountain.sites[opt.k][0]+(i?' ›':''),0,-13,145)
    c.font='bold 16px Arial'
-   c.fillText(['● Green','■ Blue','◆ Black','◆◆ Black','★ Secret'][opt.rank]+' · Coins ×'+(1+opt.rank),0,10,146)
+   c.fillText(['● Green','■ Blue','◆ Black','◆◆ Black','★ Secret'][opt.rank]+(opt.k===12?' · Powder ×'+2*(1+opt.rank):' · Coins ×'+(1+opt.rank)),0,10,146)
    if(q.race?.side===side)spark(67,-31,13,gold)
    rect(-65,22,130,7,3,'#ffffff44')
    rect(-65,22,130*Math.max(.01,Math.min(1,delta/360)),7,3,active?gold:white)
@@ -143,7 +147,10 @@ function drawLodge(s,q,project){
 
 function drawChallenger(s,q,project){
  const r=q?.race
- if(!r||r.done)return
+ if(!r||r.done&&!r.finished)return
+ const fade=r.finished?Math.min(1,(s.time-r.finished)/1.25):0
+ if(fade>=1)return
+ const drift=reduced?0:fade*fade
  const name=Challengers.names[r.rival],color=Challengers.colors[r.rival]
  if(!r.start){
    const [x,y,z]=project(r.at,r.x)
@@ -155,15 +162,15 @@ function drawChallenger(s,q,project){
    end()
  }else{
    const demo=r.kind===5&&s.d-q.start>692&&s.d-q.start<944
-   const [x,y,z]=project(s.d+(demo?89:r.lead),demo?r.demoSide:r.pos)
+   const [x,y,z]=project(s.d+(demo?89:r.lead)+drift*95,demo?r.demoSide:r.pos+drift*.34*r.side)
    const age=s.d-q.start-755
    const air=r.kind===5&&age>0&&age<130?age/130:0
    at(x,y,z*.8)
    if(r.bash&&age< -85)for(let i=-3;i<=3;i++)oval(i*12,-14-i*i*6,9,10,white)
-   c.globalAlpha=.78
+   c.globalAlpha=.78*(1-fade*fade*(3-2*fade))
    rider(0,0,1,.28*Math.sin(s.time*4),86*Math.sin(pi*air),0,false,{kit:{suit:color,helmet:color},pitch:air*2*pi})
    rect(-45,-165,90,32,12,ink,color,4)
-   c.font='900 20px Arial';c.fillStyle=white;c.textAlign='center';c.fillText(name,0,-142)
+   c.font='900 20px Arial';c.fillStyle=white;c.textAlign='center';c.fillText(r.finished?(r.win?'You win':name+' wins'):name,0,-142,82)
    end()
  }
 }

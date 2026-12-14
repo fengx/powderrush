@@ -166,6 +166,23 @@ const Courses = (() => {
     if(isFinite(end))add('finish',end)
     return {id,mountain,world,show,version:routes.version,objects,tiles,racers,end,alarm,extend}
   }
-  return {build,names,snow}
+  // Full-width powder has a groomed lane on the right. The same bounds
+  // are used for both the ski surface and the visible lane.
+  function powderCoins(course){
+    for(const t of course.tiles){
+      if(t.kind!=='powder'||t.w<1||course.objects.some(o=>o.type==='coin'&&o.d>=t.start&&o.d<t.stop))continue
+      const count=Math.max(3,Math.floor((t.stop-t.start)/23))
+      for(let i=0;i<count;i++){
+        const u=(i+.5)/count
+        course.objects.push({type:'coin',d:t.start+(t.stop-t.start)*u,x:-.25-.21*Math.sin(Math.PI*u)})
+      }
+    }
+  }
+  const groomed={x:.48,w:.215}
+  function surface(tile,x,classic=false){
+    if(!tile)return 'packed'
+    return !classic&&tile.kind==='powder'&&tile.w>=1&&Math.abs(x-groomed.x)<=groomed.w?'turbo':tile.kind
+  }
+  return {build,names,snow,surface,groomed,powderCoins}
 })()
 if(typeof module!=='undefined')module.exports=Courses

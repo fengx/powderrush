@@ -7,8 +7,7 @@ function encounterArt(o,a,b,z){
    path([x-6,y-h,x,y,x+14,y],steel)
  }
  function rock(x,y){
-   path([x-30,y,x-38,y-30,x-4,y-59,x+30,y-42,x+36,y],steel,ink,4)
-   path([x-38,y-30,x-4,y-59,x+30,y-42,x+7,y-29,x-7,y-34],white)
+   at(x,y,.52);Facets.crag('granite');end()
  }
  if(o.type==='visitor'){
    if(k===3)animal(2,t)

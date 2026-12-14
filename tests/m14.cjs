@@ -169,10 +169,10 @@ test('Instructions distinguish low roofs, ordinary jumps and long jumps',()=>{
      const msg=advice(s)
      if(msg)cues.add(msg.title)
      const [dir]=pilot(s)
-     const hold=msg?.title==='Hold Jump!'
-     S.step(s,dir,!!(hold&&!s.charge||msg?.title==='Jump now!'),hold,msg?.tone==='brake'||msg?.title==='Keep braking',true)
+     const hold=/^Hold (Jump|Space)!$/.test(msg?.title)
+     S.step(s,dir,!!(hold&&!s.charge||msg?.title==='Jump now!'),hold,msg?.tone==='brake'||msg?.title==='Stay crouched',true)
    }
-   const target=seed<12000?'Brake ↓':seed===13014?'Release now!':'Jump now!'
+   const target=seed<12000?'↓ Crouch now!':seed===13014?'Release now!':'Jump now!'
    assert(cues.has(target)&&s.hearts===3,JSON.stringify([seed,...cues,s.first]))
  }
 })

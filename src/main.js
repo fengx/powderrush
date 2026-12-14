@@ -57,7 +57,9 @@ function display(state){
     const practice=['site','hazard','rare','duel','fork'].some(k=>query.has(k))
     $('#routes span').textContent=practice?'Practice':Journey.labels[Math.max(0,Journey.options.indexOf(query.get('journey')))]+' descent'
   }
-  $('#hint').innerHTML=navigator.maxTouchPoints?'Drag to steer · Drag up for speed':'← → Steer · ↑ Speed · Space Jump · R Retry'
+  $('#hint').innerHTML=navigator.maxTouchPoints?'Drag up 3s for Aurora Rush':'← → Steer · Hold ↑ 3s for Aurora Rush · Space Jump'
+  if(selected==='tour')$('#hint').textContent='Grand Tour · Fixed pace'
+  if(['race','escape','chase'].includes(selected))$('#hint').textContent='Sprint · Release to recharge'
   Input.reset()
   AudioEngine.set(state)
   if(state==='play'){cv.tabIndex=-1;cv.focus({preventScroll:true})}
@@ -75,6 +77,7 @@ function dialog(state,title,copy,actions){
     box.append(btn)
   }
   panel.scrollTop=0
+  Atlas.locate()
   const target=box.children[Math.max(0,keep)]
   if(target){
     target.focus({preventScroll:true})
@@ -103,10 +106,10 @@ function rivalMenu(){
       return [(badges.includes(name)?'★ ':'')+name+' <small>'+title+'</small>',()=>duelRun(i)]
     }),['Back',routes]])
 }
-function openDescent(i=0){
+function openDescent(i=0,seed){
   query.set('journey',Journey.options[i])
   for(const key of ['duel','rare','hazard','site','fork'])query.delete(key)
-  selected='descent';start()
+  selected='descent';start(null,seed)
 }
 function duelRun(kind){
   selected='descent'
@@ -139,7 +142,7 @@ function help(){
     ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Back',home]])
 }
 function pause(){
-  dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points'+(run.course.mountain?.vault?trailMap(run):''),[
+  dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points'+Loot.summary(run)+(run.course.mountain?.vault?trailMap(run):''),[
     ['Resume',resume],
     ...(selected==='chill'&&!watch?[['Finish ride',()=>{if(!run.tick)advance();run.outcome='Ride complete';run.first.win=run.time;finish()}]]:[]),
     ...(selected==='ghost'&&run.shadow?[['Ghost · '+(run.hideGhost?'Hidden':'Visible'),()=>{run.hideGhost=!run.hideGhost;save('hideGhost',run.hideGhost);pause()}]]:[]),
@@ -152,7 +155,7 @@ function toggle(){
     if(back)return back.click()
   }
   if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
-function start(tape=null){
+function start(tape=null,plannedSeed=null){
   if(tape&&tape.version!==Routes.version)return home()
   clipEnd=0;watch=tape;playIndex=0;inputs=[];recording=[]
   selected=tape?.id||selected
@@ -161,7 +164,7 @@ function start(tape=null){
   startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
   if(selected==='descent'&&!tape){
     const i=Journey.options.indexOf(query.get('journey'))
-    if(i>=0)startSeed=20000+i*1000+Math.floor(Math.random()*1000)
+    if(i>=0)startSeed=plannedSeed??(20000+i*1000+Math.floor(Math.random()*1000))
   }
   if(selected==='descent'&&!tape)for(const [key,base,n] of [['hazard',12000,18],['rare',13000,15],['duel',14000,6]]){
     const value=query.get(key)
@@ -170,6 +173,8 @@ function start(tape=null){
   if(selected==='descent'&&!tape&&/^([0-9]|1[0-4])$/.test(query.get('site')))startSeed=10000+Number(query.get('site'))
   if(selected==='descent'&&!tape&&/^(?:[0-9]|[12][0-9])$/.test(query.get('fork')))startSeed=11000+Number(query.get('fork'))
   run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
+  run.classic=!!tape&&!tape.auroraRules
+  if(run.course.mountain)run.course.mountain.classic=run.classic
   if(tape&&run.course.mountain){
     const m=run.course.mountain
     for(const key of ['duel','rare','hazard','site','fork']){
@@ -184,6 +189,7 @@ function start(tape=null){
   if(tape)run.outfit=Passport.outfit({...profile,rider:run.rider,style:tape.style,gear:tape.gear||{}})
   if(opponent){
     run.opponent=opponent;run.shadow=Ski.create('summit',opponent.seed);run.shadow.rider=opponent.rider||'nova'
+    run.shadow.classic=!opponent.auroraRules
     run.hideGhost=read('hideGhost')==='true';run.shadow.index=0
   }
   stage=0;Effects.reset();AudioEngine.unlock();AudioEngine.set('start')
@@ -201,7 +207,7 @@ function finish(){
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    lastRun={badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    lastRun={auroraRules:1,badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
     const m=run.course.mountain
     run.notes=m&&!m.vault?['Practice']:Passport.finish(profile,run,run.date,m?'descent-'+Journey.options[m.journey]:recordKey(selected,run.date))
     persist()
@@ -229,8 +235,9 @@ function results(){
   if(selected==='ghost'&&run.first.win)rivalNote='<p>'+(run.opponent?run.tick===run.opponent.ticks?'Dead heat':Math.abs((run.tick-run.opponent.ticks)/120).toFixed(2)+' s '+(run.tick<run.opponent.ticks?'ahead':'behind'):'Ghost recorded')+'</p>'
   if(selected==='daily')rivalNote='<p>'+run.date+' UTC</p>'
   const reason=run.course.show!=null&&!run.first.prize?'<p>'+Festivals.catalog[run.course.show][1]+'</p>':run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
-  const haul=[run.crowns&&run.crowns+' banked',run.restored&&run.restored+' ♥ restored',run.specials&&run.specials+' signature'].filter(Boolean)
+  const haul=[run.bursts&&run.bursts+' Aurora Rush',run.crowns&&run.crowns+' banked',run.restored&&run.restored+' ♥ restored',run.specials&&run.specials+' signature'].filter(Boolean)
   if(haul.length)rivalNote+='<p>'+haul.join(' · ')+'</p>'
+  rivalNote+=Loot.summary(run)
   if(run.course.mountain?.vault)rivalNote+=trailMap(run)
   const prize=run.notes?.length?'<p class="prize">'+run.notes.join(' · ')+'</p>':''
   dialog('end',run.outcome,'<canvas id="celebrate" width="560" height="134" aria-hidden="true"></canvas><strong id="count">'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote+prize+'<p>'+nextGoal()+'</p>',[
@@ -316,6 +323,14 @@ function updateHud(s){
     gauge.style.setProperty('--aim',(Math.min(.98,Math.max(.01,aim))*100)+'%')
   }
   $('#dial').classList.toggle('fast',!!s.tucking)
+  const bar=$('#rushBar')
+  bar.hidden=!(s.aurora||s.windup||s.restTicks)
+  $('#dial').classList.toggle('aurora',!!s.aurora)
+  if(!bar.hidden){
+    const fraction=s.aurora?s.aurora/(Aurora.duration+120*s.extensions):s.restTicks?1-s.restTicks/Aurora.rest:s.windup/Aurora.windup
+    bar.style.setProperty('--fill',Math.round(fraction*100)+'%')
+    put('#rushBar',s.aurora?'×2 · '+(s.aurora/120).toFixed(1)+'s':s.restTicks?'Rest '+Math.ceil(s.restTicks/120)+'s':'Rush '+Math.ceil((360-s.windup)/120)+'s')
+  }
   put('#speed',Passport.kmh(s))
   put('#distance',Math.floor(s.d/4)+' m')
   if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/(s.course.mountain?212:176)*100)+'%')}
@@ -349,17 +364,17 @@ function updateHud(s){
   if(s.id==='chill'&&s.time<4)text='Pause to finish'
   const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-s.d<=285)
   if(edge){
-    const target=edge.heart&&s.hearts<3?'♥ +1':'Crown'
+    const target=edge.heart&&s.hearts<3?'♥ +1':'♛ Gate +900–1,400'
     text=(edge.x<0?'« ':'')+target+' · '+Math.ceil((edge.d-s.d)/4)+' m'+(edge.x>0?' »':'')
   }
-  if(s.carrying)text='Next gate · +900'
+  if(s.carrying)text='♛ Next gate +900 · Center +1,400'
   if(s.course.mountain){
     const m=s.course.mountain
     text=Mountain.sites[(m.current||m.sections[0]).k][0]+' · '+Math.round(m.alt)+' m'
     const v=m.vault
     if(v&&!watch)put('#combo','◆ '+v.loot+' ×'+v.mult)
     const j=m.current||m.sections[0]
-    if(v)put('#distance',(j.zoneName||'Summit')+' '+(m.sections.indexOf(j)+1)+'/'+m.total)
+    if(v)put('#distance',j.zoneName||'Summit')
     if(j.choices&&!j.locked)text=(v?Journey.bands[j.band??m.band]:'Choose')+' · '+Math.ceil((j.start-s.d)/4)+' m'
     else if(j.rank!=null)text=Mountain.sites[j.k][0]+' · Coins ×'+(j.rank+1)
     text=Challengers.hint(s)||text
@@ -380,9 +395,21 @@ function updateHud(s){
   if(purse?.save)text='Jump now!'
   else if(purse?.lodge)text=!purse.loot?'Empty purse · keep skiing':purse.mult===5?'Maximum · banking':'Lodge · steer to choose'
   $('#tally').classList.toggle('danger',!!purse&&s.hearts===1)
+  const pin=$('#routePin')
+  pin.hidden=!purse
+  $('#distance').hidden=!!purse
+  if(purse){
+    put('#routePin','Map '+(Math.min(Math.floor(s.d/Mountain.span)+1,s.course.mountain.total))+'/'+s.course.mountain.total)
+    pin.style.setProperty('--pct',Math.min(100,Math.floor(100*s.d/s.course.end))+'%')
+  }
   const advice=Guidance.read(s,!!navigator.maxTouchPoints)
   const card=$('#advice')
   card.hidden=!advice
+  const move=advice?.action||''
+  if(card.dataset.move!==move)card.dataset.move=move
+  put('#brake',move==='crouch'?'Crouch':'Brake')
+  if(move==='crouch')text=s.braking?'Stay low · '+Math.ceil(s.speed*.9)+' km/h':'No jumping'
+  if(move==='jump')text=advice.tone==='jump'?(s.charge?'Release now!':'Jump now!'):s.charge?'Release on cue':'Watch for yellow'
   if(card.className!==(advice?.tone||'')){
     card.className=advice?.tone||''
     if(mode==='play'&&(card.className==='jump'||card.className==='brake'))AudioEngine.play({type:'actionCue',jump:card.className==='jump'})
@@ -394,6 +421,17 @@ function updateHud(s){
     put('#advice span',advice.detail)
   }
   if(s.stamina!=null&&s.stamina<1.75)put('#buffs',s.stamina>0?'Sprint '+s.stamina.toFixed(1)+' s':'Release to recharge')
+  const snow=s.course.tiles.find(t=>t.kind==='powder'&&s.d>=t.start-135&&s.d<t.stop)
+  if(snow&&!s.classic&&!move&&s.id!=='attack'&&s.id!=='race'&&!purse?.save&&!purse?.lodge&&!s.carrying){
+    text=snow.w>=1?'Powder ×2 coins · Mint » speed':snow.x<0?'← Powder ×2 coins':'Powder · ×2 coins →'
+    if(s.ground==='powder'&&!s.air)text='×2 coins · Tight turns'+(s.stamina==null&&s.id!=='tour'?' · ×2 charge':'')
+    else if(s.ground==='turbo'&&snow.w>=1)text='Fast lane »'
+  }
+  const item=Loot.receipt(s)
+  const show=item&&!purse?.save&&!purse?.lodge&&!move&&!(s.course.mountain?.current?.choices&&!s.course.mountain.current.locked)
+  $('#status').classList.toggle('loot',!!show)
+  if(show)text=item.join('\n')
+  else if(s.carrying&&!move)text='♛ Next gate +900 · Center +1,400'
   put('#status',text)
 }
 function redraw(){
@@ -451,7 +489,7 @@ function studio(){
 function controls(){
   const p=Input.preferences
   const opt=(k,v)=>{Input.configure(k,v);if(run&&!watch)run.assist=p.assist;controls()}
-  dialog('controls','Ski controls','<p>Hold Jump in the air for extra turns. Release upright. Left spins, right backflips. Tap again after a rotation for a grab.</p><p id="tiltNote"></p>',[
+  dialog('controls','Ski controls','<p>Drag up or hold ↑ for 3s for Aurora Rush on open courses. Hold Jump in the air for extra turns. Release upright. Left spins, right backflips. Tap again after a rotation for a grab.</p><p id="tiltNote"></p>',[
    ['Landing assist · '+(p.assist?'On':'Off'),()=>opt('assist',!p.assist)],
    ['Sensitivity · '+p.sensitivity+'×',()=>opt('sensitivity',p.sensitivity===1?1.25:p.sensitivity===1.25?.75:1)],
    ['Jump button · '+(p.left?'Left':'Right'),()=>opt('left',!p.left)],
@@ -460,8 +498,11 @@ function controls(){
 }
 
 function mountains(){
-  dialog('mountains','Mountain map','Finish each unlocked peak to open the next. Practice any route.',[
-    ...Worlds.names.map((n,k)=>[n+'<small>'+(k<profile.peaks?'Cleared':k===profile.peaks?'Unlocked':'Practice')+'</small>',()=>{selected='world'+k;start()}]),['Back',routes]])
+  const ski=k=>{selected='world'+k;start()}
+  const next=Math.min(11,profile.peaks)
+  dialog('mountains','Mountain map','<p>'+profile.peaks+' / 12 cleared · '+(profile.peaks===12?'All peaks open':'Finish the gold peak to advance')+'</p>'+Atlas.peaks(profile.peaks)+(profile.peaks<11?'<p>Tap any gray peak to practice.</p>':''),[
+    [(profile.peaks===12?'Replay ':'Ski ')+Worlds.names[next],()=>ski(next)],['Descent map',journeyMenu],['Back',routes]])
+  for(const b of panel.querySelectorAll('[data-peak]'))b.onclick=()=>ski(Number(b.dataset.peak))
 }
 
 function eventMenu(){
@@ -559,10 +600,16 @@ function riders(id=profile.rider,style=profile.style){
  $('#lineup [aria-pressed=true]').focus({preventScroll:true})
 }
 
-function journeyMenu(){
-  dialog('expedition','Mountain descent','<p id="journeyIntro">Summit to village · choose your line at each fork. Green and blue are wider. Black earns more. Follow a star for a rival bet.</p><p>Hold ↑ / W or drag up for speed. Brake with ↓ / S under low arches. Tap Jump for gaps. Hold and release on green for long jumps. At lodges, go left to bank or right to multiply. A crash costs the purse.</p>',[
-    ...Journey.labels.map((name,i)=>[name+' <small>'+['~90 sec','3–5 min','6–10 min'][i]+'</small>',()=>openDescent(i)]),
+function journeyMenu(i=0){
+  if(!Number.isInteger(i))i=0
+  const seed=20000+i*1000+Math.floor(Math.random()*1000)
+  const preview=Ski.create('descent',seed)
+  const tabs=Journey.labels.map((name,n)=>'<button aria-pressed="'+(n===i)+'">'+name+'<small>'+['~90 sec','3–5 min','6–10 min'][n]+'</small></button>').join('')
+  dialog('expedition','Mountain descent','<div id="journeys">'+tabs+'</div>'+Atlas.view(preview,true)+
+    '<p>Scroll the map. Steer at each fork. ★ is an optional rival. Bank left or risk double at lodges.</p>',[
+    ['Ski '+Journey.labels[i],()=>openDescent(i,seed)],
     ['Mountain rivals',rivalMenu],['Practice terrain',()=>rehearse()],['Back',home]])
+  $('#journeys').querySelectorAll('button').forEach((button,n)=>button.onclick=()=>{if(n!==i){journeyMenu(n);$('#journeys [aria-pressed=true]').focus({preventScroll:true})}})
 }
 function rehearse(page=0){
   const groups=[Mountain.sites,Encounters.hazards,Encounters.rare]
@@ -576,13 +623,7 @@ function rehearse(page=0){
 }
 function trailMap(s){
   const m=s.course.mountain,v=m.vault
-  const rows=m.sections.map((q,i)=>{
-    const pick=q.locked?Mountain.sites[q.k][0]:'?'
-    const other=q.choices.filter(o=>o.k!==q.k||!q.locked).map(o=>Mountain.sites[o.k][0]).join(' / ')
-    return '<li><b>'+ (i+1)+' · '+pick+'</b> '+other+'</li>'
-  }).join('')
-  const intro=s.first.win?'Village reached':(m.current?.zoneName||'Summit')+' · '+Math.ceil(m.alt)+' m'
-  const tip=v.lost?'Bank left before a hard section':!s.first.win?'Try the wider left line':!m.path.some(r=>r.rank===4)?'Find a hidden star on the far left':'Try banking at ×5'
-  return '<p>'+Journey.labels[m.journey]+' · '+intro+' · '+m.path.length+' / '+m.total+'</p><p>Banked '+v.bank+' · Lost '+v.lost+'</p><p>'+tip+'</p><details id="trail"><summary>My route and other lines</summary><ol>'+rows+'</ol></details>'
+  return Atlas.view(s)+'<p>Banked '+v.bank+' · Lost '+v.lost+' · '+Math.round(Math.max(0,s.course.end-s.d)/4)+' m left</p>'
 }
+$('#routePin').onclick=()=>{if(mode==='play')pause()}
 $('#expedition').onclick=journeyMenu

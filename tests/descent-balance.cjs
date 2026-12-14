@@ -37,5 +37,5 @@ for(const policy of ['idle','weave','leftBank','rightCarry','secretCarry']){
  }
  report.policies[policy]=rows
 }
-fs.writeFileSync('planning/m14/balance.json',JSON.stringify(report,null,2)+'\n')
+fs.writeFileSync('planning/m15/balance.json',JSON.stringify(report,null,2)+'\n')
 console.log(report.checks,Object.entries(report.policies).map(([k,r])=>[k,...r.map(v=>v.wins)]))

@@ -18,7 +18,9 @@ const Encounters=(()=>{
    if(q.rest||m.duel!=null||m.site!=null||m.layout!=null)return
    const i=m.sections.indexOf(q),n=m.seed+13*i
    const special=m.rare!=null||m.hazard==null&&i%4===2
-   const k=special?m.rare??n%15:m.hazard??n%18
+   let k=special?m.rare??n%15:m.hazard??n%18
+   // A forced launch or charged crossing leaves no stopping distance for a low arch.
+   if(!m.classic&&special&&[7,9].includes(q.k)&&[1,8,9,14].includes(k))k=7
    const d=q.start+368,base=sample(q,d).x
    const e=q.encounter={k,special,d,base,...(special?{}:{w:hazards[k][2]})}
    if(!special&&[1,4,5,6,15].includes(k))e.w=Math.min(.24,e.w)

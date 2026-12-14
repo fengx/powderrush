@@ -18,23 +18,24 @@ require('./browser.cjs')(async browser=>{
       return [clamp((goal-s.x)*7-s.v*.77-s.lean*.5),s.air>0&&!s.trick&&s.flight-s.air>.18]
     }
   })
-  if(version.startsWith('m14')){
-    await p.evaluate(driver=>{
+  if(/^m1[45]/.test(version)){
+    await p.evaluate(([driver,fast])=>{
       selected='descent'
-      Input.sample=Function('M','return '+driver)(Mountain)
-    },require('./expedition.cjs').toString())
+      const pilot=Function('M','return '+driver)(Mountain)
+      Input.sample=s=>[...pilot(s),fast]
+    },[require('./expedition.cjs').toString(),version.startsWith('m15')])
   }
   await p.click('#start')
-  if(version.startsWith('m14'))await p.waitForFunction(()=>run.time>=32||mode==='end',null,{timeout:60000})
+  if(/^m1[45]/.test(version))await p.waitForFunction(()=>run.time>=32||mode==='end',null,{timeout:60000})
   else await p.waitForFunction(()=>mode==='end',undefined,{timeout:90000})
   results[name]=await p.evaluate(()=>{
     const spans=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
     const pct=(values,k)=>+values[Math.floor(values.length*k)].toFixed(2)
     const wall=(times.at(-1)-times[0])/1000
-    return {fps:+(spans.length/wall).toFixed(1),p95ms:pct(spans,.95),p99ms:pct(spans,.99),over33ms:spans.filter(x=>x>33.5).length,over50ms:spans.filter(x=>x>50).length,drawP95:pct(costs.sort((a,b)=>a-b),.95),size:[cv.width,cv.height],seconds:+wall.toFixed(2),outcome:run.outcome}
+    return {fps:+(spans.length/wall).toFixed(1),p95ms:pct(spans,.95),p99ms:pct(spans,.99),over33ms:spans.filter(x=>x>33.5).length,over50ms:spans.filter(x=>x>50).length,drawP95:pct(costs.sort((a,b)=>a-b),.95),size:[cv.width,cv.height],seconds:+wall.toFixed(2),outcome:run.outcome,bursts:run.bursts||0}
   })
   console.log(version,name,results[name])
-  fs.writeFileSync((version.startsWith('m14')?'planning/m14/':'planning/m02/')+version+'.json',JSON.stringify(results,null,2))
+  fs.writeFileSync((/^m1[45]/.test(version)?'planning/'+version.slice(0,3)+'/':'planning/m02/')+version+'.json',JSON.stringify(results,null,2))
   await p.close()
  }
 })

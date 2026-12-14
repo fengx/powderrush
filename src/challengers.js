@@ -61,7 +61,7 @@ const Challengers=(()=>{
    }
    if(r.rival===2&&t>590&&t<660)r.bash=true
    if(!s.outcome&&(t<end||r.launched&&s.air))return
-   r.done=true
+   r.done=true;r.finished=s.time
    r.win=t>=end&&s.hearts>0&&[r.progress<=end-50,r.points>=300,r.marks>=3,s.coins-r.coins>=10,!r.hits&&q.rank>=2,!!r.copy][r.kind]
    const n=names[r.rival]
    s.duels.push({rival:n,win:r.win,kind:r.kind})

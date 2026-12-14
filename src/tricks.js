@@ -1,0 +1,93 @@
+// The fourth control sample is a held action. A tap always completes one assisted trick.
+const Freestyle=(()=>{
+ const ramps={
+  bump:[.62,'Bump','#98cde6'],blue:[1.01,'Kicker','#177cd6'],wood:[1.62,'Timber','#ab6737'],
+  yellow:[1.24,'Long jump','#f49400'],ice:[1.12,'Glacier','#16a6ba'],big:[1.44,'Big air','#454ce7'],
+  curve:[1.32,'Bank','#e15239'],hidden:[1.9,'Sky path','#832ab4'],moving:[1.55,'Slider','#099678']
+ }
+ const tricks={hop:25,grab:75,flip:150,backflip:175,spin:200,cross:250,double:450,helicopter:600,triple:900}
+ const names={hop:'Hop',grab:'Grab',flip:'Front flip',backflip:'Backflip',spin:'360',cross:'Crossed skis',double:'Double flip',helicopter:'Helicopter',triple:'Triple flip'}
+ function takeoff(s,o){
+   const k=o?.kind||(o?.big?'big':o?'blue':null)
+   s.ramp=k;s.flight=(k?ramps[k][0]:.76)*(s.ground==='cosmic'?1.47:1)
+   s.air=s.flight;s.trick='';s.rotation=0;s.chainTricks=[];s.turns=0;s.late=false;s.prepared=false
+   if(k==='yellow')s.speed=Math.min(176,s.speed+57)
+   if(k==='curve')s.v=-Math.sign(o.x||-1)*1.75
+   if(k==='hidden')s.sky=s.d+154
+   if(k==='ice')s.v*=1.45
+ }
+ function act(s,dir,emit){
+   if((!s.ramp&&s.trick)||s.chainTricks.length>=3)return
+   if(s.air<.26){s.late=true;return}
+   if(s.trick&&s.turns<.84)return
+   const t=dir<-.1?'spin':dir>.35?'backflip':'flip'
+   s.trick=s.chainTricks.length?(s.chainTricks.length===1?'grab':'cross'):t
+   s.chainTricks.push(s.trick);s.turns=s.rotation=0;s.turnTime=s.air;s.prepared=false
+   emit(s.trick==='spin'?'spin':'flip',{name:names[s.trick]})
+ }
+ function update(s,held,dt){
+   if(!s.trick)return
+   const rate=s.assist?2.6:2.25
+   if(!held)s.prepared=true
+   if(['grab','cross'].includes(s.trick)){
+     s.turns=Math.min(1,s.turns+dt*4);return
+   }
+   if(s.assist){
+     const limit=s.ramp&&held?Math.min(3,Math.max(1,Math.floor(s.turnTime*rate+.07))):Math.max(1,Math.round(s.turns))
+     s.turns=Math.min(limit,s.turns+dt*Math.max(rate,1/s.turnTime))
+   }else if(held)s.turns=Math.min(3,s.turns+dt*rate)
+   else s.turns+=Math.sign(Math.round(s.turns)-s.turns)*Math.min(.65*dt,Math.abs(Math.round(s.turns)-s.turns))
+   s.rotation=s.turns
+ }
+ function land(s){
+   const error=s.assist?0:Math.abs(s.turns-Math.round(s.turns))
+   const incomplete=s.trick&&!['grab','cross'].includes(s.trick)&&s.turns<.62
+   const grade=s.late||incomplete||error>.38?'crash':error>.26?'unstable':error>.14||Math.abs(s.lean)>.91?'rough':
+     (s.trick&&s.prepared&&Math.abs(s.lean)<.44&&error<.055)?'perfect':'clean'
+   let name=s.trick||'hop'
+   if(s.turns>=1.8&&!['grab','cross'].includes(name))name=name==='spin'?'helicopter':s.turns>=2.8?'triple':'double'
+   const moves=[...s.chainTricks.slice(0,-1),name]
+   let score=moves.reduce((v,k)=>v+tricks[k],0)
+   if(grade==='perfect'){score=Math.max(moves.length>1?750:0,score)*2;s.speed=Math.min(176,s.speed+19)}
+   if(grade==='rough'){score=Math.floor(score*.5);s.speed*=.82}
+   if(grade==='unstable'){s.wobble=.42;score=0}
+   if(grade==='crash'){s.crash=.66;s.speed*=.5;score=0}
+   if(!s.ramp){
+     // Only a new obstacle, gate or launch can refresh flat-ground points.
+     if(!s.flatReady||!s.trick)score=0
+     else score=Math.min(50,score)
+     s.flatReady=false
+   }
+   s.ramp=null
+   return {grade,bonus:score,name:moves.map(k=>names[k]).join(' + '),moves}
+ }
+ return {ramps,tricks,names,takeoff,act,update,land}
+})()
+if(typeof module!=='undefined')module.exports=Freestyle
+
+// Joint targets: crouch, arms out, ski spread, torso twist and head angle.
+const poses={
+ glide:[0,0,0,0,0], skate:[4,.28,.18,.08,0], carveL:[9,.24,.06,-.2,-.24],carveR:[9,.24,.06,.2,.24],
+ tuck:[20,-.5,-.06,0,-.08],brake:[11,1,.32,0,.28],look:[4,.16,0,.18,.65],goggles:[0,1.3,0,0,-.2],
+ plant:[8,-.35,.12,.08,-.22],load:[21,-.1,.18,0,.2],launch:[-9,1,.32,0,-.15],fly:[-2,.46,.4,0,.2],
+ grab:[19,-.8,.53,.3,-.25],cross:[9,.88,-.87,0,-.12],flip:[24,-.43,.2,0,.24],backflip:[13,.92,.1,0,-.25],
+ spin:[7,1,.24,.1,.2],flail:[1,1.23,.7,.25,.45],prepare:[2,.25,.18,0,.07],land:[22,-.4,0,0,.26],
+ celebrate:[-8,1.78,.16,0,-.1],surprise:[-4,.94,.37,0,.2],panic:[3,1.33,.19,-.16,-.27],
+ dizzy:[12,.24,.2,.4,-.45],shake:[8,.65,.13,-.17,.3],recover:[10,.47,.12,0,.17],
+ buried:[32,1.42,.19,.6,.6],record:[-9,1.94,.18,.15,-.18],extreme:[24,-.64,-.1,0,-.15]
+}
+function poseFor(s){
+ const t=s.time, idle=t%8
+ const recent=(k,span)=>t-(s.last[k]??-10)<span
+ const state=s.outcome?(s.record?'record':s.outcome==='Snowed in!'?'buried':s.hearts?'celebrate':'dizzy'):
+ s.crash>.46?'flail':s.crash>.18?'dizzy':s.crash?'recover':
+ s.air?(s.late?'panic':s.air<.14?'prepare':s.trick||(s.flight-s.air<.14?'launch':'fly')):
+ s.land?'land':s.wobble?'shake':recent('alarm',.48)?'panic':recent('launchPad',.28)?'load':
+ recent('brush',.28)?'surprise':recent('brake',.15)?'brake':recent('pass',.36)?'look':
+ s.speed>139?'extreme':s.rush||s.speed>112?'tuck':Math.abs(s.lean)>.34?(s.lean<0?'carveL':'carveR'):
+ t<.32?'plant':t<.8?'skate':idle>7.54?'goggles':'glide'
+ const [crouch,arms,spread,twist,head]=poses[state]
+ const flex=['flail','dizzy','shake','skate','panic'].includes(state)?Math.sin(t*27)*.36:0
+ return {state,tuck:crouch*(state==='land'?Math.sin(s.land/.26*Math.PI):1),arms:arms+flex,
+  spread,twist:twist+flex,head:head-flex,pace:s.speed}
+}

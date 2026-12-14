@@ -24,7 +24,9 @@ const Effects=(()=>{
     for(const e of s.events){
       AudioEngine.play(e)
       const a=M+e.x*U*.76,k=e.type
-      let text=words[k]
+      let text=e.name||words[k]
+      if(k==='bank')text='Boost bank +35'
+      if(k==='land')text=e.bonus?e.name+' · '+e.grade+' +'+e.bonus:e.grade==='clean'?'':e.grade
       if(k==='coin'){
         spray(px,591,gold,12,236,'star');spray(px,594,'#ff9123',6,190,'coin')
         pop=s.time+.17;reward={px,until:s.time+.42,value:e.value}
@@ -36,7 +38,7 @@ const Effects=(()=>{
       }
       if(['land','big','jump','ramp','pole'].includes(k)){
         spray(a,630,white,k==='land'?(e.quality==='heavy'?135:70):32,324)
-        if(k==='land'&&e.bonus)text='Stuck it! +'+e.bonus
+
         if(k==='pole'){
           text={bend:'Pole slap!',snap:'Snap!',fall:'Pole down!'}[e.pole]
           if(e.pole==='snap')spray(a,555,red,19,360,'chip')
@@ -72,7 +74,7 @@ const Effects=(()=>{
         const pos=a+side*20*size*z
         if(t.air)c.moveTo(pos,b);else c.lineTo(pos,b)
       }
-      draw(null,s.rush?gold:'#3981be70',4)
+      draw(null,s.speed>139?'#f43bca':s.rush?gold:'#3981be70',4)
     }
   }
   function drawFx(s){

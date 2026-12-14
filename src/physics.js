@@ -1,27 +1,28 @@
 const Ski = (() => {
   const courses=typeof module==='undefined'?Courses:require('./course.js')
+  const free=typeof module==='undefined'?Freestyle:require('./tricks.js')
   const dt=1/120
   const bound=(n,r=1)=>Math.max(-r,Math.min(r,n))
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k))
   function create(id='summit',seed=37){
     return {id,seed,course:courses.build(id,seed),tick:0,time:0,d:0,x:0,v:0,lean:0,
-      speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
+      assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
-      streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},branch:'',bestChain:0}
+      streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
-  function step(s,dir=0,jump=false){
+  function step(s,dir=0,jump=false,held=false){
     if(s.outcome)return
     s.tick++;s.time=s.tick*dt
     const C=s.course
     s.events=[]
     function emit(type,data={}){
-      s.first[type]??=s.time
+      s.first[type]??=s.time;s.last[type]=s.time
       s.events.push({type,t:s.time,x:s.x,...data})
     }
     if(s.stop>0){s.stop-=dt;return}
     function boost(){
-      if(s.cool>0)return
-      s.rush=1.97;s.cool=3.8
+      if(s.cool>0){s.points+=35;emit("bank");return}
+      s.rush=1.97;s.ignition=.22;s.cool=3.8
       emit('boost')
     }
     function hurt(){
@@ -29,26 +30,23 @@ const Ski = (() => {
       s.shield=1.4;s.hearts--;s.combo=s.chain=0;s.rush=0
       if(!s.hearts)s.outcome='Wipeout!'
     }
-    function launch(kind){
-      s.flight=(kind==='big'?1.44:kind==='ramp'?1.01:.76)*(s.ground==='cosmic'?1.47:1)
-      s.air=s.flight;s.trick='';s.rotation=0
-      emit(kind)
+    function launch(kind,o){
+      free.takeoff(s,o)
+      emit(kind,{ramp:s.ramp})
     }
-    for(const key of ['rush','shield','cool','crash','land'])s[key]=Math.max(0,s[key]-dt)
+    for(const key of ['ignition','rush','shield','cool','crash','land'])s[key]=Math.max(0,s[key]-dt)
     if(s.air>0){
       s.air=Math.max(0,s.air-dt)
-      if(s.trick)s.rotation=1-s.air/s.turnTime
+      free.update(s,held,dt)
       if(!s.air){
-        let bonus=s.trick?(s.trick==='flip'?180:125):0
-        s.points+=bonus;s.land=.26;emit('land',{bonus,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
+        const result=free.land(s),bonus=result.bonus
+        s.points+=bonus;s.land=.26;emit('land',{...result,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
         s.trick='';s.rotation=0
       }
     }
     if(jump&&!s.crash){
       if(!s.air)launch('jump')
-      else if(!s.trick&&s.air>.24){
-        s.turnTime=s.air;s.trick=dir<-.1?'spin':'flip';emit(s.trick)
-      }
+      else free.act(s,dir,emit)
     }
     s.wobble=Math.sign(s.wobble)*Math.max(0,Math.abs(s.wobble)-dt)
     const tile=C.tiles.find(p=>p.start<=s.d&&s.d<p.stop&&Math.abs(p.x-s.x)<=p.w)
@@ -58,9 +56,10 @@ const Ski = (() => {
       if(tile)emit(ground)
     }
     const [pace,grip]=courses.snow[s.ground]
-    const target=(82+Math.min(38,s.d*.009))*(s.air?1:pace)*(s.rush?1.39:1)
+    s.smooth=ease(s.smooth,!s.air&&Math.abs(dir)>.13&&Math.abs(dir-s.lean)<.22?1:0,3)
+    const target=6*s.smooth+(82+Math.min(38,s.d*.009))*(s.air?1:pace)*(s.rush?1.39:1)
     const power=s.crash?0:bound(dir)
-    if(!s.air&&s.lean*power<-.56)emit('reverse')
+    if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
     if(!s.air&&Math.abs(s.lean)>.85&&!power)emit('brake')
     s.lean=ease(s.lean,power,s.air?8:28)
     const edge=(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
@@ -77,6 +76,7 @@ const Ski = (() => {
       if(r.d<=s.d&&!r.passed){r.passed=true;emit('pass',{x:r.pos});s.points+=40}
     }
     for(const o of C.objects){
+      if(o.kind==='moving')o.x=.48*Math.sin(s.time*2.25)
       if(!o.hit&&o.d>=s.d&&!o.warned&&o.type==='ramp'&&o.d-s.d<s.speed*.34&&Math.abs(s.x-o.x)<.35){o.warned=true;emit('launchPad')}
       if(o.hit||s.d<o.d)continue
       o.hit=s.time
@@ -93,7 +93,7 @@ const Ski = (() => {
       }
       if(o.type==='gem'&&gap<.18){o.gone=true;s.hearts=Math.min(3,s.hearts+1);s.points+=100;emit('gem')}
       if(o.type==='bonus'&&gap<.26&&s.air){o.gone=true;s.points+=300;emit('bonus')}
-      if(o.type==='ramp'&&!s.air&&gap<.29)launch(o.big?'big':'ramp')
+      if(o.type==='ramp'&&!s.air&&gap<.29)launch(o.big?'big':'ramp',o)
       if(o.type==='gate'){
         const short=o.shortcut!=null&&Math.abs(s.x-o.shortcut)<.18
         if(Math.abs(gap-o.w)<.065){
@@ -102,7 +102,7 @@ const Ski = (() => {
           emit('pole',{x:o.x+side*o.w,pole:o.pole})
         }
         if(short||gap<=o.w+.03){
-          s.combo++;s.bestChain=Math.max(s.combo,s.bestChain)
+          s.flatReady=true;s.combo++;s.bestChain=Math.max(s.combo,s.bestChain)
           const perfect=gap<=.119
           s.perfects=perfect?s.perfects+1:0
           s.points+=(short?250:perfect?100:50)*Math.min(4,1+Math.floor(s.combo/4))
@@ -114,9 +114,9 @@ const Ski = (() => {
         }
       }
       if(o.type==='tree'){
-        const clear=s.air>.06&&s.flight-s.air>.06
+        const clear=s.sky>s.d||s.air>.06&&s.flight-s.air>.06
         if(gap<=.14){
-          if(clear){s.points+=80;emit('clear')}
+          if(clear){s.flatReady=true;s.points+=80;emit('clear')}
           else if(s.rush||s.ground==='turbo'){
             s.smashes=s.time-s.smashTime<1.2?s.smashes+1:1;s.smashTime=s.time
             o.gone=true;s.points+=75*s.smashes;emit('smash',{x:o.x,count:s.smashes})

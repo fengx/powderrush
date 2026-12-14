@@ -117,7 +117,7 @@ if(pose.spin)c.scale(.23+.77*Math.abs(Math.cos(pose.spin)),1)
 let spread=lift>1?1:0
 for(let side of [-1,1]){
 const foot=side*20
-at(foot,41,1,lean*.27-side*(spread?.48:flop*.6))
+at(foot,41,1,lean*.27-side*(pose.spread??(spread?.48:flop*.6)))
 
 rect(-8,-17,16,65,8,red,ink,4);rect(-5,23,10,17,3,gold)
 end()
@@ -127,20 +127,20 @@ path([hip,10+tuck,knee,29+tuck*.5,foot,47],null,'#1562a4',14)
 at(foot,36)
 rect(-11,7,22,15,5,'#103458',ink,3)
 rect(-8,10,16,4,2,'#62e9fd');end()
-at(side*25+lean*23,-6+tuck,1,-side*(spread?1.26:.74+flop)+lean*.45)
+at(side*25+lean*23,-6+tuck,1,-side*(pose.arms!=null?.74+pose.arms:spread?1.26:.74+flop)+lean*.45)
 path([0,16,-side*18,68+lean*side*18],null,ink,4)
 path([-side*25,55,-side*5,62],null,ink,4)
 rect(-11,-6,22,42,10,red,ink,5);rect(-10,14,20,6,0,'#ffb82f')
 oval(0,32,12,12,'#1d4774',ink,4);end()
 }
-c.translate(lean*21,tuck);c.rotate(lean*.22)
+c.translate(lean*21,tuck);c.rotate(lean*.22+(pose.twist||0))
 rect(-29,-19,58,50,15,'#e52b26',ink,5)
 rect(-23,-19,46,40,12,'#ff572d');rect(-3,-9,6,36,2,ink)
 if(!front){rect(-20,-9,40,35,10,'#008daa',ink,4);rect(-14,-4,28,12,4,'#3ed3dd');path([-8,15,0,8,8,15],null,white,3)}
-let tail=Math.sin(clock*13)*8; c.save();if(lean<-.15)c.scale(-1,1)
+let tail=Math.sin(clock*13)*8; c.save();if(pose.pace)c.scale(Math.min(1.43,.64+pose.pace/200),1);if(lean<-.15)c.scale(-1,1)
 path([-10,-18,-57,-9,-89,-25+tail,-80,-12+tail,-96,-8+tail,-55,6,-10,-5],gold,ink,4)
 c.restore();rect(-36,-23,72,19,9,gold,ink,4)
-at(0,-50,1,-lean*.15)
+at(0,-50,1,-lean*.15+(pose.head||0))
 oval(0,-2,43,42,grad(-40,30,'#ff7544',red,'#ad1032'),ink,5)
 path([-15,-40,-7,-43,0,-15,-9,-15],white)
 oval(-24,-25,8,4,'#fff9c7')

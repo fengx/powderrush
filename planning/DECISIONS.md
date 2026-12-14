@@ -8,3 +8,7 @@ Sign-off covers implemented features and reproducible technical checks. Never co
 ## M02 · PR [#2](https://github.com/fengx/powderrush/pull/2)
 
 Signed off by separate gameplay/audio and visual reviewers after fixing fork streaks, late ramp cues, bell selection and muted studio feedback. Ten simulation checks, Chrome and WebKit controls, touch audio capture and full-run profiles passed. The 2× desktop canvas dropped from 7.7 to 3.1 million pixels. Keyboard movement at 333 ms rose from 0.317 to 0.459 slope units. Full test runs reached 60 FPS here. M01 was already near 60 in emulation, so the owner’s specific device slowdown remains unconfirmed. See planning/m02 for original music provenance, recordings, test setups and raw measurements.
+
+## M03 · PR [#3](https://github.com/fengx/powderrush/pull/3)
+
+Independent gameplay sign-off after fixing manual partial-turn scoring, grab/cross scoring, tilt reset and ramp feedback. Flight school exposes nine ramps. All five grades and the triple plus linked poses were reached by actual simulation inputs. A 60-second speed test left 30.64 seconds outside rush. Six M03 fixtures and prior tests pass. Chrome touch/replay passed. Tilt was simulated, not tested with a physical sensor.

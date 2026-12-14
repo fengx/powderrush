@@ -14,7 +14,7 @@ Use this table as the single source of milestone status. A check in the work lis
 |---|---|---|---|
 | [M01](#m01) | The first 30 seconds | Signed off | Is an ordinary run worth repeating immediately? |
 | [M02](#m02) | Soundtrack and full physical feedback | Signed off | Can you hear and feel what happened without reading the HUD? |
-| [M03](#m03) | Trick mastery and racing speed | Planned | Do better inputs produce better runs? |
+| [M03](#m03) | Trick mastery and racing speed | Signed off | Do better inputs produce better runs? |
 | [M04](#m04) | Eleven surfaces and twelve power-ups | Planned | Can you predict and exploit their combinations? |
 | [M05](#m05) | A fair, branching mountain | Planned | Are both routes viable and meaningfully different? |
 | [M06](#m06) | Living slopes and rivals | Planned | Do other skiers create opportunities that feel fair? |
@@ -63,10 +63,10 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Master movement, tricks and speed
 
-- [ ] Finish smooth S-turn momentum rewards, sharp-turn losses, braking, release stabilization, limited air control and compression recovery. Offer sensitivity, handedness and opt-in tilt on supported devices with touch fallback.
-- [ ] Add all nine ramps, the trick and landing tables in [coverage](planning/COVERAGE.md#airtime), and optional assisted landings. Tap for a trick, hold to rotate, release to prepare. Reward timing and combinations. Prevent repeated flat-ground jumps from farming unlimited points.
-- [ ] Tune normal, turbo and extreme speed through camera distance, field of view, peripheral parallax, motion lines, tuck, scarf, trails, music and wind. Implement charge, ignition, acceleration, sustain and cooldown. Limit automatic renewals from gates and shortcuts. Preserve a useful boost reward at the speed cap.
-- [ ] Complete 25–35 rider states and transitions, including quiet moments, directional carving, racing, trick poses, panic, recovery and personal records. Make skis, shadow and hit area agree throughout takeoff and landing.
+- [x] Finish smooth S-turn momentum rewards, sharp-turn losses, braking, release stabilization, limited air control and compression recovery. Offer sensitivity, handedness and opt-in tilt on supported devices with touch fallback.
+- [x] Add all nine ramps, the trick and landing tables in [coverage](planning/COVERAGE.md#airtime), and optional assisted landings. Tap for a trick, hold to rotate, release to prepare. Reward timing and combinations. Prevent repeated flat-ground jumps from farming unlimited points.
+- [x] Tune normal, turbo and extreme speed through camera distance, field of view, peripheral parallax, motion lines, tuck, scarf, trails, music and wind. Implement charge, ignition, acceleration, sustain and cooldown. Limit automatic renewals from gates and shortcuts. Preserve a useful boost reward at the speed cap.
+- [x] Complete 25–35 rider states and transitions, including quiet moments, directional carving, racing, trick poses, panic, recovery and personal records. Make skis, shadow and hit area agree throughout takeoff and landing.
 
 **Review run.** Compare smooth and abrupt inputs over the same stretch. Land a clean single, risk a double, fail a late rotation and recover. Test a perfect-gate run at maximum speed for 60 seconds. Verify visible intervals outside turbo, no permanent protection, predictable landing grades and no stuck input after pause or orientation changes.
 

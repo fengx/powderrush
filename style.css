@@ -93,3 +93,5 @@ nav button{width:39px;height:39px;font-size:20px}
 #chain{position:absolute;bottom:2px;left:12%;width:76%;height:3px;background:linear-gradient(90deg,#ffcf1b var(--pct),#496285 var(--pct));border-radius:5px}
 .fader{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:14px 0;text-transform:capitalize}
 .fader input{min-width:60px;flex:1;accent-color:#006bb6}
+#jump.left{left:var(--edge);right:auto}
+#hud:has(#jump.left) #dial{left:auto;right:var(--edge)}

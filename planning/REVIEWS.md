@@ -90,4 +90,8 @@ For voluntary play, offer equal time windows, avoid prompting retries and exclud
 
 [Evidence and play script](m01/README.md) · [Draft PR #1](https://github.com/fengx/powderrush/pull/1) · Candidate d546408, seed 37. All four passes implemented. Independent art and gameplay reviews passed after fixes. Physical device feel and owner enjoyment are unmeasured.
 
-**Owner decision pending.** Keep M01 open. Record feedback here and retest any revisions before merge. M02 is checklist-only and blocked on M01 acceptance and merge.
+Owner accepted M01 and requested performance improvements. Merged as 601bf42.
+
+### M02 · Delegated review
+
+Signed off by separate gameplay/audio and visual reviewers after fixing fork streaks, late ramp cues, bell selection and muted studio feedback. Ten simulation checks, Chrome and WebKit controls, touch audio capture and full-run profiles passed. The 2× desktop canvas dropped from 7.7 to 3.1 million pixels. Keyboard movement at 333 ms rose from 0.317 to 0.459 slope units. Full test runs reached 60 FPS here. M01 was already near 60 in emulation, so the owner’s specific device slowdown remains unconfirmed. See planning/m02 for original music provenance, recordings, test setups and raw measurements.

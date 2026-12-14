@@ -1,11 +1,16 @@
 const Effects=(()=>{
-  let flakes=[],ruts=[],message='',until=0,accent='',pop=0
-  const words={perfect:'Perfect!',boost:'Powder rush!',ramp:'Jump again to flip',big:'Big air!',flip:'Front flip',spin:'Spin!',clear:'Cleared!',pole:'Pole slap!',crash:'Oof!',brush:'Close call! +40',smash:'Smash! +75',bonus:'Sky bonus +300',pass:'Overtake! +40',alarm:'Avalanche!',miss:'Missed gate',shortcut:'Shortcut!',gem:'Extra heart!'}
-  function reset(){flakes=[];ruts=[];message='';until=pop=0}
-  function spray(s,a,y,color,n,force,bias=0,kind='snow'){
-    for(let i=0;i<(reduced?n*.25:n);i++)flakes.push({a,y,color,kind,
-      vx:(Math.random()-.5+bias)*force,vy:-Math.random()*force*.76,
-      life:.28+.39*Math.random(),r:2+Math.random()*6})
+  const pool=Array.from({length:400},()=>({}))
+  let used=0,ruts=[],message='',until=0,accent='',pop=0,reward,fall=0
+  const words={boost:'Powder rush!',ramp:'Jump again to flip',big:'Big air!',flip:'Front flip',spin:'Spin!',clear:'Cleared!',crash:'Oof!',brush:'Close call! +40',bonus:'Sky bonus +300',pass:'Overtake! +40',alarm:'Avalanche!',miss:'Missed gate',shortcut:'Shortcut!',gem:'Extra heart!',bump:'Bonk!',giant:'Giant coin +250',fence:'Timber!'}
+  function reset(){used=fall=0;ruts=[];message='';until=pop=0;reward=null}
+  function spray(a,y,color,n,force,kind='snow',bias=0){
+    const amount=Math.ceil(n*(reduced?.17:[.36,.65,1][detail]))
+    for(let i=0;i<amount&&used<[140,260,400][detail];i++){
+      const f=pool[used++]
+      f.a=a;f.y=y;f.color=color;f.kind=kind;f.vx=(Math.random()-.5+bias)*force
+      f.vy=-Math.random()*force*.79;f.life=.33+.38*Math.random()
+      f.r=2+Math.random()*5;f.rot=Math.random()*6
+    }
   }
   function tick(s){
     const dt=Ski.dt,px=M+s.x*U*.76
@@ -13,27 +18,51 @@ const Effects=(()=>{
       ruts.push({x:s.x,d:s.d,air:s.air})
       while(ruts.length&&ruts[0].d<s.d-110)ruts.shift()
       if(!s.air&&Math.abs(s.lean)>.14)
-        spray(s,px-Math.sign(s.lean)*16,635,white,2,128,-s.lean)
+        spray(px-Math.sign(s.lean)*16,635,white,2,128,s.ground==='ice'?'crystal':'snow',-s.lean)
     }
+    if(fall>s.time&&s.tick%3===0)spray(px+(Math.random()-.5)*88,518,white,3,73)
     for(const e of s.events){
       AudioEngine.play(e)
-      const a=M+e.x*U*.76
-      if(e.type==='coin'){
-        spray(s,px,591,gold,11,226,0,'star');pop=s.time+.17
+      const a=M+e.x*U*.76,k=e.type
+      let text=words[k]
+      if(k==='coin'){
+        spray(px,591,gold,12,236,'star');spray(px,594,'#ff9123',6,190,'coin')
+        pop=s.time+.17;reward={px,until:s.time+.42,value:e.value}
+        if(e.chain%5===0)text=e.chain+' coin streak!'
+        if(e.chain%20===0){
+          text='Jackpot bonus +500'
+          for(let j=0;j<4;j++)spray(px,506,[gold,'#ff4c62','#00bbc9',white][j],48,560,'confetti')
+        }
       }
-      if(['land','big','jump','ramp','pole'].includes(e.type))spray(s,a,630,white,e.type==='land'?54:24,310)
-      if(['smash','crash','brush'].includes(e.type)){
-        spray(s,a,557,white,45,370)
-        spray(s,a,585,'#0a6867',20,360,0,'chip')
-        if(e.type==='smash')spray(s,a,600,'#884426',28,385,0,'chip')
+      if(['land','big','jump','ramp','pole'].includes(k)){
+        spray(a,630,white,k==='land'?(e.quality==='heavy'?135:70):32,324)
+        if(k==='land'&&e.bonus)text='Stuck it! +'+e.bonus
+        if(k==='pole'){
+          text={bend:'Pole slap!',snap:'Snap!',fall:'Pole down!'}[e.pole]
+          if(e.pole==='snap')spray(a,555,red,19,360,'chip')
+        }
       }
-      if(['boost','perfect','turbo'].includes(e.type))spray(s,px,605,gold,26,390,0,'star')
-      if(until>s.time&&(e.type==='clear'||accent==='alarm'&&e.type==='perfect'))continue
-      const text=e.type==='land'&&e.bonus?'Stuck it! +'+e.bonus:words[e.type]
-      if(text){message=text;accent=e.type;until=s.time+(['alarm','ramp','boost'].includes(e.type)?1.08:.72)}
+      if(['smash','crash','brush','bump','fence'].includes(k)){
+        spray(a,557,white,k==='brush'?18:74,378)
+        if(k!=='fence')spray(a,585,'#0a6867',26,360,'needle')
+        if(k==='smash'||k==='fence')spray(a,600,'#884426',28,385,'chip')
+        if(k==='smash')text='Smash ×'+e.count+'  +'+75*e.count
+        if(k==='crash'||k==='brush')fall=s.time+.48
+      }
+      if(['boost','perfect','turbo'].includes(k)){
+        spray(px,605,gold,k==='boost'?96:30+Math.min(s.perfects*5,20),390,'star')
+        if(k==='perfect')text='Perfect!'+(s.perfects>1?' ×'+s.perfects:'')
+      }
+      if(['land','smash','crash','boost'].includes(k))spray(px,620,k==='boost'?gold:white,1,0,'ring')
+      if(until>s.time&&(k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
+      if(text){message=text;accent=k;until=s.time+(['alarm','ramp','boost'].includes(k)?1.08:.72)}
     }
-    for(const f of flakes){f.a+=dt*f.vx;f.y+=dt*f.vy;f.vy+=dt*705;f.life-=dt}
-    flakes=flakes.filter(f=>f.life>0)
+    for(let i=used-1;i>=0;i--){
+      const f=pool[i];f.life-=dt
+      if(f.life<=0){pool[i]=pool[--used];pool[used]=f;continue}
+      if(f.kind==='ring'){f.r+=dt*260;continue}
+      f.a+=dt*f.vx;f.y+=dt*f.vy;f.vy+=dt*740;f.rot+=dt*9
+    }
   }
   function tracks(s,project,size){
     for(const side of [-1,1]){
@@ -41,23 +70,29 @@ const Effects=(()=>{
       for(const t of ruts){
         const [a,b,z]=project(t.d,t.x)
         const pos=a+side*20*size*z
-        if(t.air)c.moveTo(pos,b)
-        else c.lineTo(pos,b)
+        if(t.air)c.moveTo(pos,b);else c.lineTo(pos,b)
       }
       draw(null,s.rush?gold:'#3981be70',4)
     }
   }
   function drawFx(s){
-    for(const f of flakes){
-      c.globalAlpha=Math.min(1,f.life*3)
-      if(f.kind==='star')spark(f.a,f.y,f.r*1.6,f.color)
-      else if(f.kind==='chip'){at(f.a,f.y,1,f.life*10);rect(-3,-f.r,6,f.r*2,1,f.color);end()}
-      else oval(f.a,f.y,f.r,f.r,f.color)
+    for(let i=0;i<used;i++){
+      const f=pool[i];c.globalAlpha=Math.min(.92,f.life*3)
+      if(f.kind==='star'||f.kind==='crystal')spark(f.a,f.y,f.r*1.5,f.color)
+      else if(f.kind==='ring')oval(f.a,f.y,f.r,f.r*.34,null,f.color,4)
+      else if(f.kind==='snow'||f.kind==='coin')oval(f.a,f.y,f.r,f.kind==='coin'?f.r*.52:f.r,f.color)
+      else{at(f.a,f.y,1,f.rot);rect(-2,-f.r,f.kind==='needle'?2:5,f.r*2,1,f.color);end()}
     }
     c.globalAlpha=1
+    if(reward?.until>s.time){
+      const ttl=reward.until-s.time
+      c.globalAlpha=Math.min(1,ttl*6)
+      at(reward.px-M+(reward.px>M?-65:65),0)
+      label('+'+reward.value,492+ttl*89,.64,gold);end();c.globalAlpha=1
+    }
     if(until>s.time){
       const bump=reduced?1:1+.06*Math.sin(Math.min(1,(until-s.time)*4)*pi)
-      label(message,Math.max(171,86*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
+      label(message,Math.max(171,90*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
     }
   }
   return {tick,reset,tracks,drawFx,pop:()=>pop}

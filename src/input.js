@@ -39,7 +39,7 @@ const Input=(()=>{
   function sample(s){
     const right=keys.has('arrowright')||keys.has('d')
     const left=keys.has('arrowleft')||keys.has('a')
-    const dir=target===null?Number(right)-Number(left):clamp((target-s.x)*7-s.v*.77-s.lean*.5)
+    const dir=target===null?Number(right)-Number(left):clamp((target-s.x)*10-s.v*.41-s.lean*.24)
     const jump=action;action=false
     return [dir,jump]
   }

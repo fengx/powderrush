@@ -25,7 +25,7 @@ async function review(browser){
   pair.push(result)
  }
  console.log('Original vs new empty slope',pair)
- assert(pair[0][0]>.5&&pair[1][0]>.25&&pair[1][0]<.4)
+ assert(pair[0][0]>.5&&pair[1][0]>.43&&pair[1][0]<.52)
  assert(Math.abs(pair[1].at(-1))<.05)
  await p.goto(home+'/index.html?course=impact')
  await p.click('#start')

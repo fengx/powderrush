@@ -79,9 +79,12 @@ end()}
 if(theme)rect(0,Y,W,H-Y,0,theme==1?'#f6919b30':'#225bb858')
 bg.width=cv.width;bg.height=cv.height;bg.getContext('2d').drawImage(cv,0,0)
 }
+// Keep the HUD at native resolution. Scale only the moving canvas when behind.
+let detail=2
 function resize(){
 H=H0;W=innerWidth*H/innerHeight;M=W/2;U=Math.min(365,W*.465)
-scale=innerHeight/H*Math.min(devicePixelRatio||1,3)
+const cap=[1050000,1740000,3072000][detail]
+scale=Math.min(innerHeight/H*Math.min(devicePixelRatio||1,[1.25,1.6,2][detail]),Math.sqrt(cap/(W*H)))
 cv.width=Math.round(W*scale);cv.height=Math.round(H*scale)
 c.setTransform(scale,0,0,scale,0,0);c.lineJoin=c.lineCap='round'
 scenery(!run);redraw()
@@ -150,11 +153,14 @@ path([-20,16,1,-9,5,-9,-15,16],'#ffffffaa')
 path([-10,21,0,13,10,21],ink)
 }else {rect(-20,-8,40,13,4,'#34608a');rect(-7,-7,14,11,3,ink)}
 end();end()}
-function flag(a,b,w,h,fast=false,bend=0,hitSide=0){
+function flag(a,b,w,h,fast=false,bend=0,hitSide=0,pole,age=0){
 for(let sign of [-1,1]){
 at(a+w*sign,b,h/100);c.scale(sign,1)
 oval(12,0,30,5,'#4074bb55')
-if(hitSide===sign)c.rotate(bend*sign)
+if(hitSide===sign){
+  if(pole==='snap'){rect(-3,-21,6,21,3,ink);end();continue}
+  c.rotate(pole==='fall'?Math.min(1.5,age*6):bend*sign)
+}
 rect(-3,-100,6,100,3,ink)
 rect(-3,-51,6,23,0,red)
 let wave=5*Math.sin(clock*8+a);path([0,-98,53,-98+wave,43,-81+wave,53,-64+wave,0,-64],fast?gold:red,ink,3)
@@ -173,7 +179,7 @@ seed=342
 for(let i=0;i<135;i++){
 let t=(rand()+d/360)%1,a=(rand()-.5)*W
 let b=Y+(H-Y)*t*t
-path([M+a*t,b,M+a*(t+.025),b+t*12],null,i%2?white:'#8abde645',1+t*3)
+if(i%3<=detail)path([M+a*t,b,M+a*(t+.025),b+t*12],null,i%2?white:'#8abde645',1+t*3)
 }
 for(let i=0;i<36;i++){
 let t=(i+d/10%1)/36
@@ -181,7 +187,7 @@ seed=1907+((i-Math.floor(d/10)+360000)%36)*356831
 for(let sign of [-1,1]){
 let p=t*t,h=20+p*(130+rand()*230)
 let a=M+sign*((home?W*.25:U*.56)*(1+1.56*p)+rand()*W*.34)-x*U*.26*p
-if(home)pine(a,Y-5+p*(H-Y+200),h);else forest(a,Y-5+p*(H-Y+200),h*zoom)
+forest(a,Y-5+p*(H-Y+200),h*zoom)
 }}
 if(home){
 for(let sign of [-1,1]){
@@ -203,6 +209,6 @@ logo()
 }
 for(let i=0;i<62;i++){
 let a=rand()*W,b=(rand()*H+clock*(15+rand()*32)+d*.8)%H
-oval(a,b,1+i%3,1+i%3,'#ffffffa0')
+if(i%3<=detail)oval(a,b,1+i%3,1+i%3,'#ffffffa0')
 }}
 const clamp=n=>Math.max(-1,Math.min(1,n))

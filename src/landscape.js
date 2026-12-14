@@ -36,15 +36,20 @@ function discovery(k,a,b,z){
  oval(0,0,43,8,'#2365a455')
  const t=Math.sin(clock*6)
  if(k===0||k===11){
-  oval(0,-35,36,36,white,ink,3);oval(0,-84,25,25,white,ink,3)
-  rect(-31,-74,62,14,5,k===11?(run.outfit?.color||red):'#01b4c9',ink,3)
+  oval(0,-35,36,36,k===11?run.outfit?.suit||white:white,ink,3);oval(0,-84,25,25,white,ink,3)
+  rect(-31,-74,62,14,5,k===11?(run.outfit?.scarf||gold):'#01b4c9',ink,3)
   for(const side of [-1,1]){
    oval(side*9,-90,3,4,ink)
    path([side*26,-44,side*57,-64+t*7],null,ink,5)
   }
   path([0,-83,28,-78,0,-75],'#fc8029')
-  rect(-28,-115,56,19,8,k===11?(run.outfit?.color||red):gold,ink,3)
+  rect(-28,-115,56,19,8,k===11?(run.outfit?.helmet||red):gold,ink,3)
   oval(0,-119,8,8,white,ink,2)
+  if(k===11){
+    const kit=run.outfit||{}
+    rect(-22,-97,44,13,5,kit.lens||'#ffac25',ink,2)
+    if(kit.character)rider(0,0,.76,0,0,0,true,{kit})
+  }
  }else if(k<=3){
    if(k===3)for(let sign of [-1,1]){at(65*sign,-38,.68);animal(k,t);end()}
    animal(k,t)

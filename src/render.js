@@ -206,7 +206,8 @@ function playfield(s){
   if(s.powers.shield||s.super)oval(player,582-lift,67,78,'#51bfe430',s.super?gold:'#26e4ff',4)
   if(s.powers.glider&&s.air)path([player-93,545-lift,player,491-lift,player+93,545-lift,player,530-lift],gold,ink,4)
   if(s.powers.ghost)c.globalAlpha=.49
-  rider(player,632,size,s.lean,lift,flip+flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),flop,spin})
+  if(s.outfit?.trail)for(let j=0;j<9;j++)spark(player-s.lean*j*9+18*Math.sin(j*8+clock*4),630+j*15,14-j,s.outfit.trail)
+  rider(player,632,size,s.lean,lift,flip+flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin})
   c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)

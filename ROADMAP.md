@@ -1,6 +1,6 @@
 # Powder Rush 3.0 · Release plan
 
-**8 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
+**9 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
 
@@ -20,7 +20,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M06](#m06) | Living slopes and rivals | Signed off | Do other skiers create opportunities that feel fair? |
 | [M07](#m07) | Twelve environments and discoveries | Signed off | Can you recognize each place by how you play it? |
 | [M08](#m08) | Chases and spectacular events | Signed off | Are the big moments exciting, readable and earned? |
-| [M09](#m09) | Progression, rewards and replay | Planned | Is there a reason to start another run? |
+| [M09](#m09) | Progression, rewards and replay | Signed off | Is there a reason to start another run? |
 | [M10](#m10) | Eight complete modes | Planned | Does each mode reward a different strategy? |
 | [M11](#m11) | Playtest and balance | Planned | Which changes measurably improve enjoyment? |
 | [M12](#m12) | Verified release | Planned | Can we account for every promise and safely ship? |
@@ -124,10 +124,10 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Make finishing and returning rewarding
 
-- [ ] Add immediate objectives, run missions, achievements, mountain unlocks, trick mastery, daily tasks, personal records and ghost recording. Include a 20-gate streak, 150 km/h speed challenge, three perfect landings, five overtakes, avalanche escape and secret discovery. Calibrate speed units before setting goals.
-- [ ] Add earned helmets, goggles, scarves, suits, skis, snowboards, trails and characters. Include penguin, astronaut, robot and yeti. Preview items and show progress toward the next unlock. Keep rewards skill-based and playable without purchases.
-- [ ] Stage skippable slow-motion crashes, character reactions, settling snow, score count-up, best-trick replay, records, run highlights and next-goal progress. Keep instant retry available throughout.
-- [ ] Version local saves and replay data, migrate best scores, handle disabled storage gracefully, prevent duplicate grants and separate incompatible score rules.
+- [x] Add immediate objectives, run missions, achievements, mountain unlocks, trick mastery, daily tasks, personal records and ghost recording. Include a 20-gate streak, 150 km/h speed challenge, three perfect landings, five overtakes, avalanche escape and secret discovery. Calibrate speed units before setting goals.
+- [x] Add earned helmets, goggles, scarves, suits, skis, snowboards, trails and characters. Include penguin, astronaut, robot and yeti. Preview items and show progress toward the next unlock. Keep rewards skill-based and playable without purchases.
+- [x] Stage skippable slow-motion crashes, character reactions, settling snow, score count-up, best-trick replay, records, run highlights and next-goal progress. Keep instant retry available throughout.
+- [x] Version local saves and replay data, migrate best scores, handle disabled storage gracefully, prevent duplicate grants and separate incompatible score rules.
 
 **Review run.** Finish, skip, retry, unlock, equip, reload and replay a highlight. Test an old save and a clean profile. Confirm outfit changes appear in gameplay and the matching snowman surprise. Verify record rewards trigger once.
 

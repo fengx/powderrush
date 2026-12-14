@@ -117,7 +117,7 @@ function avalanche(s){
 }
 function playfield(s){
   d=s.d;x=s.x;clock=s.time
-  let zone=s.id==='endless'?Math.floor(d/1100)%3:0
+  let zone=s.id==='endless'?Math.floor(d/1100)%3:Worlds.themes[s.course.world]||0
   if(stage!==zone){stage=zone;scenery(false)}
   const zoom=reduced?1:1-.205*clamp((s.speed-82)/91)
   const size=Math.min(.83,U/228)*zoom
@@ -132,6 +132,7 @@ function playfield(s){
   at(!reduced&&s.crash?Math.sin(clock*88)*s.crash*12:0,0)
   snowfield(false,zoom)
   terrain(s,project)
+  sceneryProps(s,project)
   Effects.tracks(s,project,size)
   const list=s.course.objects.filter(o=>!o.gone&&o.d-d<=285&&d-o.d<=120)
   for(const o of s.course.racers)list.push(o)
@@ -140,7 +141,9 @@ function playfield(s){
     if((s.branch&&o.lane&&o.lane!==s.branch)||o.gone||o.d-d>285||d-o.d>120)continue
     const [a,b,z]=project(o.d,o.pos??o.x),age=o.hit?clock-o.hit:0
     c.globalAlpha=Math.min(1,(285+d-o.d)/54)
+    if(o.type==='discovery')discovery(o.find,a,b,z)
     if(o.type==='gate'){
+      if(s.course.world===10)oval(a,b,U*o.w*z,17*z,'#ffe985ae')
       flag(a,b,U*o.w*z,110*z,false,o.bend?o.bend*Math.sin(age*15)*Math.exp(-age*4)*1.52:0,o.bend,o.pole,age)
       if(o.shortcut!=null)flag(project(o.d,o.shortcut)[0],b,U*.18*z,103*z,true)
     }

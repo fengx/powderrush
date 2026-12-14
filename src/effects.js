@@ -25,6 +25,7 @@ const Effects=(()=>{
       AudioEngine.play(e)
       const a=M+e.x*U*.76,k=e.type
       let text=e.name||words[k]
+      if(k==='discovery'){spray(px,560,white,62,410);spray(px,540,gold,14,296,'star')}
       if(k==='power')text=Powers.catalog[e.power][0]+'!'
       if(k==='blocked')text='Saved!'
       if(k==='collapse')text='Cracked!'
@@ -59,7 +60,7 @@ const Effects=(()=>{
         if(k==='perfect')text='Perfect!'+(s.perfects>1?' ×'+s.perfects:'')
       }
       if(['land','smash','crash','boost'].includes(k))spray(px,620,k==='boost'?gold:white,1,0,'ring')
-      if(until>s.time&&(k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
+      if(until>s.time&&(accent==='discovery'&&k!=='crash'||k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
       if(text){message=text;accent=k;until=s.time+(['alarm','ramp','boost'].includes(k)?1.08:.72)}
     }
     for(let i=used-1;i>=0;i--){

@@ -18,7 +18,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M04](#m04) | Eleven surfaces and twelve power-ups | Signed off | Can you predict and exploit their combinations? |
 | [M05](#m05) | A fair, branching mountain | Signed off | Are both routes viable and meaningfully different? |
 | [M06](#m06) | Living slopes and rivals | Signed off | Do other skiers create opportunities that feel fair? |
-| [M07](#m07) | Twelve environments and discoveries | Planned | Can you recognize each place by how you play it? |
+| [M07](#m07) | Twelve environments and discoveries | Signed off | Can you recognize each place by how you play it? |
 | [M08](#m08) | Chases and spectacular events | Planned | Are the big moments exciting, readable and earned? |
 | [M09](#m09) | Progression, rewards and replay | Planned | Is there a reason to start another run? |
 | [M10](#m10) | Eight complete modes | Planned | Does each mode reward a different strategy? |
@@ -104,9 +104,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Give twelve places a distinct identity
 
-- [ ] Finish training slope, slalom rush, coin highway, pine forest, trick park, frozen river, mountain village, crystal caves, avalanche alley, rainbow summit, night resort and final descent. Preserve daylight, sunset and aurora looks. Each gets distinctive geometry, navigation, atmosphere, ambient sound and a gameplay rule.
-- [ ] Implement the twelve smaller discoveries listed in [coverage](planning/COVERAGE.md#encounters). Give each a visible setup, interaction, reaction and reward or consequence. Make rare discoveries reproducible via test seeds.
-- [ ] Build breakable fences, buildings with skiable passages, spectators, hidden tunnels, illuminated routes, animated scenery and depth layers. Preserve readable paths at every aspect ratio.
+- [x] Finish training slope, slalom rush, coin highway, pine forest, trick park, frozen river, mountain village, crystal caves, avalanche alley, rainbow summit, night resort and final descent. Preserve daylight, sunset and aurora looks. Each gets distinctive geometry, navigation, atmosphere, ambient sound and a gameplay rule.
+- [x] Implement the twelve smaller discoveries listed in [coverage](planning/COVERAGE.md#encounters). Give each a visible setup, interaction, reaction and reward or consequence. Make rare discoveries reproducible via test seeds.
+- [x] Build breakable fences, buildings with skiable passages, spectators, hidden tunnels, illuminated routes, animated scenery and depth layers. Preserve readable paths at every aspect ratio.
 
 **Review run.** Visit all twelve locations using the selector. Identify each without its title. Find three secrets during normal play and reproduce every rare discovery from a seed. Check night, snow and foreground clutter at phone size.
 

@@ -2,13 +2,14 @@ const Ski = (() => {
   const courses=typeof module==='undefined'?Courses:require('./course.js')
   const magic=typeof module==='undefined'?Powers:require('./powers.js')
   const team=typeof module==='undefined'?Team:require('./rivals.js')
+  const worlds=typeof module==='undefined'?Worlds:require('./worlds.js')
   const free=typeof module==='undefined'?Freestyle:require('./tricks.js')
   const dt=1/120
   const bound=(n,r=1)=>Math.max(-r,Math.min(r,n))
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k))
   function create(id='summit',seed=37,tier=0){
     return {id,seed,course:courses.build(id,seed,tier),tick:0,time:0,d:0,x:0,v:0,lean:0,
-      duels:[],passes:0,powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
+      found:[],duels:[],passes:0,powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
@@ -85,11 +86,16 @@ const Ski = (() => {
     C.extend(s.d)
     team.update(s,emit,dt)
     for(const o of C.objects){
+      if(o.type==='discovery'&&!o.hit){
+        o.base??=o.x
+        if(o.find===2||o.find===3)o.x=o.base+.18*Math.sin(s.worldTime*3)
+      }
       if(o.kind==='moving'&&!s.powers.freeze)o.x=.48*Math.sin(s.worldTime*2.25)
       if(!o.hit&&o.d>=s.d&&!o.warned&&o.type==='ramp'&&o.d-s.d<s.speed*.34&&Math.abs(s.x-o.x)<.35){o.warned=true;emit('launchPad')}
       if(o.hit||s.d<o.d)continue
       o.hit=s.time
       const gap=Math.abs(s.x-o.x),side=Math.sign(s.x-o.x)||1
+      if(o.type==='discovery')worlds.interact(s,o,gap,emit,launch)
       if(o.type==='fork'){s.branch=s.x>0?'Summit':'Valley';emit('branch',{label:s.branch})}
       if(o.lane&&o.lane!==s.branch)continue
       if(o.type==='power'&&gap<.26){

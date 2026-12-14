@@ -49,7 +49,8 @@ function home(){
 function routes(){
   AudioEngine.unlock()
   const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers']
-  const choices=Object.entries(Courses.names).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
+  const choices=Object.entries(Courses.names).filter(([id])=>!id.startsWith("world")).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
+  choices.splice(2,0,['Mountain map <small>12 routes</small>',mountains])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
   const link=document.createElement('a');link.href='original/index.html';link.textContent='Play the original version';$('#actions').append(link)
@@ -126,6 +127,7 @@ function updateHud(s){
   put('#combo',watch?'REPLAY':s.rush?'RUSH '+s.rush.toFixed(1)+'s':s.combo?s.combo+' streak':'Gates 0/3')
   put('#jump',s.air?(s.trick?'Air':s.lean<-.1?'Spin':'Flip'):'Jump')
   let text=s.ground==='packed'?'':Courses.snow[s.ground][2]
+  if(s.course.world!=null&&s.time<3)text=Worlds.hints[s.course.world]
   const fork=s.course.objects.find(o=>o.type==='fork')
   if(fork&&fork.d-s.d<195&&!s.branch)text='← Powder  ·  Hot →'
   if(s.started)text='Escape · '+Math.ceil(Math.max(0,s.course.end-s.d)/5)+' m'
@@ -196,4 +198,9 @@ function controls(){
    ['Jump button · '+(p.left?'Left':'Right'),()=>opt('left',!p.left)],
    ['Tilt · '+(Input.tilting?'On':'Off'),async()=>{if(await Input.motion())controls();else $('#tiltNote').textContent='Tilt unavailable. Drag to steer.'}],
    ['Back',()=>run?pause():help()]])
+}
+
+function mountains(){
+  dialog('mountains','Mountain map','Choose a trail. Look for one hidden encounter on each.',[
+    ...Worlds.names.map((n,k)=>[n+'<small>'+String(k+1).padStart(2,'0')+'</small>',()=>{selected='world'+k;start()}]),['Back',routes]])
 }

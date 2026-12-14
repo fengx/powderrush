@@ -121,6 +121,7 @@ const AudioEngine=(()=>{
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
       case 'coin':coin(e.chain,p);if(e.magnet&&e.chain%3===1)hit('magnet',.34,.015);break
+      case 'discovery':hit(['press','grunt','woo','hey','wind','treasure','crack','gem','snap','launch','hop','five'][e.find]);break
       case 'power':hit('gem',.65,0,1.25);break
       case 'spring':hit('hop');break
       case 'candy':hit('five');break
@@ -182,7 +183,8 @@ const AudioEngine=(()=>{
     if(!playing||!enabled||scene!=='play'||ctx.currentTime-lastMix<.032)return
     lastMix=ctx.currentTime
     const contact=s.air?0:1,v=s.speed/120,edge=Math.abs(s.lean),ice=s.ground==='ice'
-    const volumes=[v*.28*contact,contact*edge*(ice?.68:.42),.32*v*v,.39*Math.max(0,v-.66),s.pressure*.84]
+    const area=s.course.world??0
+    const volumes=[v*(.25+area*.008)*contact,contact*edge*(ice?.68:.42),.32*v*v,.39*Math.max(0,v-.66),s.pressure*.84+([7,8].includes(area)?.15:0)]
     let i=0
     for(const b of Object.values(beds))ramp(b.ch,volumes[i++],.04)
     beds.edge.node.playbackRate.setTargetAtTime(ice?1.52:s.ground==='powder'?.49:.77+edge*.32,lastMix,.045)

@@ -1,0 +1,115 @@
+// Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
+const Courses = (() => {
+  const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush'}
+  const snow = {
+    packed: [1,1,'Packed snow','#e9faff'],
+    powder: [.76,1.45,'Deep powder','#89cdff'],
+    ice: [1.16,.34,'Ice','#40e3ef'],
+    turbo: [1.46,1,'Turbo','#ffcf1b'],
+    hot: [1.6,.71,'Hot snow','#ff4942'],
+    cosmic: [1.04,1,'Low gravity','#a56aff']
+  }
+  function build(id,seed=37){
+    let objects=[],tiles=[],racers=[],end=Infinity,alarm=Infinity,next=110,prev=0,n=0
+    const rand=()=> (seed=seed*16807%2147483647)/2147483647
+    const add=(type,d,x=0,extra={})=>objects.push({type,d,x,...extra})
+    const gate=(d,x=0,w=.34)=>add('gate',d,x,{w})
+    const tree=(d,x)=>add('tree',d,x)
+    const ramp=(d,x=0,big=false)=>add('ramp',d,x,{big})
+    function coins(d,x,to=x,count=5,step=19){
+      for(let i=0;i<count;i++) add('coin',d+i*step,x+(to-x)*i/(count-1))
+    }
+    function tile(kind,start,stop,x=0,w=1.1){tiles.push({kind,start,stop,x,w})}
+    function split(a){
+      tile('powder',a,a+174,-.55,.53)
+      tile('hot',a,a+174,.55,.53)
+      tile('turbo',a+185,a+324,-.55,.53)
+      tile('cosmic',a+185,a+355,.55,.53)
+      add('fork',a,0)
+      coins(a+10,-.45,-.55,6)
+      coins(a+10,.4,.76,7)
+      tree(a+120,.24)
+      tree(a+65,-.02)
+      ramp(a+231,.54,true)
+      coins(a+249,.54,.45,5)
+      add('bonus',a+304,.5)
+      coins(a+211,-.5,-.33,6)
+      for(const obj of objects)if(obj.type==='coin'&&obj.d>=a&&obj.d<a+355)obj.lane=obj.x>0?'Summit':'Valley'
+      gate(a+405,0,.46)
+    }
+    function chase(a){
+      alarm=a;end=a+695
+      coins(a+10,0,-.29)
+      gate(a+109,-.29)
+      tree(a+143,.45)
+      tile('turbo',a+134,a+244,-.39,.33)
+      coins(a+169,-.34,.3,7)
+      gate(a+317,.29)
+      tree(a+360,-.46)
+      tile('turbo',a+350,a+469,.4,.33)
+      coins(a+382,.32,0,6)
+      ramp(a+524,0,true)
+      coins(a+543,0,0,7)
+      tree(a+590,0)
+    }
+    if(id==='summit'){
+      coins(41,0,0,5,17);gate(132)
+      coins(164,0,-.18);gate(270,-.18)
+      tree(245,.63);tree(324,-.71)
+      coins(303,-.18,.14);gate(424,.14)
+      tile('turbo',476,568,0,.39);coins(470,.13,0)
+      ramp(612);tree(659,0);coins(630,0,0,6)
+      gate(792,0,.44)
+      split(934)
+      tile('ice',1375,1540)
+      coins(1385,0,-.33,7);gate(1556,-.27)
+      tree(1484,.55);tree(1640,-.7)
+      coins(1593,-.24,0)
+      ramp(1700,0,true);coins(1725,0,0,6)
+      racers.push({d:410,x:-.71,speed:41,hue:165},{d:872,x:.7,speed:42,hue:262})
+      gate(1910,.18)
+      coins(1940,.18,-.24,7);tree(2010,.67);gate(2100,-.23)
+      tile('powder',2130,2330)
+      coins(2140,-.23,.36,8,24);gate(2348,.34)
+      tree(2260,-.56);coins(2374,.34,0)
+      chase(2500)
+    }
+    if(id==='fork'){split(185);end=735}
+    if(id==='chase')chase(120)
+    if(id==='impact'){
+      gate(128,.34);tree(299,0);tree(477,.34)
+      tile('turbo',550,780)
+      tree(650,.15);tree(714,.15);gate(758,.49);add('fence',819,.15)
+      tile('powder',906,1165);tree(1080,.15);end=1275
+    }
+    if(id==='reward'){
+      coins(44,0,0,20,24);add('giant',575,0);gate(635);gate(739);gate(841)
+      coins(895,.6,-.65,7);end=1130
+    }
+    if(id==='air'){
+      ramp(130);coins(150,0);tile('cosmic',320,483);ramp(408,0,true)
+      coins(430,0,0,8);end=720
+    }
+    function extend(d){
+      if(id!=='endless')return
+      while(next<d+500){
+        const center=n===0?0:Math.max(-.7,Math.min(.7,prev+(rand()-.5)*1.27))
+        const side=center>0?-1:1
+        gate(next,center,.32)
+        if(n%4===2){ramp(next-67,center,n%8===6);tree(next-31,center)}
+        else if(n)tree(next-39,center+side*.53)
+        if(n%4===3)objects.at(-2).shortcut=.73*side
+        if(n%4===0&&n)add('gem',next-38,center+side*.82)
+        if(n%5===4)tile(['ice','powder','hot','cosmic','turbo'][Math.floor(rand()*5)],next-100,next+13,center,.42)
+        coins(next-90,prev,center,4,21)
+        prev=center;next+=126+rand()*40;n++
+      }
+    }
+    extend(0)
+    if(isFinite(end))add('finish',end)
+    return {id,objects,tiles,racers,end,alarm,extend}
+  }
+  return {build,names,snow}
+})()
+if(typeof module!=='undefined')module.exports=Courses

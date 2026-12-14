@@ -1,0 +1,205 @@
+// Music and effects share an audio clock. Looped stems never depend on animation frames.
+const AudioEngine=(()=>{
+  let ctx,master,score,fx,duck,ambience,echo,bank,playing=false,enabled=true
+  let scene='home',lastMix=-1,latest,coinVoice='glass',audioError=''
+  const levels={music:68,effects:82},stems={},beds={},voices=new Set(),last=new Map()
+  const clampPan=x=>Math.min(1,Math.max(-1,x))
+  try{
+    for(const k of Object.keys(levels)){
+      const n=localStorage.getItem('rush.'+k)
+      if(n!==null&&Number.isFinite(+n))levels[k]=Math.min(100,Math.max(0,+n))
+    }
+    if(localStorage.getItem('rush.voice')==='brass')coinVoice='brass'
+  }catch{}
+  function gain(parent,level=0){
+    const node=ctx.createGain();node.gain.value=level;node.connect(parent);return node
+  }
+  function ramp(node,value,t=.045){
+    if(!node||Math.abs(node.goal-value)<.002)return
+    node.goal=value
+    node.gain.setTargetAtTime(value,ctx.currentTime,t)
+  }
+  async function decode(str){
+    const raw=atob(str),bytes=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+    return decoder.decodeAudioData(bytes.buffer)
+  }
+  let decoder
+  const ready=(async()=>{
+    try{
+      decoder=new OfflineAudioContext(2,1,32000)
+      bank=await decode(SampleData)
+      for(const [key,data] of Object.entries(ScoreData)){
+        stems[key]={buffer:await decode(data)}
+      }
+      decoder=null
+      begin()
+    }catch(err){audioError=String(err);console.warn('Audio unavailable',err)}
+  })()
+  function unlock(){
+    if(!window.AudioContext)return
+    if(!ctx){
+      ctx=new AudioContext({latencyHint:'interactive'})
+      const limit=ctx.createDynamicsCompressor()
+      limit.threshold.value=-9;limit.knee.value=7;limit.ratio.value=6;limit.attack.value=.003;limit.release.value=.16
+      const output=gain(ctx.destination,.78);limit.connect(output)
+      master=gain(limit,0);score=gain(master);fx=gain(master);duck=gain(score,1)
+      ambience=gain(fx)
+      const delay=ctx.createDelay(.4)
+      delay.delayTime.value=.17578;delay.connect(fx)
+      echo=gain(delay,.19)
+    }
+    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{})
+    volume();begin()
+  }
+  // WebKit versions that leave MP3 encoder padding intact need an offset.
+  const pad=(buf,length)=>buf.duration>length+.038?1105/32000:0
+  function begin(){
+    if(!ctx||!bank||playing||Object.keys(stems).length!==8)return
+    playing=true
+    const now=ctx.currentTime+.025
+    for(const entry of Object.values(stems)){
+      const node=ctx.createBufferSource()
+      node.buffer=entry.buffer;node.loop=true
+      node.loopStart=pad(entry.buffer,15);node.loopEnd=node.loopStart+15
+      entry.channel=gain(duck);node.connect(entry.channel)
+      node.start(now,node.loopStart)
+    }
+    for(const key of ['hiss','edge','wind','rumble','avalanche']){
+      const node=ctx.createBufferSource(),ch=gain(ambience),pan=ctx.createStereoPanner()
+      node.buffer=bank;node.loop=true
+      const [offset,len]=SampleMap[key]
+      node.loopStart=offset+bankPad();node.loopEnd=node.loopStart+len
+      node.connect(pan).connect(ch);node.start(now,node.loopStart)
+      beds[key]={node,ch,pan}
+    }
+    arrange(latest)
+  }
+  function bankPad(){return pad(bank,SampleMap.cascade[0]+SampleMap.cascade[1])}
+  function volume(){
+    if(!ctx)return
+    ramp(master,enabled&&scene!=='pause'&&!document.hidden?1:0,.012)
+    ramp(score,.9*(levels.music/100)**1.45)
+    ramp(fx,1.09*(levels.effects/100)**1.3)
+    ramp(ambience,scene==='play'?1:0)
+  }
+  function quieter(amount,time){
+    const t=ctx.currentTime,g=duck.gain
+    g.cancelScheduledValues(t)
+    g.setTargetAtTime(amount,t,.012)
+    g.setTargetAtTime(1,t+time,.095)
+  }
+  function sample(name,volume=1,pan=0,rate=1,delay=0,priority=1,wet=false){
+    if(!enabled||!bank||!ctx||!levels.effects||!SampleMap[name])return
+    const now=ctx.currentTime
+    if(voices.size>=22){
+      const expendable=[...voices].find(v=>v.priority<priority)
+      if(!expendable)return
+      expendable.stop();voices.delete(expendable)
+    }
+    const voice=ctx.createBufferSource(),st=ctx.createStereoPanner()
+    const [offset,length]=SampleMap[name]
+    st.pan.value=clampPan(pan)
+    voice.buffer=bank;voice.playbackRate.value=rate;voice.priority=priority
+    const channel=gain(st,volume);voice.connect(channel);st.connect(fx)
+    if(wet)st.connect(echo)
+    voices.add(voice);voice.onended=()=>voices.delete(voice)
+    voice.start(now+delay,offset+bankPad(),length)
+  }
+  function coin(n,p=0,variant=coinVoice){
+    sample(variant+((n-1)%3),.69,p,1,0,2,true)
+    sample('pick',.15,-p,1.5,.06)
+    if(n%20===0){quieter(.42,.48);sample('jackpot',.91,0,1,.09,4,true);sample('crowd',.38,0,1,.26)}
+    else if(n%5===0)sample(n%10?'five':'ten',.55,-p,1,.09,2,true)
+  }
+  function play(e){
+    if(!ctx||!bank||!enabled||!levels.effects)return
+    const p=(e.x||0)*.74,t=ctx.currentTime
+    if(t-(last.get(e.type)??-2)<(e.type==='coin'?.04:.11))return
+    last.set(e.type,t)
+    const v=.956+Math.random()*.09
+    const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
+    switch(e.type){
+      case 'coin':coin(e.chain,p);if(e.magnet&&e.chain%3===1)hit('magnet',.34,.015);break
+      case 'boost':case 'turbo':case 'hot':
+        quieter(.64,.18);hit('ignition',1);hit(e.type==='hot'?'hot':'boost',.95,.04);break
+      case 'launchPad':hit('approach',.47);break
+      case 'ramp':case 'big':case 'jump':
+        hit('press',.8);hit(e.type==='jump'?'hop':e.type==='big'?'sky':'launch',1,.032);break
+      case 'spin':case 'flip':hit(e.type,.97,0,v,-.75);hit(e.type,.61,.12,1.25,.75);break
+      case 'land':
+        quieter(.56,.095);hit(e.quality,1)
+        hit('cascade',.56,.045);if(e.bonus)hit('trick',.7,.05,1)
+        if(e.quality==='heavy')hit('crowd',.35,.14)
+        break
+      case 'pole':hit(e.pole==='snap'?'snap':e.pole==='fall'?'slap':'pole');hit('whip',.57,.035);break
+      case 'bump':hit('bump',.89);hit('grunt',.52,.05);break
+      case 'smash':case 'crash':
+        quieter(.28,.4);hit('trunk',1.18);hit('branch',.94,.042);hit('cascade',.78,.18)
+        if(e.type==='crash'){hit('grunt',.87,.09);hit('clatter',.95,.19)}
+        else{hit('break',.82,.081);if(e.count>1)hit('chain',.78,.15,1)}
+        break
+      case 'brush':hit('brush');hit('branch',.45,.02);hit('cascade',.33,.11);break
+      case 'pass':hit('pass');hit(e.x<0?'woo':'hey',.44,.08);break
+      case 'alarm':quieter(.47,.52);hit('alarm',.95);hit('alarm',.42,.35,1.5);break
+      case 'win':case 'lose':case 'record':
+        hit(e.type==='win'?'finish':e.type,.9,0,1)
+        if(e.type!=='lose')hit('crowd',.65,.08);break
+      case 'bonus':hit('treasure',.86,0,1);break
+      case 'fence':hit('fence',1);hit('break',.58,.085);break
+      case 'ice':hit('crack',.58);hit('ice',.2);break
+      case 'gate':case 'perfect':case 'shortcut':case 'clear':case 'gem':case 'giant':
+      case 'miss':case 'cosmic':hit(e.type,.62,0,1);break
+      case 'brake':hit('skid',.54);break
+      case 'reverse':hit('chop',.65);break
+      case 'powder':hit('powder',.66);break
+    }
+  }
+  function arrange(s){
+    if(!playing)return
+    const menu=scene==='home',end=scene==='end',ride=scene==='play'
+    const air=!!s?.air,fast=s?.speed>99,rush=!!s?.rush,chase=s?.started
+    // Gains follow kit, bass, syncopated keys, pad, hook, bells, arpeggio, chase.
+    const mix=menu?[0,.12,.45,.72,.2,.46,0,0]:end?[0,0,.23,.48,.24,.1,0,0]:
+      s?.crash?[.15,.23,.12,.52,0,0,0,0]:
+      air?[.07,.12,.24,1,.6,.94,0,.08]:
+      [.87,.93,.68,.55,.85,s?.combo>=2?.45:.1,rush?.92:fast?.62:.07,chase?.84:0]
+    let i=0
+    for(const stem of Object.values(stems))ramp(stem.channel,mix[i++],ride?.063:.18)
+  }
+  function mix(s){
+    latest=s
+    if(!playing||!enabled||scene!=='play'||ctx.currentTime-lastMix<.032)return
+    lastMix=ctx.currentTime
+    const contact=s.air?0:1,v=s.speed/120,edge=Math.abs(s.lean),ice=s.ground==='ice'
+    const volumes=[v*.28*contact,contact*edge*(ice?.68:.42),.32*v*v,.39*Math.max(0,v-.66),s.pressure*.84]
+    let i=0
+    for(const b of Object.values(beds))ramp(b.ch,volumes[i++],.04)
+    beds.edge.node.playbackRate.setTargetAtTime(ice?1.52:s.ground==='powder'?.49:.77+edge*.32,lastMix,.045)
+    beds.edge.pan.pan.setTargetAtTime(s.lean*.85,lastMix,.04)
+    arrange(s)
+  }
+  function set(state){
+    scene=state
+    if(!ctx)return
+    if(state==='home'||state==='pause'||state==='start'){
+      for(const v of voices)v.stop()
+      voices.clear();last.clear();latest=null
+    }
+    if(state==='start'){scene='play';sample('start',.48)}
+    volume();arrange(latest)
+  }
+  function select(v){
+    coinVoice=v
+    save('rush.voice',v)
+    unlock()
+    for(let i=0;i<3;i++)sample(v+i,.69,0,1,i*.185,2,true)
+  }
+  function adjust(key,value){
+    levels[key]=+value;save('rush.'+key,value);volume()
+  }
+  document.addEventListener('visibilitychange',volume)
+  return {unlock,play,mix,set,select,adjust,levels,ready,get voice(){return coinVoice},
+    get state(){return {playing,scene,voices:voices.size,error:audioError,layers:Object.keys(stems).length}},
+    mute(m){enabled=!m;volume()}}
+})()

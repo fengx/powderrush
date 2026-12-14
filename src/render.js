@@ -141,10 +141,11 @@ function playfield(s){
     if((s.branch&&o.lane&&o.lane!==s.branch)||o.gone||o.d-d>285||d-o.d>120)continue
     const [a,b,z]=project(o.d,o.pos??o.x),age=o.hit?clock-o.hit:0
     c.globalAlpha=Math.min(1,(285+d-o.d)/54)
+    if(o.hazard)eventObject(o,a,b,z)
     if(o.type==='discovery')discovery(o.find,a,b,z)
     if(o.type==='gate'){
       if(s.course.world===10)oval(a,b,U*o.w*z,17*z,'#ffe985ae')
-      flag(a,b,U*o.w*z,110*z,false,o.bend?o.bend*Math.sin(age*15)*Math.exp(-age*4)*1.52:0,o.bend,o.pole,age)
+      flag(a,b,U*o.w*z,110*z,s.course.show===7,o.bend?o.bend*Math.sin(age*15)*Math.exp(-age*4)*1.52:0,o.bend,o.pole,age)
       if(o.shortcut!=null)flag(project(o.d,o.shortcut)[0],b,U*.18*z,103*z,true)
     }
     if(o.type==='tree'){
@@ -196,7 +197,8 @@ function playfield(s){
     }
     oval(player,581-lift,77*size,86*size,'#ffe76155',gold,4)
   }
-  if(s.started)avalanche(s)
+  if(s.started&&s.course.show!==4)avalanche(s)
+  eventWeather(s)
   const flop=Math.sin(pi*s.crash/.66)
 
   const flip=(s.trick==='flip'?1:s.trick==='backflip'?-1:0)*s.rotation*2*pi

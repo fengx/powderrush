@@ -4,6 +4,8 @@ const Courses = (() => {
     fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge'}
   const worlds=typeof module==='undefined'?Worlds:require('./worlds.js')
   worlds.names.forEach((name,i)=>names['world'+i]=name)
+  const events=typeof module==='undefined'?Festivals:require('./events.js')
+  events.catalog.forEach(([name],k)=>names['event'+k]=name)
   const snow = {
     spring:[1.05,1,'Spring','#47df8b'],candy:[.9,1,'Healing','#ff97d3'],
     sticky:[.55,1.6,'Sticky','#ff8525'],volcano:[1.15,.86,'Crumbling','#555070'],rainbow:[2,1,'Rainbow','#ff58db'],
@@ -122,11 +124,12 @@ const Courses = (() => {
     }
     const routes=typeof module==='undefined'?Routes:require('./routes.js')
     const api={add,ramp,coins,tile,tree,racers,gate}
-    if(id==='tour')end=routes.reference(api)
+    if(id==='tour'){end=routes.reference(api);alarm=5500}
     const team=typeof module==='undefined'?Team:require('./rivals.js')
     end=team.course(api,id)||end
-    const place=worlds.create(id,api)
-    const world=place?Number(id.slice(5)):null
+    const show=id.startsWith("event")?Number(id.slice(5)):null
+    const place=show==null?worlds.create(id,api):events.build(show,api)
+    const world=place?.world??(place?Number(id.slice(5)):null)
     if(place){end=place.end;alarm=place.alarm}
     const generator=routes.create(rand,api,tier)
     let secret=1140
@@ -141,7 +144,7 @@ const Courses = (() => {
     }
     extend(0)
     if(isFinite(end))add('finish',end)
-    return {id,world,version:routes.version,objects,tiles,racers,end,alarm,extend}
+    return {id,world,show,version:routes.version,objects,tiles,racers,end,alarm,extend}
   }
   return {build,names,snow}
 })()

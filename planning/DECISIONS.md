@@ -28,3 +28,7 @@ Independent gameplay sign-off following corrections to race timers, the gold gui
 ## M07 · PR [#7](https://github.com/fengx/powderrush/pull/7)
 
 Visual and route reviewer verified all 12 map entries on touch and all 12 distinct discoveries with steering. Fixed scenery popping, contrast transitions, hidden labels, cave tunnel and dangerous Snow twin exit. 29 tests including a dedicated exit check, both browser route and common UI checks, and 240,000 further generated gate crossings passed. M07.jpg captures the environments. The snow twin will inherit player outfits in M09.
+
+## M08 · PR [#8](https://github.com/fengx/powderrush/pull/8)
+
+Gameplay reviewer signed off after catching wrong world assignments, ambiguous chase feedback, an impossible Tour duel and two reward exploits. Added draft time credit, adjudicate Final Bell at gate three, require airtime for Skyline and hold chase rewards until escape. Verified 47 tests, 240,000 generated gate checks with zero failures, all 15 event wins, muted browser replays, and a 90.008 s Tour with both race outcomes. The Tour uses fixed forward pacing for chapter timing. Event passes are separately selectable for repeatable practice. Corrected the stale progress count in the roadmap helper.

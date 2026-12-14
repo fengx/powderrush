@@ -1,6 +1,6 @@
 # Powder Rush 3.0 · Release plan
 
-**2 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
+**8 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
 
@@ -19,7 +19,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M05](#m05) | A fair, branching mountain | Signed off | Are both routes viable and meaningfully different? |
 | [M06](#m06) | Living slopes and rivals | Signed off | Do other skiers create opportunities that feel fair? |
 | [M07](#m07) | Twelve environments and discoveries | Signed off | Can you recognize each place by how you play it? |
-| [M08](#m08) | Chases and spectacular events | Planned | Are the big moments exciting, readable and earned? |
+| [M08](#m08) | Chases and spectacular events | Signed off | Are the big moments exciting, readable and earned? |
 | [M09](#m09) | Progression, rewards and replay | Planned | Is there a reason to start another run? |
 | [M10](#m10) | Eight complete modes | Planned | Does each mode reward a different strategy? |
 | [M11](#m11) | Playtest and balance | Planned | Which changes measurably improve enjoyment? |
@@ -114,9 +114,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Stage the big events
 
-- [ ] Produce all twelve major event types and at least 15 distinct scripted sequences. Add three variants with different decisions, such as a split avalanche escape, a rescue on cracking ice and a timed festival finale.
-- [ ] Build warning, commitment, peak, escape, payoff and recovery for each. Use rumble, horns, signs, camera cues and music. Start with a 12-second avalanche escape. Tune surprise spacing around 15–30 seconds with major events less frequent. Avoid interrupting tricky landings.
-- [ ] Replace every placeholder in the 90-second course and M04 combinations. Connect rare encounters, environments, moving characters and event transitions. Retest route safety under event timing.
+- [x] Produce all twelve major event types and at least 15 distinct scripted sequences. Add three variants with different decisions, such as a split avalanche escape, a rescue on cracking ice and a timed festival finale.
+- [x] Build warning, commitment, peak, escape, payoff and recovery for each. Use rumble, horns, signs, camera cues and music. Start with a 12-second avalanche escape. Tune surprise spacing around 15–30 seconds with major events less frequent. Avoid interrupting tricky landings.
+- [x] Replace every placeholder in the 90-second course and M04 combinations. Connect rare encounters, environments, moving characters and event transitions. Retest route safety under event timing.
 
 **Review run.** Review one uninterrupted 90-second run, then force every sequence. Show that warnings work with audio muted, that failures have a readable cause and that retries restore a clean course. Confirm at least 20 distinct encounters across M07 and M08.
 

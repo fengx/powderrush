@@ -48,7 +48,7 @@ function home(){
 }
 function routes(){
   AudioEngine.unlock()
-  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins']
+  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps']
   const choices=Object.entries(Courses.names).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
@@ -58,11 +58,11 @@ function motion(){reduced=!reduced;save('powderMotion',reduced);run?pause():help
 function help(){
   AudioEngine.unlock()
   dialog('help','How to ski','<p>Drag anywhere or use ← → or A / D. Follow the coins. Pass three gates to charge a boost that breaks trees.</p><p>Tap Jump or press Space to launch. In the air, jump again to flip, or steer left and jump to spin.</p><p>At the fork, left is powder and turbo. Right is hot snow and low gravity. Escape the avalanche on yellow strips.</p>',[
-    ['Play',()=>start()],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Back',home]])
+    ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Back',home]])
 }
 function pause(){
   dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points',[
-    ['Resume',resume],['Restart',()=>start()],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Main menu',home]])
+    ['Resume',resume],['Restart',()=>start()],['Ski controls',controls],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Main menu',home]])
 }
 function resume(){AudioEngine.unlock();display('play');previousTime=performance.now()}
 function toggle(){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
@@ -70,31 +70,31 @@ function start(tape=null){
   watch=tape;playIndex=0;inputs=[];recording=[]
   selected=tape?.id||selected
   startSeed=tape?.seed||(selected==='endless'?1+Math.floor(Math.random()*999999):37)
-  run=Ski.create(selected,startSeed)
+  run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist
   stage=0;Effects.reset();AudioEngine.unlock();AudioEngine.set('start')
   display('play');scenery(false);redraw()
   previousTime=performance.now();acc=0
 }
 function finish(){
   if(!watch){
-    lastRun={id:selected,seed:startSeed,inputs,ticks:run.tick}
-    if(['summit','endless'].includes(selected)&&run.score>best){AudioEngine.play({type:'record'});best=run.score;save('powderBest',best)}
+    lastRun={id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick}
+    if(['summit','endless'].includes(selected)&&run.score>best){run.record=true;AudioEngine.play({type:'record'});best=run.score;save('powderBest',best)}
   }
   const reason=run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
   dialog('end',run.outcome,'<strong>'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason,[
     ['Run again',()=>start()],['Watch replay',()=>start(lastRun)],['Choose course',routes],['Main menu',home]])
 }
 function advance(){
-  let dir,jump
+  let dir,jump,held
   if(watch){
     if(watch.inputs[playIndex+1]?.[0]===run.tick)playIndex++
-    const [tick,value,pressed]=watch.inputs[playIndex]
-    dir=value;jump=pressed&&tick===run.tick
+    const [tick,value,pressed,hold,assist]=watch.inputs[playIndex]
+    run.assist=assist;held=hold;dir=value;jump=pressed&&tick===run.tick
   }else{
-    ;[dir,jump]=Input.sample(run)
-    if(jump||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump])
+    ;[dir,jump,held]=Input.sample(run)
+    if(jump||run.assist!==inputs.at(-1)?.[4]||held!==inputs.at(-1)?.[3]||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump,held,run.assist])
   }
-  Ski.step(run,dir,jump)
+  Ski.step(run,dir,jump,held)
   Effects.tick(run)
   for(const e of run.events)recording.push(e)
   if(run.outcome)finish()
@@ -171,4 +171,15 @@ function studio(){
   }
   show()
   for(const input of panel.querySelectorAll('input'))input.oninput=()=>{AudioEngine.adjust(input.id,input.value);input.nextElementSibling.value=input.value}
+}
+
+function controls(){
+  const p=Input.preferences
+  const opt=(k,v)=>{Input.configure(k,v);if(run&&!watch)run.assist=p.assist;controls()}
+  dialog('controls','Ski controls','<p>Hold Jump in the air for extra turns. Release upright. Left spins, right backflips. Tap again after a rotation for a grab.</p><p id="tiltNote"></p>',[
+   ['Landing assist · '+(p.assist?'On':'Off'),()=>opt('assist',!p.assist)],
+   ['Sensitivity · '+p.sensitivity+'×',()=>opt('sensitivity',p.sensitivity===1?1.25:p.sensitivity===1.25?.75:1)],
+   ['Jump button · '+(p.left?'Left':'Right'),()=>opt('left',!p.left)],
+   ['Tilt · '+(Input.tilting?'On':'Off'),async()=>{if(await Input.motion())controls();else $('#tiltNote').textContent='Tilt unavailable. Drag to steer.'}],
+   ['Back',()=>run?pause():help()]])
 }

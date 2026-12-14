@@ -1,7 +1,7 @@
 // Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
-    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush'}
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school'}
   const snow = {
     packed: [1,1,'Packed snow','#e9faff'],
     powder: [.76,1.45,'Deep powder','#89cdff'],
@@ -86,6 +86,18 @@ const Courses = (() => {
     if(id==='reward'){
       coins(44,0,0,20,24);add('giant',575,0);gate(635);gate(739);gate(841)
       coins(895,.6,-.65,7);end=1130
+    }
+    if(id==='tricks'){
+      const kinds=['bump','blue','wood','yellow','ice','big','curve','hidden','moving']
+      kinds.forEach((kind,i)=>{
+        const at=110+i*268
+        add('ramp',at,kind==='hidden'?.49:0,{kind,big:['big','wood','hidden'].includes(kind)})
+        if(kind==='ice')tile('ice',at-91,at+28)
+        if(kind==='hidden'){add('bonus',at+90,.5);tree(at+119,.48);add('giant',at+139,.48)}
+        if(kind==='curve')coins(at+31,.3,.85)
+        if(kind==='bump')coins(at+8,0)
+      })
+      end=2510
     }
     if(id==='air'){
       ramp(130);coins(150,0);tile('cosmic',320,483);ramp(408,0,true)

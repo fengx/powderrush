@@ -92,7 +92,7 @@ function playfield(s){
   d=s.d;x=s.x;clock=s.time
   let zone=s.id==='endless'?Math.floor(d/1100)%3:0
   if(stage!==zone){stage=zone;scenery(false)}
-  const zoom=reduced?1:1-.13*clamp((s.speed-82)/69)
+  const zoom=reduced?1:1-.205*clamp((s.speed-82)/91)
   const size=Math.min(.83,U/228)*zoom
   const player=M+x*U*.76
   function project(dist,pos){
@@ -134,8 +134,9 @@ function playfield(s){
     }
     if(o.type==='ramp'){
       at(a,b,z);c.scale(U*.29/78,o.big?1.33:1)
-      path([-69,-65,69,-65,78,0,-78,0],grad(-65,0,'#124fca','#16cfff'),ink,4)
+      path([-69,-65,69,-65,78,0,-78,0],grad(-65,0,o.kind?Freestyle.ramps[o.kind][2]:'#124fca','#16cfff'),ink,4)
       for(let j of [-48,-23])path([-40,j+8,0,j-6,40,j+8],null,white,9)
+      if(o.kind){c.textAlign='center';c.font='900 15px Arial';c.fillStyle=ink;c.fillText(Freestyle.ramps[o.kind][1],0,-76)}
       if(o.big)path([-69,-65,69,-65],null,gold,8)
       end()
     }
@@ -149,6 +150,10 @@ function playfield(s){
     c.globalAlpha=1
   }
   const lift=s.air?Math.sin(pi*s.air/s.flight)*(s.flight>1.3?161:103):0
+  if(s.ignition&&!reduced){
+    const radius=40+(1-s.ignition/.22)*240
+    oval(player,592,radius,radius*.45,null,'#fff8a6',s.ignition*48)
+  }
   if(s.rush||s.speed>120){
     if(!reduced)for(let j=0;j<22;j++){
       const t=(clock*1.45+j*.183)%1,offset=(j%2?1:-1)*(W*.4+j*10)
@@ -158,10 +163,10 @@ function playfield(s){
   }
   if(s.started)avalanche(s)
   const flop=Math.sin(pi*s.crash/.66)
-  const sit=7*Math.abs(s.lean)+Math.sin(s.land/.26*pi)*17+flop*17
-  const flip=s.trick==='flip'?s.rotation*2*pi:0
+
+  const flip=(s.trick==='flip'?1:s.trick==='backflip'?-1:0)*s.rotation*2*pi
   const spin=s.trick==='spin'?s.rotation*2*pi:0
-  rider(player,632,size,s.lean,lift,flip+flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{tuck:sit,flop,spin})
+  rider(player,632,size,s.lean,lift,flip+flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),flop,spin})
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)
   end()

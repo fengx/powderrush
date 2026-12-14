@@ -1,7 +1,28 @@
 const Input=(()=>{
+  let tilt=0,enabled=false,base=null
+  const preferences={assist:true,left:false,sensitivity:1}
+  try{Object.assign(preferences,JSON.parse(localStorage.powderControls||'{}'))}catch{}
+  function configure(k,v){preferences[k]=v;save('powderControls',JSON.stringify(preferences));$('#jump').classList.toggle('left',preferences.left)}
+  $('#jump').classList.toggle('left',preferences.left)
+  async function motion(){
+    if(!window.DeviceOrientationEvent)return false
+    try{
+      if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return false
+      enabled=!enabled;base=null;tilt=0;return true
+    }catch{return false}
+  }
+  window.addEventListener('deviceorientation',e=>{
+    if(enabled&&e.gamma!=null){
+      const angle=screen.orientation?.angle||0
+      const value=angle%180?(angle===90?-1:1)*e.beta:e.gamma
+      base??=value;tilt=clamp((value-base)/24)
+    }
+  })
   const keys=new Set()
-  let drag=null,target=null,action=false
-  const reset=()=>{keys.clear();drag=target=null;action=false}
+  let pressing=false,drag=null,target=null,action=false
+  const reset=()=>{pressing=false;tilt=0;base=null;keys.clear();drag=target=null;action=false}
+  screen.orientation?.addEventListener?.('change',reset)
+  window.addEventListener('orientationchange',reset)
   window.addEventListener('keydown',e=>{
     const key=e.key.toLowerCase()
     if(e.altKey||e.ctrlKey||e.metaKey)return
@@ -14,13 +35,13 @@ const Input=(()=>{
       if(mode!=='play'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
       e.preventDefault()
       if(e.repeat)return
-      if(mode==='play')action=true
+      if(mode==='play'){action=true;pressing=true}
       else if(mode==='home'||mode==='end')start()
       else if(mode==='pause')resume()
     }
     keys.add(key)
   })
-  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
+  window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if([' ','Enter'].includes(e.key))pressing=false})
   cv.onpointerdown=e=>{
     if(mode!=='play'||drag)return
     cv.setPointerCapture(e.pointerId)
@@ -35,13 +56,14 @@ const Input=(()=>{
   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId)drag=target=null
   }
-  $('#jump').onpointerdown=e=>{e.preventDefault();action=true}
+  $('#jump').onpointerdown=e=>{e.preventDefault();action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
+  $('#jump').onlostpointercapture=$('#jump').onpointercancel=$('#jump').onpointerup=()=>pressing=false
   function sample(s){
     const right=keys.has('arrowright')||keys.has('d')
     const left=keys.has('arrowleft')||keys.has('a')
-    const dir=target===null?Number(right)-Number(left):clamp((target-s.x)*10-s.v*.41-s.lean*.24)
+    const dir=target===null?(right||left?Number(right)-Number(left):enabled?tilt:0):clamp((target-s.x)*10-s.v*.41-s.lean*.24)
     const jump=action;action=false
-    return [dir,jump]
+    return [clamp(dir*preferences.sensitivity),jump,pressing]
   }
-  return {sample,reset}
+  return {sample,reset,preferences,configure,motion,get tilting(){return enabled}}
 })()

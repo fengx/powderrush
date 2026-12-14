@@ -71,3 +71,15 @@ vercel inspect https://scrollx-liard.vercel.app
 ## Candidate decision
 
 The independent visual reviewer checked all 47 openings at six sizes, including 320×568 and 1440×900, with 48 mode launch and pause checks. All 282 route starts rendered. The gameplay reviewer matched 46 result replays by tick, score and outcome, checked old saves, duplicate rewards, audio and pause on Chrome. Their separate WebKit launch failed before page creation with a mismatched runtime. The main verification run used the matching WebKit Playwright package and passed controls, replay and touch checks. All 58 Node tests passed. The candidate matches the runtime in M11. Compare [production before release](public-M02.json) to [the local candidate](../m11/M11.json). Both averaged 60 FPS on all three Chrome profiles. The owner's earlier lag could not be reproduced on their hardware here.
+
+## Production verification · December 14, 2026
+
+The official alias served deployment `dpl_5tTFG9A4qC684vGu9E6W3YEhWKHQ` from candidate `3f6835d8a16879c3e5c4945cb5a13228c72a6126`. All 22 HTTP responses matched SHA-256 digests from the checked-out candidate. A clean touch context completed Coin rush with 27 coins, 1,846 points and eight active music layers. The score persisted on reload. Restart and 47 accelerated course checks passed. Both time zones agreed on the daily course, and all eight mode replays passed on both layouts. The live accessibility smoke test passed.
+
+| Chrome profile | Prior FPS | Release FPS | Prior p95 gap | Release p95 gap | Release gaps over 50 ms |
+|---|---:|---:|---:|---:|---:|
+| 1728×1117, 2× | 60 | 60 | 18.2 ms | 18.4 ms | 0 |
+| 390×844, 3×, 4× CPU slowdown | 60 | 60 | 18.4 ms | 18.3 ms | 0 |
+| 1280×800, 1× | 60 | 60 | 18.2 ms | 18.4 ms | 0 |
+
+[Prior](public-M02.json) and [release](release.json) data each represent one Summit finish per profile. The one emulated phone frame above 33.5 ms in each build and the small differences in p95 do not demonstrate a change in perceived smoothness. No critical smoke failure or rollback occurred. The final verification commit changes documentation and evidence only.

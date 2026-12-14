@@ -1,0 +1,44 @@
+{
+  "retina": {
+    "fps": 59.2,
+    "p95ms": 18.3,
+    "p99ms": 18.7,
+    "over33ms": 2,
+    "over50ms": 2,
+    "drawP95": 1.4,
+    "size": [
+      3456,
+      2234
+    ],
+    "seconds": 29.44,
+    "outcome": "Avalanche escaped!"
+  },
+  "phone": {
+    "fps": 60,
+    "p95ms": 18.4,
+    "p99ms": 18.9,
+    "over33ms": 1,
+    "over50ms": 0,
+    "drawP95": 1.8,
+    "size": [
+      1170,
+      2532
+    ],
+    "seconds": 29.31,
+    "outcome": "Avalanche escaped!"
+  },
+  "desktop": {
+    "fps": 60,
+    "p95ms": 18.3,
+    "p99ms": 18.6,
+    "over33ms": 0,
+    "over50ms": 0,
+    "drawP95": 1.3,
+    "size": [
+      1280,
+      800
+    ],
+    "seconds": 29.34,
+    "outcome": "Avalanche escaped!"
+  }
+}

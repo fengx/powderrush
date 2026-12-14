@@ -114,7 +114,8 @@ const Ski = (() => {
       if(o.type==='coin'&&(gap<.175||s.magnet)){
         o.gone=true;s.coins++;s.streak++
         const value=(s.powers.double?2:1)*(s.ground==='hot'?20:10)+(s.streak%20===0?500:s.streak%10===0?150:s.streak%5===0?50:0)
-        s.points+=value;emit('coin',{n:s.coins,chain:s.streak,value,magnet:s.magnet})
+        const payout=value*(1+(C.mountain?.current?.rank||0))
+        s.points+=payout;emit('coin',{n:s.coins,chain:s.streak,value:payout,magnet:s.magnet})
       }else if(o.type==='coin'){s.streak=0}
       if(o.type==='giant'&&gap<.3){o.gone=true;s.points+=250;emit('giant')}
       if(o.type==='fence'&&!s.immune&&gap<.32&&!s.air){o.gone=true;emit('fence',{x:o.x});s.speed*=.82

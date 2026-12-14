@@ -1,5 +1,6 @@
 // One course unit is 25 cm. Rendering and collisions sample the same cross section.
 const Mountain=(()=>{
+ const forks=typeof module==='undefined'?Junctions:require('./junctions')
  const span=1800
  // Name, half width, amplitude, bends, grade multiplier, shoulder
  const sites=[
@@ -15,11 +16,13 @@ const Mountain=(()=>{
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
  function build(seed,api){
    const site=seed>=10000&&seed<10015?seed-10000:null
-   const total=site!=null?1:6
+   const layout=seed>=11000&&seed<11030?seed-11000:null
+   const total=site!=null||layout!=null?1:6
    const sections=Array.from({length:total},(_,i)=>({
      start:i*span+360,k:site??(seed+i*7)%15,sign:(i+seed)%2?1:-1
    }))
-   const m={sections,api,site,index:0,total,seed,alt:4800}
+   if(site===null)sections.forEach((q,i)=>forks.setup(q,layout??(seed+7*i)%30))
+   const m={sections,api,site,layout,path:[],total,seed,alt:4800}
    return m
  }
  function section(m,d){return m.sections[Math.min(m.total-1,Math.max(0,Math.floor(d/span)))]}
@@ -30,14 +33,20 @@ const Mountain=(()=>{
    let w=1.1+(width-1.1)*fade
    if(q.k===10&&t>540)w-=.16*fade
    if(q.k===1)w+=.16*fade
-   const lo=q.k===1?-1.08:x-w,hi=x+w
+   if(q.rank!=null)w+=(q.rank===0?.21:q.rank===1?.09:q.rank>=3?-.05:0)*fade
+   let lo=q.k===1?-1.08:x-w,hi=x+w
+   if(q.locked&&t>=0&&t<=140){
+     const split=-.72*(t/140)
+     if(q.side>0)lo=Math.max(lo,split)
+     else hi=Math.min(hi,-split)
+   }
    return {x,lo,hi,wall,grade:1+(grade-1)*fade,t,fade}
  }
  function populate(m,q){
    const {add,gate,coins,ramp,tile}=m.api,a=q.start
    for(const t of [202,490,844]){
      const x=sample(q,a+t).x
-     gate(a+t,x,.26)
+     gate(a+t,x,q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank])
      for(let i=1;i<=5;i++)add('coin',a+t-i*23,sample(q,a+t-i*23).x)
    }
    if(q.k===2)tile('ice',a+50,a+1020)
@@ -50,6 +59,10 @@ const Mountain=(()=>{
    if(q.k===2||q.k===6||q.k===8||q.k===14){
      add('gap',a+614,q.k===14?0:sample(q,a+614).x+.16,{w:q.k===14?1:.22})
    }
+   if(q.rank>=2){
+     for(const t of [350,705])add('giant',a+t,sample(q,a+t).x)
+     if(q.rank===4){ramp(a+330,0,true);add('bonus',a+423,0)}
+   }
    q.ready=true
  }
  function impact(s,emit,hurt,name,fall=false){
@@ -60,6 +73,11 @@ const Mountain=(()=>{
  }
  function update(s,emit,hurt,launch){
    const m=s.course.mountain,q=section(m,s.d)
+   m.current=q
+   if(q.choices&&!q.locked){
+     if(s.d<q.start){m.grade=1;m.alt-=(s.d-(m.prevD||0))*.1;m.prevD=s.d;return}
+     forks.commit(s,q,emit,sites)
+   }
    if(!q.ready)populate(m,q)
    const g=sample(q,s.d),t=g.t
    m.current=q;m.grade=g.grade
@@ -78,6 +96,10 @@ const Mountain=(()=>{
          q.fell=true;impact(s,emit,hurt,'Too slow!',true)
        }
      }
+   }
+   if(q.locked&&t<140){
+     const limit=q.side>0?g.lo:-g.hi
+     if(s.x*q.side<limit){s.x=limit*q.side;s.v=0}
    }
    const off=s.x-g.x
    if(q.k===11&&!s.air&&Math.abs(off)>.54&&!s.land){

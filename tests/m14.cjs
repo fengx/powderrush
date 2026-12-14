@@ -16,3 +16,16 @@ test('A · 15 formations allow an ordinary clean path and have physical boundari
   assert(wall.first.crash||i===5||i===12||i===11,i)
  }
 })
+const J=require('../src/junctions')
+test('B · all 30 forks commit and both lines and hidden entries are skiable',()=>{
+ assert.equal(new Set(J.pairs.map(p=>p.join())).size,30)
+ for(let i=0;i<30;i++)for(const x of i%5===4?[-1,-.34,.34]:[-.34,.34]){
+   const s=S.create('descent',11000+i),q=s.course.mountain.sections[0]
+   while(!q.locked)S.step(s,steer(s,x))
+   assert.equal(q.k,J.choose(q,x).k)
+   const k=q.k
+   while(!s.outcome&&s.tick<5000)drive(s)
+   assert.equal(q.k,k)
+   assert(s.first.win&&s.hearts===3,JSON.stringify([i,x,k,s.first]))
+ }
+})

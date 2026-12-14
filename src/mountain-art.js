@@ -1,5 +1,6 @@
 function mountainTerrain(s,project){
  const m=s.course.mountain,q=m.current||m.sections[0]
+ if(q.choices&&!q.locked)return
  const step=22
  const tone={cliff:'#244673',pine:'#126879',rock:'#773e51',house:'#684258',ice:'#2599c5',drift:'#abcbea',water:'#1164ae',cave:'#433184'}
  for(let d=Math.ceil((s.d+285)/step)*step;d>s.d-100;d-=step){
@@ -55,4 +56,40 @@ function mountainPiece(o,a,b,z){
    c.textAlign='center';c.font='900 19px Arial';c.fillStyle=white;c.fillText('JUMP',0,-2)
    end()
  }
+}
+
+function drawJunction(s,q,project){
+ const delta=q.start-s.d
+ if(!q.choices||delta>400||delta< -160)return
+ const [mid,base,z]=project(q.start,0)
+ if(delta>0&&delta<284){
+   const [a,b,r]=project(Math.min(q.start+90,s.d+280),0)
+   path([mid,base,a-58*r,b,a+58*r,b],'#325071',white,3)
+   for(let side of [-1,1]){
+     const [ax,ay]=project(q.start,side*.47)
+     at(ax,ay,z)
+     path([-side*24,-16,side*6,-16,side*6,-30,side*35,-7,side*6,16,side*6,2,-side*24,2],Junctions.inkColors[side<0&&q.secret&&s.x<-.87?4:q.choices[side>0?1:0].rank],white,4)
+     end()
+   }
+ }
+ if(q.locked)return
+ const radius=Math.min(U*.7,W*.215)
+ for(let i=0;i<2;i++){
+   const side=i?1:-1
+   const opt=!i&&q.secret&&s.x<-.87?q.secret:q.choices[i]
+   const active=(s.x>0?1:-1)===side
+   const x=M+side*(radius+6)
+   const y=H* Math.min(.43,Math.max(.205,114/innerHeight))
+   const zoom=Math.min(innerHeight<460?2.05:1.42,radius/80)
+   at(x,y,zoom)
+   rect(-79,-38,158,82,14,Junctions.inkColors[opt.rank],active?gold:white,active?6:3)
+   c.textAlign='center';c.fillStyle=white;c.font='900 17px Arial'
+   c.fillText((i?'':'‹ ')+Mountain.sites[opt.k][0]+(i?' ›':''),0,-13,145)
+   c.font='bold 16px Arial'
+   c.fillText(['● Green','■ Blue','◆ Black','◆◆ Black','★ Secret'][opt.rank]+' · Coins ×'+(1+opt.rank),0,10,146)
+   rect(-65,22,130,7,3,'#ffffff44')
+   rect(-65,22,130*Math.max(.01,Math.min(1,delta/360)),7,3,active?gold:white)
+   end()
+ }
+ if(q.secret&&s.x>=-.87)spark(M-2*radius+10,H*Math.min(.43,Math.max(.205,114/innerHeight))-29,16,gold)
 }

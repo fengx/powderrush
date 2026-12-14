@@ -64,3 +64,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-A · Shape fifteen skiable formations
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&site=14). Gameplay and art approved after sharpening six formations, scaling altitude change to grade and distance, distinguishing cliff stripes from flags and adding jagged chasms with airborne-aware warnings. The physics and drawing share the same cross section. All 15 paths passed clean steering and jump checks and 30 desktop/touch replays. Site numbers 0–14 select individual formations.
+
+### M14-B · Commit to a choice of thirty route pairs
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&fork=4). Art and gameplay signed off on 30 distinct terrain pairs and six hidden left-edge lines. Route colors, shapes, names, coin factors and a shrinking approach bar communicate the choice. Removed a misleading center tree and corrected a divider precision error discovered during sampled keyboard tests. Both control schemes completed 264 reviewed runs with no incorrect commitments or unreachable opening coins. Fork indices 0–29 select rehearsals.

@@ -43,3 +43,11 @@ node tests/release.cjs
 ```
 
 Local results were 63 tests passed and 240,000 driven gates without failure. The first missed gate was recoverable at gate twelve across 40 seeds. The rider fixture reproduced the same seven signatures per run and exact scores after switching profiles. Chrome verified 47 route starts, all eight mode replays, UTC rotation, audio and stored results. Chrome and WebKit passed core controls and replay. Physical devices were not tested.
+
+## Risk and reward probe
+
+Run `node tests/lines.cjs` for [all five steering profiles](lines.txt). Each profile compares 100 matched 90-second Endless seeds with the same keyboard controller targeting gates or taking every available edge pickup. Input timing, the release zone near the target and the velocity compensation are the three parameters. Results are simulations only.
+
+The first always-steering controller with a 200 ms sample interval and 130 ms velocity prediction performed badly when targeting the edge. It survived 6 runs versus 77 on the central line. That contradicted the initial assumption that every steering policy should earn more on the edge. We kept the original trial, added four more controllers, and changed the assertion to distinguish controlled releases from held keys. The game settings stayed fixed for these comparisons.
+
+With a 200 ms interval, .14 release zone and 60 ms prediction, the median increased from 34,682.5 to 41,829 points, while 96 versus 100 runs survived. At 100 ms with a .07 release zone the edge median was 53,191.5 versus 37,600. Both completed all runs. This measures the cost of imprecise steering without establishing how real players will respond.

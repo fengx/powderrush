@@ -20,7 +20,7 @@ function validTape(t){
     (t.id!=='endless'||t.survival===2)&&Number.isSafeInteger(t.seed)&&Number.isSafeInteger(t.ticks)&&t.ticks>0&&
     Number.isSafeInteger(t.score)&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&
     Array.isArray(t.inputs)&&t.inputs[0]?.[0]===0&&t.inputs.every((a,i)=>
-      Array.isArray(a)&&(a.length===5||a.length===6)&&Number.isSafeInteger(a[0])&&a[0]<t.ticks&&
+      Array.isArray(a)&&(a.length===5||a.length===6||a.length===7&&typeof a[6]==='boolean')&&Number.isSafeInteger(a[0])&&a[0]<t.ticks&&
       (!i||a[0]>t.inputs[i-1][0])&&Number.isFinite(a[1])&&Math.abs(a[1])<=1)
 }
 function readTape(key){
@@ -57,7 +57,7 @@ function display(state){
     const practice=['site','hazard','rare','duel','fork'].some(k=>query.has(k))
     $('#routes span').textContent=practice?'Practice':Journey.labels[Math.max(0,Journey.options.indexOf(query.get('journey')))]+' descent'
   }
-  $('#hint').innerHTML=navigator.maxTouchPoints?'Drag to carve · Tap Jump twice to flip':'← → Carve &nbsp; · &nbsp; Space to jump &nbsp; · &nbsp; R to retry'
+  $('#hint').innerHTML=navigator.maxTouchPoints?'Drag to steer · Drag up for speed':'← → Steer · ↑ Speed · Space Jump · R Retry'
   Input.reset()
   AudioEngine.set(state)
   if(state==='play'){cv.tabIndex=-1;cv.focus({preventScroll:true})}
@@ -135,7 +135,7 @@ function displayOptions(){
 }
 function help(){
   AudioEngine.unlock()
-  dialog('help','How to ski','<p>Drag anywhere or use ← → or A / D. Follow the coins. Pass three gates to charge a boost that breaks trees.</p><p>Tap Jump or press Space to launch. In the air, tap again for a front flip, steer right for a backflip or left to spin.</p><p>Follow the chevrons out to a crown. Return through the next gate for 900 points or hit its center for 1,400. Red hearts heal on contact.</p>',[
+  dialog('help','How to ski','<p>Steer with ← → or drag. Hold ↑ or W, or drag up for speed. Release to recharge sprints. Three gates give a boost.</p><p>Tap Jump or Space. Tap again to flip, steering right for a backflip or left to spin. Brake under low arches.</p><p>Bring crowns through the next gate for 900 points or 1,400 at the center. Hearts heal.</p>',[
     ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Back',home]])
 }
 function pause(){
@@ -274,22 +274,22 @@ function exitClip(){
   clipEnd=0;run=summaryRun;watch=null;redraw();results()
 }
 function advance(seek=false){
-  let dir,jump,held,brake
+  let dir,jump,held,brake,fast
   if(watch){
     if(watch.inputs[playIndex+1]?.[0]===run.tick)playIndex++
-    const [tick,value,pressed,hold,assist,stop]=watch.inputs[playIndex]
-    brake=stop;run.assist=assist;held=hold;dir=value;jump=pressed&&tick===run.tick
+    const [tick,value,pressed,hold,assist,stop,up=false]=watch.inputs[playIndex]
+    fast=up;brake=stop;run.assist=assist;held=hold;dir=value;jump=pressed&&tick===run.tick
   }else{
-    ;[dir,jump,held,brake=false]=Input.sample(run)
-    if(jump||brake!==inputs.at(-1)?.[5]||run.assist!==inputs.at(-1)?.[4]||held!==inputs.at(-1)?.[3]||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump,held,run.assist,brake])
+    ;[dir,jump,held,brake=false,fast=false]=Input.sample(run)
+    if(jump||fast!==inputs.at(-1)?.[6]||brake!==inputs.at(-1)?.[5]||run.assist!==inputs.at(-1)?.[4]||held!==inputs.at(-1)?.[3]||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump,held,run.assist,brake,fast])
   }
-  Ski.step(run,dir,jump,held,brake)
+  Ski.step(run,dir,jump,held,brake,fast)
   if(run.shadow&&!run.shadow.outcome){
     const g=run.shadow,t=run.opponent.inputs
     if(t[g.index+1]?.[0]===g.tick)g.index++
-    const [tick,value,pressed,hold,assist]=t[g.index]
+    const [tick,value,pressed,hold,assist,stop,up]=t[g.index]
     g.assist=assist
-    Ski.step(g,value,pressed&&tick===g.tick,hold)
+    Ski.step(g,value,pressed&&tick===g.tick,hold,stop,up)
   }
   if(watch&&selected==='chill'&&run.tick>=watch.ticks){run.outcome='Ride complete';run.first.win=run.time}
   Passport.observe(run)
@@ -315,6 +315,7 @@ function updateHud(s){
     const aim=s.charge?.5+(s.charge-.65)*1.5:.5+error
     gauge.style.setProperty('--aim',(Math.min(.98,Math.max(.01,aim))*100)+'%')
   }
+  $('#dial').classList.toggle('fast',!!s.tucking)
   put('#speed',Passport.kmh(s))
   put('#distance',Math.floor(s.d/4)+' m')
   if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/(s.course.mountain?212:176)*100)+'%')}
@@ -379,6 +380,20 @@ function updateHud(s){
   if(purse?.save)text='Jump now!'
   else if(purse?.lodge)text=!purse.loot?'Empty purse · keep skiing':purse.mult===5?'Maximum · banking':'Lodge · steer to choose'
   $('#tally').classList.toggle('danger',!!purse&&s.hearts===1)
+  const advice=Guidance.read(s,!!navigator.maxTouchPoints)
+  const card=$('#advice')
+  card.hidden=!advice
+  if(card.className!==(advice?.tone||'')){
+    card.className=advice?.tone||''
+    if(mode==='play'&&(card.className==='jump'||card.className==='brake'))AudioEngine.play({type:'actionCue',jump:card.className==='jump'})
+  }
+  if(advice){
+    const side=(s.course.mountain?.current?.race?.side||1)>0?'left':'right'
+    if(card.dataset.side!==side)card.dataset.side=side
+    put('#advice strong',advice.title)
+    put('#advice span',advice.detail)
+  }
+  if(s.stamina!=null&&s.stamina<1.75)put('#buffs',s.stamina>0?'Sprint '+s.stamina.toFixed(1)+' s':'Release to recharge')
   put('#status',text)
 }
 function redraw(){
@@ -545,7 +560,7 @@ function riders(id=profile.rider,style=profile.style){
 }
 
 function journeyMenu(){
-  dialog('expedition','Mountain descent','<p id="journeyIntro">Summit to village · choose your line at each fork. Green and blue are wider. Black earns more. Follow a star for a rival bet.</p><p>Hold Jump, then release on green. Hold Brake, ↓ or S. At lodges, go left to bank or right to multiply. A crash costs the purse.</p>',[
+  dialog('expedition','Mountain descent','<p id="journeyIntro">Summit to village · choose your line at each fork. Green and blue are wider. Black earns more. Follow a star for a rival bet.</p><p>Hold ↑ / W or drag up for speed. Brake with ↓ / S under low arches. Tap Jump for gaps. Hold and release on green for long jumps. At lodges, go left to bank or right to multiply. A crash costs the purse.</p>',[
     ...Journey.labels.map((name,i)=>[name+' <small>'+['~90 sec','3–5 min','6–10 min'][i]+'</small>',()=>openDescent(i)]),
     ['Mountain rivals',rivalMenu],['Practice terrain',()=>rehearse()],['Back',home]])
 }

@@ -142,3 +142,48 @@ test('G · connected journeys reach the village with adaptive pacing',()=>{
    assert(m.sections.some(q=>q.rest&&!q.encounter))
  }
 })
+
+const advice=require('../src/guidance').read
+test('Tuck accelerates on snow, yields to braking and leaves fixed Tour timing intact',()=>{
+ const s=S.create('descent',10007),coast=S.create('descent',10007)
+ for(let i=0;i<120;i++){
+   S.step(s,0,false,false,false,true);S.step(coast)
+ }
+ assert(s.speed>coast.speed*1.22&&s.tucking)
+ S.step(s,0,false,false,true,true)
+ assert(s.braking&&!s.tucking)
+ const tour=S.create('tour')
+ S.step(tour,0,false,false,false,true)
+ assert(!tour.tucking)
+ for(const mode of ['race','escape','chase']){
+   const r=S.create(mode)
+   while(!r.outcome&&r.time<50)S.step(r,0,false,false,false,true)
+   assert(r.first.lose,mode)
+ }
+})
+test('Instructions distinguish low roofs, ordinary jumps and long jumps',()=>{
+ for(const seed of [10007,10009,12000,12002,12011,13002,13010,13012,13014]){
+   const s=S.create('descent',seed)
+   const cues=new Set()
+   while(s.d<1020&&!s.outcome){
+     const msg=advice(s)
+     if(msg)cues.add(msg.title)
+     const [dir]=pilot(s)
+     const hold=msg?.title==='Hold Jump!'
+     S.step(s,dir,!!(hold&&!s.charge||msg?.title==='Jump now!'),hold,msg?.tone==='brake'||msg?.title==='Keep braking',true)
+   }
+   const target=seed<12000?'Brake ↓':seed===13014?'Release now!':'Jump now!'
+   assert(cues.has(target)&&s.hearts===3,JSON.stringify([seed,...cues,s.first]))
+ }
+})
+test('Short chasm taps never show green and active rival deadlines outrank passing traffic',()=>{
+ const s=S.create('descent',13014)
+ while(s.d<670)S.step(s)
+ S.step(s,0,true)
+ assert.equal(advice(s).tone,'warn')
+ const t=S.create('traffic')
+ t.course.racers=[{kind:6,d:50},{kind:7,d:95,deadline:3}]
+ assert.equal(advice(t).title,'Rival · +250')
+ const p=S.create('summit');p.d=300
+ assert.equal(advice(p).title,'Pass skier · +40')
+})

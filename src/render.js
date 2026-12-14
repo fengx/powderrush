@@ -154,12 +154,13 @@ function playfield(s){
       const y=Math.floor(d/81)*81+81*j
       for(const side of [-1,1]){
         const [a,b,z]=project(y,side*1.32)
-        if(q.zone===4||q.zone===3&&j%2===0)cabin(a,b,z*.74)
+        if(q.zone===4||q.zone===3&&Math.floor(y/81)%2===0){at(a,b,z*.88);house('#b54635');end()}
         else pine(a,b,132*z)
       }
     }
   }
   else sceneryProps(s,project)
+  const span=liftSpan(s,project)
   Effects.tracks(s,project,size)
   if(s.course.mountain)drawChallenger(s,s.course.mountain.current||s.course.mountain.sections[0],project)
   const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-d<=284)
@@ -262,6 +263,7 @@ function playfield(s){
   rider(player,s.ride>s.d?594:632,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin,pitch:flip})
   c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
+  suspendedLift(span)
   Effects.drawFx(s)
   if(s.course.mountain)drawLodge(s,s.course.mountain.current,project)
   if(s.course.mountain)drawJunction(s,s.course.mountain.current||s.course.mountain.sections[0],project)

@@ -52,7 +52,7 @@ function mountainPiece(o,a,b,z){
    at(a,b,z)
    for(const side of [-1,1])rect(side*.52*U-6,-162,12,162,2,ink)
    rect(-.56*U,-175,U*1.12,49,8,'#a42140',white,5)
-   c.fillStyle=white;c.font='900 26px Arial';c.textAlign='center';c.fillText('↓ '+o.limit+' km/h',0,-141)
+   c.fillStyle=white;c.font='900 26px Arial';c.textAlign='center';c.fillText('BRAKE · '+o.limit+' MAX',0,-141,U*.98)
    end()
  }
  if(o.type==='mound')oval(a,b-6*z,U*.24*z,14*z,white,'#80b4dd',3*z)
@@ -126,7 +126,7 @@ function drawLodge(s,q,project){
    const bank=side<0||!v.loot||v.mult===5,active=side===(s.x>0?1:-1)
    const [x,y,r]=project(d,side*.82)
    if(d-s.d<260){
-     if(side<0)cabin(x,y,r*.73)
+     if(side<0){at(x,y,r*.78);house('#ad4827');end()}
      else spark(x,y-42*r,34*r,gold)
    }
    at(M+side*99*z,H*Math.min(.43,Math.max(.225,120/innerHeight)),z)

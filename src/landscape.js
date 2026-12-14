@@ -54,13 +54,14 @@ function discovery(k,a,b,z){
    if(k===3)for(let sign of [-1,1]){at(65*sign,-38,.68);animal(k,t);end()}
    animal(k,t)
  }else if(k===4||k===5){
-  at(0,-164+t*7)
   if(k===4){
+   at(0,-164+t*7)
    path([0,-8,86,-29,90,-44,102,-43,98,-6,12,10],red,ink,3)
    oval(0,0,49,28,gold,ink,4);oval(-24,-1,19,20,'#1b739e',ink,3)
    path([0,-28,0,-40],null,ink,6);path([-85*t,-40,85*t,-40],null,ink,5)
-  }else{path([-650,-60,650,-60],null,ink,3);cabin(0,-60,1.4)}
-  end();rect(-23,-42,46,41,4,red,ink,3);rect(-4,-44,8,43,1,gold);rect(-23,-32,46,6,1,gold)
+   end()
+  }
+  rect(-23,-42,46,41,4,red,ink,3);rect(-4,-44,8,43,1,gold);rect(-23,-32,46,6,1,gold)
  }else if(k===6||k===7){
   for(let i=-2;i<=2;i++)path([i*27-21,0,i*27,-115+Math.abs(i)*18,i*27+21,0],i%2?'#c6fcff':'#51b0ef','#356194',3)
   if(k===7){oval(0,-36,37,52,ink);spark(0,-43,28,gold)}
@@ -161,4 +162,46 @@ function eventWeather(s){
   if((k===5||k===14||s.first.festival)&&s.d>170){
     for(let j=0;j<28;j++)rect((j*197)%W,(clock*90+j*415)%420,5,11,1,[gold,red,white][j%3])
   }
+}
+
+// Towers and cast shadows belong to the piste. The suspended span crosses
+// above the rider and trees, below the interface and score effects.
+function liftSpan(s,project){
+ const q=s.course.mountain?.current
+ const gift=s.course.world===5&&!q&&s.id==='world5'
+ if(!gift&&!(q&&(q.k===7||q.zone>=3)))return
+ const station=gift?722:q.start+872
+ if(station-s.d>285||s.d-station>125)return
+ const [x,y,z]=project(station,gift?-.5:0)
+ const scale=Math.min(2.25,z*2.18)
+ const fade=Math.min(1,(285-station+s.d)/65,(station-s.d+125)/65)
+ const height=y-455*z
+ const slope=-.14
+ const nearX=gift?x:x+U*(reduced?.48:.65*Math.sin(s.time*.64))
+ const cars=[nearX,nearX+(nearX<M?1:-1)*Math.max(170,1.35*U)]
+ c.save();c.globalAlpha=fade
+ for(const side of [-1,1]){
+   const tx=x+side*U*1.25*z
+   const top=height+(tx-M)*slope
+   path([tx-11*z,y,tx-4*z,top,tx+4*z,top,tx+11*z,y],ink)
+   rect(tx-23*z,top-5*z,46*z,11*z,3,ink)
+   oval(tx,y,23*z,6*z,'#15416566')
+ }
+ for(const a of cars)oval(a+24*z,y,29*scale,8*scale,'#123b6755')
+ c.restore()
+ return {cars,height,slope,scale,fade}
+}
+function suspendedLift(span){
+ if(!span)return
+ const {cars,height,slope,scale,fade}=span
+ c.save();c.globalAlpha=fade
+ for(const off of [0,-6*scale])path([0,height-M*slope+off,W,height+M*slope+off],null,ink,Math.max(1.5,scale*2))
+ for(const a of cars){
+   const y=height+(a-M)*slope
+   at(a,y,scale)
+   rect(-10,-7,20,9,4,ink)
+   cabin(0,0,1)
+   end()
+ }
+ c.restore()
 }

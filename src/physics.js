@@ -20,7 +20,7 @@ const Ski = (() => {
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       crowns:0,restored:0,carrying:false,streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
-  function step(s,dir=0,jump=false,held=false,brake=false){
+  function step(s,dir=0,jump=false,held=false,brake=false,accelerate=false){
     if(s.outcome)return
     s.tick++;s.time=s.tick*dt
     const C=s.course
@@ -52,6 +52,7 @@ const Ski = (() => {
       if(!s.hearts)s.outcome='Wipeout!'
     }
     function launch(kind,o){
+      s.fastApproach=accelerate||s.tucking
       free.takeoff(s,o)
       if(C.mountain)edges.takeoff(s,kind,emit)
       if(s.powers.spring)s.flight*=1.32
@@ -91,6 +92,16 @@ const Ski = (() => {
     }
     const [pace,grip]=courses.snow[s.ground]
     s.smooth=ease(s.smooth,!s.air&&Math.abs(dir)>.13&&Math.abs(dir-s.lean)<.22?1:0,3)
+    // Timed sprints prevent winning the short race or escape simply by holding Up.
+    const sprint=s.id==='race'||s.id==='escape'||s.id==='chase'
+    if(sprint){
+      s.stamina??=1.75
+      if(!accelerate)s.stamina=Math.min(1.75,s.stamina+dt*.43)
+    }
+    const tuck=(!sprint||s.stamina>0)&&!!accelerate&&s.id!=='tour'&&!s.braking&&!s.charge&&!s.air&&!s.crash
+    if(tuck&&!s.tucking)emit('tuck')
+    if(tuck&&sprint)s.stamina=Math.max(0,s.stamina-dt)
+    s.tucking=tuck
     const target=6*s.smooth+(82+Math.min(38,s.d*.009))*(s.air?1:pace)*(s.rush||s.powers.rocket||s.super?1.39:1)
     const power=s.crash?0:bound(dir)
     if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
@@ -104,7 +115,7 @@ const Ski = (() => {
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
-    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)-drag),s.air?.6:3.4)
+    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)*(tuck?1.28:1)-drag),s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
     if(C.mountain)hills.update(s,emit,hurt,launch)
@@ -152,7 +163,14 @@ const Ski = (() => {
         }
       }
       if(o.type==='bonus'&&gap<.26&&(s.air||s.sky>s.d)){o.gone=true;s.points+=300;emit('bonus')}
-      if(o.type==='ramp'&&!s.air&&gap<.29)launch(o.big?'big':'ramp',o)
+      if(o.type==='ramp'&&gap<.29){
+        if(!s.air)launch(o.big?'big':'ramp',o)
+        else if(C.mountain?.current?.k===14&&s.air<.68&&(s.fastApproach||accelerate)){
+          // A fast approach can still be descending from the previous launch.
+          const extra=.68-s.air
+          s.flight+=extra;s.air+=extra;emit('skyLift',{name:'Updraft!'})
+        }
+      }
       if(o.type==='gate'){
         if(s.edgePass===o.d)continue
         const short=o.shortcut!=null&&Math.abs(s.x-o.shortcut)<.18

@@ -62,3 +62,14 @@ GAME_URL=https://scrollx-liard.vercel.app/ node tests/profile.cjs m14-production
 ```
 
 The [local profile](m14-local.json) measures the first 32 seconds of seed 37 per viewport with audio and a scripted driver. Phone emulation applies 4× CPU throttling. An empty outcome indicates the sample ends while the skier is still moving.
+
+## Speed and slope cues · v3.2.1
+
+Hold **↑** or **W**, or drag upward on the slope, to tuck. This raises the target speed by 28% while grounded, subject to terrain and the speed cap. Release to coast. In Descent, **↓** or **S**, the Brake button and pulling down have priority. Rival Race and the two dedicated avalanche runs give you a 1.75-second sprint that recharges on release. Grand Tour keeps its fixed pace.
+
+- [Chalet row](https://scrollx-liard.vercel.app/?course=descent&site=7) shows an overhead speed check. Stay on the snow and brake below the limit. The gondola beyond the arch passes overhead.
+- [Broken lift](https://scrollx-liard.vercel.app/?course=descent&rare=10) hangs low across the piste. Watch for the yellow **Jump now!** prompt and tap Space or Jump. For the [chasm](https://scrollx-liard.vercel.app/?course=descent&rare=14), hold and release on cue.
+- In Summit, overtaking an ordinary skier gives 40 points. In [Rival ridge](https://scrollx-liard.vercel.app/?course=traffic), tuck in behind skiers to draft and follow the action cards for rescues, races or tricks. In Descent, ski through a star to accept an optional 1,200-point challenge.
+- [Frozen river](https://scrollx-liard.vercel.app/?course=world5) has a gift on the snow below the cable. The gondola and the parcel are drawn separately.
+
+Run `node tests/speed.cjs` to verify keyboard acceleration, touch changes of direction, brake priority, older recording formats and replay.

@@ -185,3 +185,21 @@ body>canvas:focus{outline:none}
  #panel:has(#journeyIntro) #body{font-size:13px}
 }
 @media(max-width:410px){#distance{font-size:10px}}
+#dial.fast{background:#005858;border-color:#70ffe4;color:#9effe7}
+#dial.fast span:after{content:' ↑'}
+#advice{position:absolute;width:max-content;top:max(24%,100px);left:50%;transform:translateX(-50%);text-align:center;background:#102e50f5;border:2px solid white;box-shadow:0 3px 0 #102e5055;border-radius:15px;max-width:94%;padding:6px 15px;font:800 clamp(12px,1.55vh,15px)/1.25 Arial}
+#advice strong{display:block;font:italic 1000 clamp(17px,2.35vh,24px)/1.1 Arial;margin-bottom:2px}
+#advice.warn{background:#673607}
+#advice.jump{background:#ffda40;color:var(--ink);border-color:var(--ink)}
+#advice.brake{background:#aa143a}
+#advice.safe{background:#02644d}
+#hud:has(#advice.jump) #jump,#hud:has(#advice.brake) #brake{outline:4px solid white;box-shadow:0 0 0 8px #aa143a}
+@media(max-height:490px){#advice{top:87px;padding:3px 11px;font-size:12px}#advice strong{font-size:16px}}
+@media(orientation:portrait){
+ #advice.guide{top:max(87px,14%)}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #advice{transform:none;max-width:34%;padding:4px 7px}
+ #advice[data-side=left]{left:8px}
+ #advice[data-side=right]{right:8px;left:auto}
+}

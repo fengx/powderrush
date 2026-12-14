@@ -39,11 +39,16 @@ function encounterArt(o,a,b,z){
      if(k===12)for(let i=0;i<9;i++){const h=-45-20*Math.sin(i+t*4);oval(i*26-104,h,21,22,ice,ink,3);shard(i*26-104,h-15,26);if(!i)oval(-108,h,6,6,red)}
    }
    if(k===4||k===10){
-     path([-170,-190,170,-190,0,-190,0,-66],null,ink,5)
+     if(k===10){
+       path([-380,-354,-24,-168,-6,-145,380,-310],null,ink,6)
+       oval(0,0,80,13,'#17324a66')
+       at(0,-49,1.82,-.12);cabin(0,-58,1);end()
+       for(let i=-3;i<=3;i++)path([i*34-14,-12,i*34,-25,i*34+14,-12],null,ink,7)
+     }else path([-170,-190,170,-190,0,-190,0,-66],null,ink,5)
      if(k===4){oval(0,-162,58,32,red,ink,4);oval(23,-165,27,22,ice,ink,4);rect(-89,-200,178,6,2,ink)}
-     rect(-37,-68,74,61,8,k===4?red:steel,ink,5)
+     if(k===4)rect(-37,-68,74,61,8,red,ink,5)
      if(k===4){rect(-23,-45,46,14,2,white);rect(-7,-61,14,46,2,white)}
-     else rect(-34,-66,68,31,6,ice,ink,4)
+     else path([-49,0,49,0],null,gold,7)
    }
    if(k===5)eventObject({type:'ball'},0,0,1.28)
    if(k===7){rect(-68,-108,136,110,44,ink,'#b27840',12);for(let i=-1;i<2;i++)spark(i*32,-42,18,gold)}

@@ -1,0 +1,22 @@
+{
+  "desktop": {
+    "score": 261,
+    "distance": 71,
+    "hearts": 2,
+    "x": 0,
+    "best": 0,
+    "frames": 279,
+    "fps": 58.7,
+    "p95": 16.8
+  },
+  "touch": {
+    "score": 261,
+    "distance": 71,
+    "hearts": 2,
+    "x": 0,
+    "best": 0,
+    "frames": 282,
+    "fps": 60,
+    "p95": 16.8
+  }
+}

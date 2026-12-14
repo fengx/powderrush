@@ -24,3 +24,7 @@ Independent review passed. 10,000 deterministic 24-gate drives, 240,000 geometri
 ## M06 · PR [#6](https://github.com/fengx/powderrush/pull/6)
 
 Independent gameplay sign-off following corrections to race timers, the gold guide path, copy prompt and rescued skier. 26 project checks, Chrome touch/replay, Rival ridge and tour scene checks passed. Reviewer sampled 70 extra drives with 531 landings and 17 recoverable jostles. Integrated fixture wins both duels and earns rescue, draft, copy and secret guide rewards. History stays local.
+
+## M07 · PR [#7](https://github.com/fengx/powderrush/pull/7)
+
+Visual and route reviewer verified all 12 map entries on touch and all 12 distinct discoveries with steering. Fixed scenery popping, contrast transitions, hidden labels, cave tunnel and dangerous Snow twin exit. 29 tests including a dedicated exit check, both browser route and common UI checks, and 240,000 further generated gate crossings passed. M07.jpg captures the environments. The snow twin will inherit player outfits in M09.

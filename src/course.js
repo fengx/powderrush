@@ -2,6 +2,8 @@
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
     fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge'}
+  const worlds=typeof module==='undefined'?Worlds:require('./worlds.js')
+  worlds.names.forEach((name,i)=>names['world'+i]=name)
   const snow = {
     spring:[1.05,1,'Spring','#47df8b'],candy:[.9,1,'Healing','#ff97d3'],
     sticky:[.55,1.6,'Sticky','#ff8525'],volcano:[1.15,.86,'Crumbling','#555070'],rainbow:[2,1,'Rainbow','#ff58db'],
@@ -123,11 +125,23 @@ const Courses = (() => {
     if(id==='tour')end=routes.reference(api)
     const team=typeof module==='undefined'?Team:require('./rivals.js')
     end=team.course(api,id)||end
+    const place=worlds.create(id,api)
+    const world=place?Number(id.slice(5)):null
+    if(place){end=place.end;alarm=place.alarm}
     const generator=routes.create(rand,api,tier)
-    function extend(d){if(id==='endless')generator.extend(d)}
+    let secret=1140
+    function extend(d){
+      if(id!=='endless')return
+      generator.extend(d)
+      if(d+460>=secret){
+        const find=Math.floor(rand()*12)
+        add('discovery',secret,rand()>.5?.55:-.55,{find})
+        secret+=1730+Math.round(rand()*1650)
+      }
+    }
     extend(0)
     if(isFinite(end))add('finish',end)
-    return {id,version:routes.version,objects,tiles,racers,end,alarm,extend}
+    return {id,world,version:routes.version,objects,tiles,racers,end,alarm,extend}
   }
   return {build,names,snow}
 })()

@@ -195,16 +195,16 @@ function playfield(s){
     }
   }
   const lift=s.air?Math.sin(pi*s.air/s.flight)*(s.flight>1.3?161:103):0
-  if(s.ignition&&!reduced){
+  if(s.ignition&&!reduced&&!quietFlashes){
     const radius=40+(1-s.ignition/.22)*240
     oval(player,592,radius,radius*.45,null,'#fff8a6',s.ignition*48)
   }
   if(s.rush||s.speed>120){
-    if(!reduced)for(let j=0;j<22;j++){
+    if(!reduced&&!quietFlashes)for(let j=0;j<22;j++){
       const t=(clock*1.45+j*.183)%1,offset=(j%2?1:-1)*(W*.4+j*10)
       path([M+offset*t,220+t*610,M+offset*(t+.12),290+t*610],null,'#ffffffbd',4*t)
     }
-    oval(player,581-lift,77*size,86*size,'#ffe76155',gold,4)
+    if(!quietFlashes&&!reduced)oval(player,581-lift,77*size,86*size,'#ffe76155',gold,4)
   }
   if(s.started&&s.course.show!==4)avalanche(s)
   eventWeather(s)

@@ -139,7 +139,13 @@ const Courses = (() => {
     let secret=1140
     function extend(d){
       if(!['endless','daily','chill'].includes(id))return
+      const first=objects.length
       generator.extend(d)
+      // Tighten survival gates after the opening sequence.
+      if(id==='endless')for(let i=first;i<objects.length;i++){
+        const o=objects[i]
+        if(o.type==='gate'&&o.d>1700)o.w=Math.max(.216,o.w-.068)
+      }
       if(d+460>=secret){
         const find=Math.floor(rand()*12)
         add('discovery',secret,rand()>.5?.55:-.55,{find})

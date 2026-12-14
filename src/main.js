@@ -11,11 +11,13 @@ try{
 let volatileSave=false,clipEnd=0,summaryRun
 function save(k,v){try{localStorage.setItem(k,v)}catch{volatileSave=true}}
 function read(k){try{return localStorage.getItem(k)}catch{volatileSave=true}}
+let lowEffects=read('rushLow')==='true',quietFlashes=read('rushFlashes')==='true'
+if(lowEffects)detail=0
 const profile=Passport.load(read('rushV2'),best)
 function persist(){save('rushV2',JSON.stringify(profile))}
 function validTape(t){
   return t?.version===Routes.version&&t.format===2&&Object.hasOwn(Courses.names,t.id)&&
-    Number.isSafeInteger(t.seed)&&Number.isSafeInteger(t.ticks)&&t.ticks>0&&
+    (t.id!=='endless'||t.survival===2)&&Number.isSafeInteger(t.seed)&&Number.isSafeInteger(t.ticks)&&t.ticks>0&&
     Number.isSafeInteger(t.score)&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&
     Array.isArray(t.inputs)&&t.inputs[0]?.[0]===0&&t.inputs.every((a,i)=>
       Array.isArray(a)&&a.length===5&&Number.isSafeInteger(a[0])&&a[0]<t.ticks&&
@@ -30,7 +32,7 @@ function readTape(key){
 }
 let personal=readTape('rushGhost')
 if(personal?.id!=='summit')personal=null
-const recordKey=(id,date=Passport.day())=>id==='daily'?'daily-'+Routes.version+'-'+date:id
+const recordKey=(id,date=Passport.day())=>id==='endless'?'endless-v2':id==='daily'?'daily-'+Routes.version+'-'+date:id
 lastRun=readTape('rushTape')
 $('#best').onclick=passport
 function speaker(){
@@ -53,9 +55,11 @@ function display(state){
   $('#hint').innerHTML=navigator.maxTouchPoints?'Drag to carve · Tap Jump twice to flip':'← → Carve &nbsp; · &nbsp; Space to jump &nbsp; · &nbsp; R to retry'
   Input.reset()
   AudioEngine.set(state)
-  if(panel.hidden)document.activeElement?.blur()
+  if(state==='play'){cv.tabIndex=-1;cv.focus({preventScroll:true})}
+  else if(panel.hidden)document.activeElement?.blur()
 }
 function dialog(state,title,copy,actions){
+  const keep=mode===state?Array.from($('#actions').children).indexOf(document.activeElement):-1
   display(state)
   $('#title').textContent=title;$('#body').innerHTML=copy
   const box=$('#actions');box.replaceChildren()
@@ -66,6 +70,14 @@ function dialog(state,title,copy,actions){
     box.append(btn)
   }
   panel.scrollTop=0
+  const target=box.children[Math.max(0,keep)]
+  if(target){
+    target.focus({preventScroll:true})
+    if(target.getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom){
+      if(keep>=0)target.scrollIntoView({block:'nearest'})
+      else {$('#title').tabIndex=-1;$('#title').focus({preventScroll:true})}
+    }
+  }
 }
 function home(){
   run=null;watch=null;d=x=stage=clock=0;display('home');scenery(true);redraw()
@@ -79,24 +91,35 @@ function routes(){
   choices.splice(4,0,['Ski passport <small>Gear & goals</small>',passport])
   choices.splice(2,0,['Game modes <small>8 ways to ski</small>',modesMenu])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
-  dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
+  dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',()=>run?(run.outcome?results():pause()):home()]])
   const link=document.createElement('a');link.href='original/index.html';link.textContent='Play the original version';$('#actions').append(link)
 }
-function motion(){reduced=!reduced;save('powderMotion',reduced);run?pause():help()}
+function displayOptions(){
+  dialog('display','Display & motion','<p>Low effects limits particles and canvas resolution. Reduced motion also softens impact effects.</p>',[
+    ['Reduced motion · '+(reduced?'On':'Off'),()=>{reduced=!reduced;save('powderMotion',reduced);displayOptions()}],
+    ['Soften flashes · '+(quietFlashes?'On':'Off'),()=>{quietFlashes=!quietFlashes;save('rushFlashes',quietFlashes);displayOptions()}],
+    ['Low effects · '+(lowEffects?'On':'Auto'),()=>{lowEffects=!lowEffects;save('rushLow',lowEffects);detail=lowEffects?0:2;resize();displayOptions()}],
+    ['Back',()=>run?pause():help()]])
+}
 function help(){
   AudioEngine.unlock()
   dialog('help','How to ski','<p>Drag anywhere or use ← → or A / D. Follow the coins. Pass three gates to charge a boost that breaks trees.</p><p>Tap Jump or press Space to launch. In the air, jump again to flip, or steer left and jump to spin.</p><p>At the fork, left is powder and turbo. Right is hot snow and low gravity. Escape the avalanche on yellow strips.</p>',[
-    ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Back',home]])
+    ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Back',home]])
 }
 function pause(){
   dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points',[
     ['Resume',resume],
     ...(selected==='chill'&&!watch?[['Finish ride',()=>{if(!run.tick)advance();run.outcome='Ride complete';run.first.win=run.time;finish()}]]:[]),
     ...(selected==='ghost'&&run.shadow?[['Ghost · '+(run.hideGhost?'Hidden':'Visible'),()=>{run.hideGhost=!run.hideGhost;save('hideGhost',run.hideGhost);pause()}]]:[]),
-    ['Restart',()=>start()],['Ski controls',controls],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Main menu',home]])
+    ['Restart',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Main menu',home]])
 }
 function resume(){AudioEngine.unlock();display('play');previousTime=performance.now()}
-function toggle(){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
+function toggle(){
+  if(!panel.hidden&&mode!=='pause'&&mode!=='end'){
+    const back=[...$('#actions').children].find(el=>el.textContent==='Back')
+    if(back)return back.click()
+  }
+  if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
 function start(tape=null){
   if(tape&&tape.version!==Routes.version)return home()
   clipEnd=0;watch=tape;playIndex=0;inputs=[];recording=[]
@@ -120,7 +143,7 @@ function finish(){
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    lastRun={format:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    lastRun={format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
     run.notes=Passport.finish(profile,run,run.date,recordKey(selected,run.date))
     persist()
     save('rushTape',JSON.stringify(lastRun))
@@ -336,9 +359,9 @@ function passport(){
   ['Records & tricks',records],['Mountain map',mountains],['Main menu',home]])
 }
 function records(){
- const list=Object.entries(profile.records).filter(([k])=>k==='legacy'||Object.hasOwn(Courses.names,k)||/^daily-\d+-\d{4}-\d\d-\d\d$/.test(k))
+ const list=Object.entries(profile.records).filter(([k])=>k==='legacy'||k==='endless-v2'||Object.hasOwn(Courses.names,k)||/^daily-\d+-\d{4}-\d\d-\d\d$/.test(k))
  dialog('records','Logbook','<p>'+Object.entries(Freestyle.names).filter(([m])=>profile.moves[m]).map(([m,n])=>n+' ×'+Number(profile.moves[m])).join(' · ' )+'</p>'+
-  (list.map(([k,n])=>'<p>'+(Courses.names[k]||(k.startsWith('daily-')?'Daily '+k.slice(-10):'Legacy best'))+' · '+Number(n).toLocaleString()+'</p>').join('')||'<p>Complete a run to set your first record.</p>'),[['Back',passport]])
+  (list.map(([k,n])=>'<p>'+(k==='endless-v2'?'Endless Rush':k==='endless'?'Earlier survival':Courses.names[k]||(k.startsWith('daily-')?'Daily '+k.slice(-10):'Legacy best'))+' · '+Number(n).toLocaleString()+'</p>').join('')||'<p>Complete a run to set your first record.</p>'),[['Back',passport]])
 }
 function locker(i){
  const {goals,earned}=Passport

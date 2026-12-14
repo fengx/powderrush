@@ -32,7 +32,7 @@ const Input=(()=>{
     }
     if(key==='r'&&run){if(!e.repeat)start();return}
     if(key===' '||key==='enter'){
-      if(mode!=='play'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+      if(e.target!==$('#jump')&&e.target.matches?.('button:focus-visible,a,input'))return
       e.preventDefault()
       if(e.repeat)return
       if(mode==="play"&&clipEnd)return exitClip()

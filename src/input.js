@@ -19,8 +19,8 @@ const Input=(()=>{
     }
   })
   const keys=new Set()
-  let pressing=false,drag=null,target=null,action=false
-  const reset=()=>{pressing=false;tilt=0;base=null;keys.clear();drag=target=null;action=false}
+  let braking=false,pull=false,pressing=false,drag=null,target=null,action=false
+  const reset=()=>{braking=pull=pressing=false;tilt=0;base=null;keys.clear();drag=target=null;action=false}
   screen.orientation?.addEventListener?.('change',reset)
   window.addEventListener('orientationchange',reset)
   window.addEventListener('keydown',e=>{
@@ -46,25 +46,29 @@ const Input=(()=>{
   cv.onpointerdown=e=>{
     if(mode!=='play'||drag)return
     cv.setPointerCapture(e.pointerId)
-    drag={id:e.pointerId,at:e.clientX,start:run.x}
+    drag={y:e.clientY,id:e.pointerId,at:e.clientX,start:run.x}
   }
   cv.onpointermove=e=>{
     if(!drag||drag.id!==e.pointerId)return
+    pull=e.clientY-drag.y>54
     const delta=e.clientX-drag.at
     if(target===null&&Math.abs(delta)<2)return
     target=clamp(drag.start+delta/(U*.76*innerHeight/H))
   }
   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
-    if(drag?.id===e.pointerId)drag=target=null
+    if(drag?.id===e.pointerId){drag=target=null;pull=false}
   }
   $('#jump').onpointerdown=e=>{e.preventDefault();if(clipEnd)return exitClip();action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
   $('#jump').onlostpointercapture=$('#jump').onpointercancel=$('#jump').onpointerup=()=>pressing=false
+  const brake=$('#brake')
+  brake.onpointerdown=e=>{e.preventDefault();braking=true;brake.setPointerCapture(e.pointerId)}
+  brake.onlostpointercapture=brake.onpointercancel=brake.onpointerup=()=>braking=false
   function sample(s){
     const right=keys.has('arrowright')||keys.has('d')
     const left=keys.has('arrowleft')||keys.has('a')
     const dir=target===null?(right||left?Number(right)-Number(left):enabled?tilt:0):clamp((target-s.x)*10-s.v*.41-s.lean*.24)
     const jump=action;action=false
-    return [clamp(dir*preferences.sensitivity),jump,pressing]
+    return [clamp(dir*preferences.sensitivity),jump,pressing,!!s.course.mountain&&(braking||pull||keys.has('arrowdown')||keys.has('s'))]
   }
   return {sample,reset,preferences,configure,motion,get tilting(){return enabled}}
 })()

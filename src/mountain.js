@@ -49,6 +49,7 @@ const Mountain=(()=>{
      gate(a+t,x,q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank])
      for(let i=1;i<=5;i++)add('coin',a+t-i*23,sample(q,a+t-i*23).x)
    }
+   if(q.k===7||q.k===9)add('arch',a+645,sample(q,a+645).x,{limit:q.k===7?74:91})
    if(q.k===2)tile('ice',a+50,a+1020)
    if(q.k===9)tile('ice',a+300,a+710)
    if(q.k===12)tile('powder',a+80,a+980)
@@ -117,6 +118,10 @@ const Mountain=(()=>{
    }
  }
  function contact(s,o,gap,emit,hurt,launch){
+   if(o.type==='arch'){
+     if(s.air||s.speed*.9>o.limit)impact(s,emit,hurt,s.air?'Low roof!':'Brake before the bend')
+     else {s.points+=240;emit('clear',{name:'Smooth exit +240'})}
+   }
    if(o.type==='mound'&&gap<.24&&!s.air){launch('ramp',{kind:'bump'});s.v+=o.x>0?-.55:.55}
    if(o.type==='gap'&&gap<o.w){
      if(s.air>.06&&s.flight-s.air>.06){s.points+=350;emit('clear',{name:'Gap +350'})}

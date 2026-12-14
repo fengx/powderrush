@@ -125,7 +125,7 @@ for(let side of [-1,1]){
 const edge=pose.edge||0,inside=edge*side
 const foot=side*(20+Math.abs(edge)*5)-edge*6
 const heel=kit.board?0:-inside*12-(pose.kick||0)*side
-at(foot,41+heel,1,lean*.27+edge*.12-side*(pose.spread??(spread?.48:flop*.6)))
+at(foot,41+heel,1,lean*.27+edge*(pose.state==="brake"?1.03:.12)-side*(pose.spread??(spread?.48:flop*.6)))
 
 if(!kit.board){rect(-8,-17,16,65,8,kit.skis||red,ink,4);rect(-5,23,10,17,3,gold)}
 end()

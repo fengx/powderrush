@@ -68,3 +68,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-B · Commit to a choice of thirty route pairs
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&fork=4). Art and gameplay signed off on 30 distinct terrain pairs and six hidden left-edge lines. Route colors, shapes, names, coin factors and a shrinking approach bar communicate the choice. Removed a misleading center tree and corrected a divider precision error discovered during sampled keyboard tests. Both control schemes completed 264 reviewed runs with no incorrect commitments or unreachable opening coins. Fork indices 0–29 select rehearsals.
+
+### M14-C · Reward braking, clean carving and timed takeoffs
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&site=7). Both reviewers passed controls, braking and timing after fixing the speed cap, Chalet limit, Brake contrast and short-screen meter overlap. Both arches cost a heart at cruising speed and clear with 10 units of braking in the rehearsals. A 78-tick hold yields 1.75 seconds of flight. Chrome replay matched 2,539 ticks and 490 points. Pausing releases held controls, including a charged jump on resume. Brake can graze ski tails at maximum steering on a 390×844 viewport.

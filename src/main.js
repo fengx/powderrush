@@ -20,7 +20,7 @@ function validTape(t){
     (t.id!=='endless'||t.survival===2)&&Number.isSafeInteger(t.seed)&&Number.isSafeInteger(t.ticks)&&t.ticks>0&&
     Number.isSafeInteger(t.score)&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&
     Array.isArray(t.inputs)&&t.inputs[0]?.[0]===0&&t.inputs.every((a,i)=>
-      Array.isArray(a)&&a.length===5&&Number.isSafeInteger(a[0])&&a[0]<t.ticks&&
+      Array.isArray(a)&&(a.length===5||a.length===6)&&Number.isSafeInteger(a[0])&&a[0]<t.ticks&&
       (!i||a[0]>t.inputs[i-1][0])&&Number.isFinite(a[1])&&Math.abs(a[1])<=1)
 }
 function readTape(key){
@@ -215,16 +215,16 @@ function exitClip(){
   clipEnd=0;run=summaryRun;watch=null;redraw();results()
 }
 function advance(seek=false){
-  let dir,jump,held
+  let dir,jump,held,brake
   if(watch){
     if(watch.inputs[playIndex+1]?.[0]===run.tick)playIndex++
-    const [tick,value,pressed,hold,assist]=watch.inputs[playIndex]
-    run.assist=assist;held=hold;dir=value;jump=pressed&&tick===run.tick
+    const [tick,value,pressed,hold,assist,stop]=watch.inputs[playIndex]
+    brake=stop;run.assist=assist;held=hold;dir=value;jump=pressed&&tick===run.tick
   }else{
-    ;[dir,jump,held]=Input.sample(run)
-    if(jump||run.assist!==inputs.at(-1)?.[4]||held!==inputs.at(-1)?.[3]||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump,held,run.assist])
+    ;[dir,jump,held,brake=false]=Input.sample(run)
+    if(jump||brake!==inputs.at(-1)?.[5]||run.assist!==inputs.at(-1)?.[4]||held!==inputs.at(-1)?.[3]||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump,held,run.assist,brake])
   }
-  Ski.step(run,dir,jump,held)
+  Ski.step(run,dir,jump,held,brake)
   if(run.shadow&&!run.shadow.outcome){
     const g=run.shadow,t=run.opponent.inputs
     if(t[g.index+1]?.[0]===g.tick)g.index++
@@ -247,9 +247,18 @@ function updateHud(s){
   const put=(id,value)=>{const el=hudNodes[id]??=$(id);if(el.textContent!==String(value))el.textContent=value}
   put('#score',s.id==='race'?s.time.toFixed(1)+'s':s.score.toLocaleString())
   $('#charge').hidden=!!Modes.limit(s.id)
+  $('#brake').hidden=!s.course.mountain||!!watch
+  $('#brake').classList.toggle('on',!!s.braking)
+  const gauge=$('#balance')
+  gauge.hidden=!(s.course.mountain&&(s.charge||s.air&&s.trick))
+  if(!gauge.hidden){
+    const error=s.turns-Math.round(s.turns)
+    const aim=s.charge?.5+(s.charge-.65)*1.5:.5+error
+    gauge.style.setProperty('--aim',(Math.min(.98,Math.max(.01,aim))*100)+'%')
+  }
   put('#speed',Passport.kmh(s))
   put('#distance',Math.floor(s.d/4)+' m')
-  if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/176*100)+'%')}
+  if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/(s.course.mountain?212:176)*100)+'%')}
   put('#lives',s.id==='chill'?'∞':'♥'.repeat(s.hearts)+'♡'.repeat(3-s.hearts))
   $('#chain').style.setProperty('--pct',(s.streak%20|| (s.streak?20:0))*5+'%')
   put('#coins','● '+s.coins)
@@ -291,7 +300,12 @@ function updateHud(s){
     if(j.choices&&!j.locked)text='Choose · '+Math.ceil((j.start-s.d)/4)+' m'
     else if(j.rank!=null)text=Mountain.sites[j.k][0]+' · Coins ×'+(j.rank+1)
     const gap=s.course.objects.find(o=>o.type==='gap'&&!o.hit&&o.d-s.d<165)
-    if(gap)text=s.air?'Over the gap':gap.d-s.d<48?'Jump!':'Gap · '+Math.ceil((gap.d-s.d)/4)+' m'
+    const arch=s.course.objects.find(o=>o.type==='arch'&&!o.hit&&o.d-s.d<224)
+    if(arch)text=(s.air?'Low roof':s.speed*.9>arch.limit?'Brake':'Stay low')+' · '+arch.limit+' km/h'
+    else if(s.charge)text=s.charge>=.59&&s.charge<=.71?'Release!':'Jump · '+Math.min(100,Math.round(s.charge/.65*100))+'%'
+    else if(s.braking)text='Braking'
+    else if(s.air&&s.trick)text=s.prepared?'Landing':'Release upright'
+    else if(gap)text=s.air?'Over the gap':gap.d-s.d<48?'Jump!':'Gap · '+Math.ceil((gap.d-s.d)/4)+' m'
   }
   put('#status',text)
 }

@@ -1,4 +1,5 @@
 const Ski = (() => {
+  const edges=typeof module==='undefined'?Edges:require('./edges')
   const hills=typeof module==='undefined'?Mountain:require('./mountain')
   const modes=typeof module==='undefined'?Modes:require('./modes.js')
   const courses=typeof module==='undefined'?Courses:require('./course.js')
@@ -16,7 +17,7 @@ const Ski = (() => {
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       crowns:0,restored:0,carrying:false,streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
-  function step(s,dir=0,jump=false,held=false){
+  function step(s,dir=0,jump=false,held=false,brake=false){
     if(s.outcome)return
     s.tick++;s.time=s.tick*dt
     const C=s.course
@@ -41,6 +42,7 @@ const Ski = (() => {
     }
     function launch(kind,o){
       free.takeoff(s,o)
+      if(C.mountain)edges.takeoff(s,kind,emit)
       if(s.powers.spring)s.flight*=1.32
       if(s.powers.glider)s.flight*=1.38
       s.air=s.flight=Math.min(s.flight,3.3)
@@ -57,6 +59,7 @@ const Ski = (() => {
         s.trick='';s.rotation=0
       }
     }
+    if(C.mountain)jump=edges.controls(s,jump,held,brake,emit,dt)
     if(jump&&!s.crash){
       if(!s.air)launch('jump')
       else free.act(s,dir,emit)
@@ -81,12 +84,14 @@ const Ski = (() => {
     if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
     if(!s.air&&Math.abs(s.lean)>.85&&!power)emit('brake')
     s.lean=ease(s.lean,power,s.air?8:28)
-    const edge=(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
+    if(C.mountain)edges.steer(s,power,emit,dt)
+    const turn=C.mountain?(s.braking?1.4:Math.max(.68,1.1-(s.speed-80)*.003)):1
+    const edge=turn*(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
     s.v=ease(s.v,edge,s.air?5:20*grip)
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
-    s.speed=ease(s.speed,s.crash?37:Math.min(176,target*(C.mountain?.grade||1)-drag),s.air?.6:3.4)
+    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)-drag),s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
     if(C.mountain)hills.update(s,emit,hurt,launch)
@@ -146,6 +151,7 @@ const Ski = (() => {
           s.flatReady=true;s.gates++;s.combo++;s.bestChain=Math.max(s.combo,s.bestChain)
           const perfect=gap<=.119
           s.perfects=perfect?s.perfects+1:0
+          if(C.mountain)edges.gate(s,perfect,emit)
           if(s.carrying){
             s.carrying=false;s.crowns++
             const prize=perfect?1400:900
@@ -156,6 +162,7 @@ const Ski = (() => {
           emit(short?'shortcut':perfect?'perfect':'gate')
           if(++s.chain===3||short){s.chain=0;boost()}
         }else{
+          if(C.mountain)C.mountain.carves=0
           s.chain=s.combo=s.perfects=0;emit('miss')
           if(s.carrying){s.carrying=false;emit('dropped',{name:'Missed gate · Crown lost'})}
           if(s.id==='endless')hurt()

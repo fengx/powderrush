@@ -43,6 +43,13 @@ function mountainTerrain(s,project){
  if(q.k===9&&s.d>q.start&&s.d<q.start+1050)rect(0,0,W,315,0,grad(0,315,'#171349f0','#32249400'))
 }
 function mountainPiece(o,a,b,z){
+ if(o.type==='arch'){
+   at(a,b,z)
+   for(const side of [-1,1])rect(side*.52*U-6,-162,12,162,2,ink)
+   rect(-.56*U,-175,U*1.12,49,8,'#a42140',white,5)
+   c.fillStyle=white;c.font='900 26px Arial';c.textAlign='center';c.fillText('↓ '+o.limit+' km/h',0,-141)
+   end()
+ }
  if(o.type==='mound')oval(a,b-6*z,U*.24*z,14*z,white,'#80b4dd',3*z)
  if(o.type==='gap'){
    const w=U*o.w*z

@@ -14,7 +14,7 @@ require('./browser.cjs')(async b=>{
        start()
        Input.sample=s=>{
          const q=Mountain.section(s.course.mountain,s.d),g=Mountain.sample(q,s.d+14)
-         return [clamp((g.x-s.x)*10-s.v*.41-s.lean*.24),s.course.objects.some(o=>o.type==='gap'&&!o.hit&&o.d-s.d<26&&!s.air),false]
+         return [clamp((g.x-s.x)*10-s.v*.41-s.lean*.24),s.course.objects.some(o=>o.type==='gap'&&!o.hit&&o.d-s.d<26&&!s.air),false,s.course.objects.some(o=>o.type==='arch'&&!o.hit&&o.d-s.d<48)]
        }
        function play(){
          while(!run.outcome&&run.tick<6000){advance();if(run.tick%36===0)redraw()}

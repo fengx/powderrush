@@ -123,6 +123,8 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
+      case 'carve':hit('chop');hit('perfect',.64,.06);break
+      case 'perfectLaunch':hit('sky');hit('five',.65,.08);break
       case 'crown':hit('giant');hit('five',.6,.09);break
       case 'cash':quieter(.48,.35);hit('jackpot');hit('crowd',.5,.16);break
       case 'dropped':hit('miss',.6);break

@@ -154,3 +154,14 @@ body>canvas:focus{outline:none}
  #signature{margin-top:10px}
  #signature p{font-size:13px}
 }
+#hud #brake{color:var(--ink)}
+#brake{position:absolute;pointer-events:auto;right:var(--edge);bottom:calc(4% + 96px + env(safe-area-inset-bottom));width:68px;font-size:15px;background:#c3f2ff}
+#hud:has(#jump.left) #brake{right:auto;left:var(--edge)}
+#brake.on{background:#50d2ed;transform:translateY(3px)}
+#balance{margin:6px auto;height:9px;width:104px;border-radius:8px;box-shadow:0 0 0 2px var(--ink);background:linear-gradient(to right,#f5754f 23%,#fc3 23% 40%,#19d7a1 40% 60%,#fc3 60% 77%,#f5754f 77%)}
+#balance:after{display:block;content:'';width:4px;height:14px;position:relative;background:white;top:-3px;left:var(--aim);border-radius:2px;box-shadow:0 0 0 1px var(--ink)}
+@media(max-height:490px){#brake{bottom:calc(4% + 78px + env(safe-area-inset-bottom))}}
+@media(max-height:680px) and (orientation:portrait){
+ #hud #brake{bottom:calc(4% + 15px + env(safe-area-inset-bottom));right:calc(var(--edge) + 91px)}
+ #hud:has(#jump.left) #brake{left:calc(var(--edge) + 91px);right:auto}
+}

@@ -69,14 +69,17 @@ const Courses = (() => {
       racers.push({d:410,x:-.71,speed:41,hue:165},{d:872,x:.7,speed:42,hue:262})
       gate(1910,.18)
       coins(1940,.18,-.24,7);tree(2010,.67);gate(2100,-.23)
-      chase(2180)
+      tile('powder',2130,2330)
+      coins(2140,-.23,.36,8,24);gate(2348,.34)
+      tree(2260,-.56);coins(2374,.34,0)
+      chase(2500)
     }
     if(id==='fork'){split(185);end=735}
     if(id==='chase')chase(120)
     if(id==='impact'){
       gate(128,.34);tree(299,0);tree(477,.42)
       tile('turbo',550,780)
-      tree(714,0);gate(858,-.34);end=980
+      tree(714,.27);gate(858,-.34);end=980
     }
     if(id==='air'){
       ramp(130);coins(150,0);tile('cosmic',320,483);ramp(408,0,true)

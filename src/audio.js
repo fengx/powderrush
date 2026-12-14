@@ -112,6 +112,6 @@ const AudioEngine=(()=>{
     }
   }
   return {unlock,play,mix,mute(m){enabled=!m;volume()},set(on,restart=false){
-    active=on;if(restart){beat=0;next=0}volume()
+    active=on;if(ctx){hiss(0,3200);wind(0,450);edge(0,1400);rumble(0,105)}if(restart){beat=0;next=0}volume()
   }}
 })()

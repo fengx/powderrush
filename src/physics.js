@@ -123,8 +123,8 @@ const Ski = (() => {
     if(s.outcome)emit(s.d>=C.end&&s.hearts?'win':'lose')
     s.score=s.points+Math.floor(s.d/5)
     if(s.tick%120===0){
-      C.objects=C.objects.filter(o=>o.d>s.d-125)
-      C.tiles=C.tiles.filter(o=>o.stop>s.d-125)
+      C.objects.splice(0,C.objects.length,...C.objects.filter(o=>o.d>s.d-125))
+      C.tiles.splice(0,C.tiles.length,...C.tiles.filter(o=>o.stop>s.d-125))
     }
   }
   return {create,step,dt}

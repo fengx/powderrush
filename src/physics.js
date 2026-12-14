@@ -1,4 +1,5 @@
 const Ski = (() => {
+  const hills=typeof module==='undefined'?Mountain:require('./mountain')
   const modes=typeof module==='undefined'?Modes:require('./modes.js')
   const courses=typeof module==='undefined'?Courses:require('./course.js')
   const magic=typeof module==='undefined'?Powers:require('./powers.js')
@@ -85,9 +86,10 @@ const Ski = (() => {
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
-    s.speed=ease(s.speed,s.crash?37:Math.min(176,target-drag),s.air?.6:3.4)
+    s.speed=ease(s.speed,s.crash?37:Math.min(176,target*(C.mountain?.grade||1)-drag),s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
+    if(C.mountain)hills.update(s,emit,hurt,launch)
     team.update(s,emit,dt)
     for(const o of C.objects){
       if(o.hazard)events.move(s,o)
@@ -100,6 +102,7 @@ const Ski = (() => {
       if(o.hit||s.d<o.d)continue
       o.hit=s.time
       const gap=Math.abs(s.x-o.x),side=Math.sign(s.x-o.x)||1
+      if(C.mountain)hills.contact(s,o,gap,emit,hurt,launch)
       if(o.hazard)events.contact(s,o,gap,emit,hurt)
       if(o.type==='discovery')worlds.interact(s,o,gap,emit,launch)
       if(o.type==='fork'){s.branch=s.x>0?'Summit':'Valley';emit('branch',{label:s.branch})}

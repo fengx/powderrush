@@ -60,3 +60,7 @@ M13 adds depth-projected flips, carving and landing poses, bankable crowns, rare
 The previous automatic recovery gem was easy to miss visually and could refill hearts for steering down the middle. Replaced it with an explicit choice near the boundary, kept the central route playable, and awarded points for banking crowns on return. Independent reviewers identified a return gate too close to its crown, a late trick prompt, pose discontinuity and narrow-screen navigation problems. All were fixed and rechecked. The [comparison](m13/README.md) includes the failed early steering strategy and the controlled follow-up. No sales or payment flow was added.
 
 Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.vercel.app/ replaced dpl_5tTFG9A4qC684vGu9E6W3YEhWKHQ, retained for rollback. [Production timings](m13/production.json) cover desktop, high-resolution desktop and an emulated phone. No physical device or human game preference test was performed.
+
+### M14-A · Shape fifteen skiable formations
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&site=14). Gameplay and art approved after sharpening six formations, scaling altitude change to grade and distance, distinguishing cliff stripes from flags and adding jagged chasms with airborne-aware warnings. The physics and drawing share the same cross section. All 15 paths passed clean steering and jump checks and 30 desktop/touch replays. Site numbers 0–14 select individual formations.

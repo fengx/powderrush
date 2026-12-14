@@ -127,12 +127,14 @@ function playfield(s){
     const t=Math.max(0,1-diff/(290/zoom))
     const q=diff<0?1-diff/167:t*t
     const z=.115+q*.885
-    return [M+(pos-x*.24)*U*z,220+412*q,z]
+    const pitch=s.course.mountain&&!reduced?(s.course.mountain.grade-1||0)*115:0
+    return [M+(pos-x*.24)*U*z,220+412*q+pitch*(1-q),z]
   }
   at(!reduced&&s.crash?Math.sin(clock*88)*s.crash*12:0,0)
   snowfield(false,zoom)
   terrain(s,project)
-  sceneryProps(s,project)
+  if(s.course.mountain)mountainTerrain(s,project)
+  else sceneryProps(s,project)
   Effects.tracks(s,project,size)
   const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-d<=284)
   if(edge)edgePath(s,edge,project)
@@ -143,6 +145,7 @@ function playfield(s){
     if((s.branch&&o.lane&&o.lane!==s.branch)||o.gone||o.d-d>285||d-o.d>120)continue
     const [a,b,z]=project(o.d,o.pos??o.x),age=o.hit?clock-o.hit:0
     c.globalAlpha=Math.min(1,(285+d-o.d)/54)
+    if(s.course.mountain)mountainPiece(o,a,b,z)
     if(o.hazard)eventObject(o,a,b,z)
     if(o.type==='discovery')discovery(o.find,a,b,z)
     if(o.type==='gate'){

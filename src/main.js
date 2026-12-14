@@ -85,7 +85,7 @@ function home(){
 }
 function routes(){
   AudioEngine.unlock()
-  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers']
+  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers','New']
   const choices=Object.entries(Courses.names).filter(([id])=>!/^(world|event)/.test(id)&&(!Modes.menu[id]||id==='endless')).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
   choices.splice(2,0,['Mountain map <small>12 routes</small>',mountains])
   choices.splice(3,0,['Event passes <small>15 challenges</small>',eventMenu])
@@ -128,6 +128,7 @@ function start(tape=null){
   const date=tape?.date||Passport.day()
   const opponent=selected==='ghost'?(tape?tape.opponent:personal):null
   startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
+  if(selected==='descent'&&!tape&&/^([0-9]|1[0-4])$/.test(query.get('site')))startSeed=10000+Number(query.get('site'))
   run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
   run.rider=tape?.rider||profile.rider||'nova'
   if(tape)run.outfit=Passport.outfit({...profile,rider:run.rider,style:tape.style,gear:tape.gear||{}})
@@ -282,6 +283,12 @@ function updateHud(s){
     text=(edge.x<0?'« ':'')+target+' · '+Math.ceil((edge.d-s.d)/4)+' m'+(edge.x>0?' »':'')
   }
   if(s.carrying)text='Next gate · +900'
+  if(s.course.mountain){
+    const m=s.course.mountain
+    text=Mountain.sites[(m.current||m.sections[0]).k][0]+' · '+Math.round(m.alt)+' m'
+    const gap=s.course.objects.find(o=>o.type==='gap'&&!o.hit&&o.d-s.d<165)
+    if(gap)text=s.air?'Over the gap':gap.d-s.d<48?'Jump!':'Gap · '+Math.ceil((gap.d-s.d)/4)+' m'
+  }
   put('#status',text)
 }
 function redraw(){

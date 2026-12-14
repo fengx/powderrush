@@ -171,3 +171,12 @@ Build the first milestone as a short, repeatable course plus the existing endles
 - [x] Offer risky outside crowns, gate-dependent rewards and a rare one-heart recovery.
 - [x] Provide three free riders, distinct signature moves and three mix-and-match outfits. Preserve gear, previous records and deterministic replay within the new rules.
 - [x] Complete independent art and gameplay reviews, run regression and balance fixtures and verify the official build.
+
+## M14 · Mountain Descent
+
+[Play guide and evidence](planning/m14/README.md) · [PR #14](https://github.com/fengx/powderrush/pull/14)
+
+- [x] A–B · Physical terrain and committed fork choices
+- [x] C–D · Braking, charged jumps, carving, banking and recovery
+- [x] E–F · Dynamic hazards, rare encounters, rival challenges and rider skills
+- [x] G–H · Connected journeys, adaptive difficulty, review fixtures and performance verification

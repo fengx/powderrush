@@ -88,3 +88,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-G · Connect summit and village with three adaptive journeys
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=expert). Both reviewers approved. Across 90 drives, Quick ran 86–113 seconds, Adventure 201–230 and Expert 399–424. Crashes ease the next section and clean gates tighten it. Every fifth cycle includes a respite. The route log, separate records, interface clearance and replay-to-retry length were checked, including narrow touch layouts. Moved the home title below the top controls on short landscape screens.
+
+### M14-H · Verify balance, replay integrity and the release candidate
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=quick). Art and gameplay independently approved the release. Five viewport sizes covered practice navigation, journeys, motion settings and short-screen clearance. Adjusted home rider placement and confirmed separation from the title. The gameplay reviewer reproduced the balance report byte for byte. Guided runs finished 216/216 versus 2/72 idle and 0/72 periodic steering. All 73 tests, 174 Chrome replays, 115,830 cross sections and 240,000 Endless gates passed. Chromium and WebKit smoke checks passed. Three 32-second local profiles averaged 60 FPS. [Guide, comparisons and caveats](m14/README.md).

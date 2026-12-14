@@ -36,3 +36,7 @@ Gameplay reviewer signed off after catching wrong world assignments, ambiguous c
 ## M09 · PR [#9](https://github.com/fengx/powderrush/pull/9)
 
 Both gameplay and art reviewers signed off. Recalibrated 1 unit to 25 cm across distance and speed without changing simulation timing. Extended Slalom to 21 gates and verified 154 km/h, all 11 gear unlocks and 12 campaign peaks. Kept practice open. Fixed legacy record mixing, bad duel data, mixed board previews and small-screen clipping. Chrome and WebKit passed, with 50 automated tests plus touch checks for disabled storage, equipment persistence, highlight skip and replay without new grants. Short landscape hides the end illustration. Saves stay on this browser.
+
+## M10 · PR [#10](https://github.com/fengx/powderrush/pull/10)
+
+Art and gameplay reviewers signed off after correcting contradictory mode points, a Coin Frenzy flip exploit, reward text, staggered race grid, ghost controls and a 320 px HUD collision. All 55 simulation tests passed. Browser checks completed eight modes and their replays on desktop and emulated touch. Tokyo and Los Angeles contexts agreed on daily seed 1834829064 and 5740 points, then rotated at UTC midnight. A 433-input ghost including an assist toggle reproduced 3793 ticks and 3249 points after reload. Use the course picker, Game modes, then Ghost Race twice to compare finishes. Opponents and records are local.

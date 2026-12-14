@@ -1,6 +1,6 @@
 # Powder Rush 3.0 · Release plan
 
-**9 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
+**10 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
 
@@ -21,7 +21,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M07](#m07) | Twelve environments and discoveries | Signed off | Can you recognize each place by how you play it? |
 | [M08](#m08) | Chases and spectacular events | Signed off | Are the big moments exciting, readable and earned? |
 | [M09](#m09) | Progression, rewards and replay | Signed off | Is there a reason to start another run? |
-| [M10](#m10) | Eight complete modes | Planned | Does each mode reward a different strategy? |
+| [M10](#m10) | Eight complete modes | Signed off | Does each mode reward a different strategy? |
 | [M11](#m11) | Playtest and balance | Planned | Which changes measurably improve enjoyment? |
 | [M12](#m12) | Verified release | Planned | Can we account for every promise and safely ship? |
 
@@ -135,9 +135,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Finish eight modes
 
-- [ ] First complete Endless Rush survival, personal Ghost Race on a matched seed and timed Trick Attack. Include ghost visibility controls and deterministic replay checks.
-- [ ] Then finish Race against local rivals, timed Coin Frenzy, Avalanche Escape, Daily Mountain and health-free Chill Ride. Give each an objective, rules, ending or exit, results and separate records.
-- [ ] Derive daily courses from a shared UTC date and generator version. Make the active date visible. Keep daily runs consistent across devices. Provide mode selection, short contextual instructions, pause, restart and return to menu.
+- [x] First complete Endless Rush survival, personal Ghost Race on a matched seed and timed Trick Attack. Include ghost visibility controls and deterministic replay checks.
+- [x] Then finish Race against local rivals, timed Coin Frenzy, Avalanche Escape, Daily Mountain and health-free Chill Ride. Give each an objective, rules, ending or exit, results and separate records.
+- [x] Derive daily courses from a shared UTC date and generator version. Make the active date visible. Keep daily runs consistent across devices. Provide mode selection, short contextual instructions, pause, restart and return to menu.
 
 **Review run.** Start and finish or exit each mode. Compare two devices on the same daily seed and across midnight. Race a saved ghost after reload and confirm its finish and scoring match the recording. Verify Chill Ride never ends from damage.
 

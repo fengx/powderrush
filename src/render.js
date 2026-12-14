@@ -185,6 +185,15 @@ function playfield(s){
     }
     c.globalAlpha=1
   }
+  if(s.shadow&&!s.hideGhost){
+    const g=s.shadow,delta=g.d-s.d
+    if(delta>=-45&&delta<280){
+      const [a,b,z]=project(g.d,g.x)
+      c.globalAlpha=.42
+      rider(a,b,size*z,g.lean,g.air?100*z*Math.sin(pi*g.air/g.flight):0,g.rotation*2*pi,false,{...poseFor(g),kit:{helmet:'#6af1ff',suit:'#14bad3'}})
+      c.globalAlpha=1
+    }
+  }
   const lift=s.air?Math.sin(pi*s.air/s.flight)*(s.flight>1.3?161:103):0
   if(s.ignition&&!reduced){
     const radius=40+(1-s.ignition/.22)*240

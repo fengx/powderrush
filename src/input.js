@@ -30,6 +30,7 @@ const Input=(()=>{
       if(!e.repeat)toggle()
       return
     }
+    if(key==='m'&&run?.course.mountain?.vault&&['play','pause'].includes(mode)){if(!e.repeat)toggle();return}
     if(key==='r'&&run){if(!e.repeat)start();return}
     if(key===' '||key==='enter'){
       if(e.target!==$('#jump')&&e.target.matches?.('button:focus-visible,a,input'))return
@@ -60,8 +61,9 @@ const Input=(()=>{
   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId){drag=target=null;pull=push=false}
   }
-  $('#jump').onpointerdown=e=>{e.preventDefault();if(clipEnd)return exitClip();action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
+  $('#jump').onpointerdown=e=>{e.preventDefault();if(clipEnd)return;action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
   $('#jump').onlostpointercapture=$('#jump').onpointercancel=$('#jump').onpointerup=()=>pressing=false
+  $('#jump').onclick=()=>{if(clipEnd)exitClip()}
   const brake=$('#brake')
   brake.onpointerdown=e=>{e.preventDefault();braking=true;brake.setPointerCapture(e.pointerId)}
   brake.onlostpointercapture=brake.onpointercancel=brake.onpointerup=()=>braking=false

@@ -85,7 +85,7 @@ if(typeof module!=='undefined')module.exports=Freestyle
 // Joint targets: crouch, arms out, ski spread, torso twist and head angle.
 const poses={
  glide:[0,0,0,0,0], skate:[4,.28,.18,.08,0], carveL:[9,.24,.06,-.2,-.24],carveR:[9,.24,.06,.2,.24],
- tuck:[20,-.5,-.06,0,-.08],brake:[11,1,.32,0,.28],look:[4,.16,0,.18,.65],goggles:[0,1.3,0,0,-.2],
+ tuck:[20,-.5,-.06,0,-.08],brake:[28,-.35,.39,0,-.21],look:[4,.16,0,.18,.65],goggles:[0,1.3,0,0,-.2],
  plant:[8,-.35,.12,.08,-.22],load:[21,-.1,.18,0,.2],launch:[-9,1,.32,0,-.15],fly:[-2,.46,.4,0,.2],
  grab:[19,-.8,.53,.3,-.25],cross:[9,.88,-.87,0,-.12],flip:[24,-.43,.2,0,.24],backflip:[13,.92,.1,0,-.25],
  spin:[7,1,.24,.1,.2],flail:[1,1.23,.7,.25,.45],prepare:[2,.25,.18,0,.07],land:[22,-.4,0,0,.26],

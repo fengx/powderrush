@@ -1,0 +1,165 @@
+{
+  "checks": 115830,
+  "policies": {
+    "idle": [
+      {
+        "journey": "Quick",
+        "wins": 2,
+        "total": 24,
+        "time": 54,
+        "score": 5315,
+        "forks": 3.95,
+        "opportunities": 21.46,
+        "crashes": 2
+      },
+      {
+        "journey": "Adventure",
+        "wins": 0,
+        "total": 24,
+        "time": 46,
+        "score": 3299,
+        "forks": 3.91,
+        "opportunities": 21.22,
+        "crashes": 2
+      },
+      {
+        "journey": "Expert",
+        "wins": 0,
+        "total": 24,
+        "time": 48,
+        "score": 4761,
+        "forks": 4.05,
+        "opportunities": 21.27,
+        "crashes": 2
+      }
+    ],
+    "weave": [
+      {
+        "journey": "Quick",
+        "wins": 0,
+        "total": 24,
+        "time": 32,
+        "score": 1571,
+        "forks": 3.97,
+        "opportunities": 16.14,
+        "crashes": 1
+      },
+      {
+        "journey": "Adventure",
+        "wins": 0,
+        "total": 24,
+        "time": 30,
+        "score": 1099,
+        "forks": 4.33,
+        "opportunities": 16.51,
+        "crashes": 1
+      },
+      {
+        "journey": "Expert",
+        "wins": 0,
+        "total": 24,
+        "time": 28,
+        "score": 1096,
+        "forks": 4.46,
+        "opportunities": 16.57,
+        "crashes": 1
+      }
+    ],
+    "leftBank": [
+      {
+        "journey": "Quick",
+        "wins": 24,
+        "total": 24,
+        "time": 94,
+        "score": 24970,
+        "forks": 3.89,
+        "opportunities": 23.97,
+        "crashes": 0
+      },
+      {
+        "journey": "Adventure",
+        "wins": 24,
+        "total": 24,
+        "time": 217,
+        "score": 68625,
+        "forks": 4.16,
+        "opportunities": 26.1,
+        "crashes": 0
+      },
+      {
+        "journey": "Expert",
+        "wins": 24,
+        "total": 24,
+        "time": 421,
+        "score": 135495,
+        "forks": 4.28,
+        "opportunities": 26.81,
+        "crashes": 0
+      }
+    ],
+    "rightCarry": [
+      {
+        "journey": "Quick",
+        "wins": 24,
+        "total": 24,
+        "time": 90,
+        "score": 84540,
+        "forks": 4.03,
+        "opportunities": 24.85,
+        "crashes": 0
+      },
+      {
+        "journey": "Adventure",
+        "wins": 24,
+        "total": 24,
+        "time": 207,
+        "score": 250685,
+        "forks": 4.35,
+        "opportunities": 27.26,
+        "crashes": 0
+      },
+      {
+        "journey": "Expert",
+        "wins": 24,
+        "total": 24,
+        "time": 402,
+        "score": 495765,
+        "forks": 4.48,
+        "opportunities": 28.1,
+        "crashes": 0
+      }
+    ],
+    "secretCarry": [
+      {
+        "journey": "Quick",
+        "wins": 24,
+        "total": 24,
+        "time": 95,
+        "score": 57385,
+        "forks": 3.8,
+        "opportunities": 23.44,
+        "crashes": 0
+      },
+      {
+        "journey": "Adventure",
+        "wins": 24,
+        "total": 24,
+        "time": 220,
+        "score": 160185,
+        "forks": 4.12,
+        "opportunities": 25.79,
+        "crashes": 0
+      },
+      {
+        "journey": "Expert",
+        "wins": 24,
+        "total": 24,
+        "time": 426,
+        "score": 316035,
+        "forks": 4.23,
+        "opportunities": 26.49,
+        "crashes": 0
+      }
+    ]
+  }
+}

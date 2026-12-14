@@ -1,4 +1,6 @@
 const Ski = (() => {
+  const loot=typeof module==='undefined'?Loot:require('./loot')
+  const burst=typeof module==='undefined'?Aurora:require('./aurora')
   const encounters=typeof module==='undefined'?Encounters:require('./encounters')
   const rivals=typeof module==='undefined'?Challengers:require('./challengers')
   const stakes=typeof module==='undefined'?Stakes:require('./stakes')
@@ -24,6 +26,7 @@ const Ski = (() => {
     if(s.outcome)return
     s.tick++;s.time=s.tick*dt
     const C=s.course
+    if(s.tick===1&&!s.classic&&!C.mountain)courses.powderCoins(C)
     s.events=[]
     function emit(type,data={}){
       s.first[type]??=s.time;s.last[type]=s.time
@@ -47,12 +50,12 @@ const Ski = (() => {
     }
     function hurt(){
       if(s.id==="chill"||s.shield>0||magic.block(s,emit))return
-      s.shield=1.4;s.hearts--;s.combo=s.chain=0;s.rush=0
+      s.shield=1.4;s.hearts--;s.combo=s.chain=0;s.rush=0;burst.stop(s)
       if(s.carrying){s.carrying=false;emit('dropped',{name:'Crown lost'})}
       if(!s.hearts)s.outcome='Wipeout!'
     }
     function launch(kind,o){
-      s.fastApproach=accelerate||s.tucking
+      s.fastApproach=accelerate||s.tucking||!!s.aurora
       free.takeoff(s,o)
       if(C.mountain)edges.takeoff(s,kind,emit)
       if(s.powers.spring)s.flight*=1.32
@@ -79,7 +82,7 @@ const Ski = (() => {
     }
     s.wobble=Math.sign(s.wobble)*Math.max(0,Math.abs(s.wobble)-dt)
     const tile=C.tiles.find(p=>p.start<=s.d&&s.d<p.stop&&Math.abs(p.x-s.x)<=p.w)
-    const ground=tile?.kind||'packed'
+    const ground=courses.surface(tile,s.x,s.classic)
     if(!s.air&&ground!==s.ground){
       s.ground=ground;s.standing=0
       if(tile)emit(ground)
@@ -102,6 +105,7 @@ const Ski = (() => {
     if(tuck&&!s.tucking)emit('tuck')
     if(tuck&&sprint)s.stamina=Math.max(0,s.stamina-dt)
     s.tucking=tuck
+    burst.update(s,accelerate,emit)
     const target=6*s.smooth+(82+Math.min(38,s.d*.009))*(s.air?1:pace)*(s.rush||s.powers.rocket||s.super?1.39:1)
     const power=s.crash?0:bound(dir)
     if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
@@ -115,7 +119,7 @@ const Ski = (() => {
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
-    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)*(tuck?1.28:1)-drag),s.air?.6:3.4)
+    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)*(s.aurora?1.5:tuck?1.28:1)-drag),s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
     if(C.mountain)hills.update(s,emit,hurt,launch)
@@ -141,11 +145,12 @@ const Ski = (() => {
         const power=magic.grant(s,o.power)
         if(power){o.gone=true;emit('power',{power})}
       }
-      if(o.type==='coin'&&(gap<.175||s.magnet)){
+      if(o.type==='coin'&&(gap<(s.aurora?.47:.175)||s.magnet)){
         o.gone=true;s.coins++;s.streak++
         const value=(s.powers.double?2:1)*(s.ground==='hot'?20:10)+(s.streak%20===0?500:s.streak%10===0?150:s.streak%5===0?50:0)
-        const payout=value*(1+(C.mountain?.current?.rank||0))
-        s.points+=payout;emit('coin',{n:s.coins,chain:s.streak,value:payout,magnet:s.magnet})
+        const deep=!s.classic&&!s.air&&s.ground==='powder'
+        const payout=value*(deep?2:1)*(s.aurora?2:1)*(1+(C.mountain?.current?.rank||0))
+        s.points+=payout;emit('coin',{n:s.coins,chain:s.streak,powder:deep,value:payout,magnet:s.magnet})
       }else if(o.type==='coin'){s.streak=0}
       if(o.type==='giant'&&gap<.3){o.gone=true;s.points+=250;emit('giant')}
       if(o.type==='fence'&&!s.immune&&gap<.32&&!s.air){o.gone=true;emit('fence',{x:o.x});s.speed*=.82
@@ -188,7 +193,7 @@ const Ski = (() => {
             s.carrying=false;s.crowns++
             const prize=perfect?1400:900
             s.points+=prize
-            emit('cash',{name:(perfect?'Royal line':'Crown')+' +'+prize})
+            emit('cash',{crown:prize,name:'Crown banked +'+prize})
           }
           s.points+=(s.ground==='hot'?2:1)*(short?250:perfect?100:50)*Math.min(4,1+Math.floor(s.combo/4))
           emit(short?'shortcut':perfect?'perfect':'gate')
@@ -205,7 +210,7 @@ const Ski = (() => {
         if(gap<=.14){
           if(s.powers.ghost)continue
           if(clear){s.flatReady=true;s.points+=80;emit('clear')}
-          else if(s.rush||s.super||s.ground==='turbo'){
+          else if(s.aurora||s.rush||s.super||s.ground==='turbo'){
             s.smashes=s.time-s.smashTime<1.2?s.smashes+1:1;s.smashTime=s.time
             o.gone=true;s.points+=75*s.smashes;emit('smash',{x:o.x,count:s.smashes})
           }else if(!s.shield&&magic.block(s,emit)){o.bump=side}
@@ -233,6 +238,7 @@ const Ski = (() => {
     if(vault)stakes.update(s,emit,hills.sample(C.mountain.current,s.d))
     if(C.mountain)rivals.update(s,emit,hills.sample)
     if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')
+    if(s.events.length)loot.record(s)
     s.score=modes.score(s)
     if(s.tick%120===0){
       C.objects.splice(0,C.objects.length,...C.objects.filter(o=>o.d>s.d-125))

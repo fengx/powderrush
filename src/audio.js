@@ -123,6 +123,8 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
+      case 'aurora':quieter(.46,.26);hit('sky');hit('jackpot',.62,.09);hit('woo',.5,.28);break
+      case 'arc':hit('five',.62);hit('gem',.54,.09);break
       case 'actionCue':hit('approach',.54,0,e.jump?1.1:.88);hit('pick',.38,.085,e.jump?1.55:.65);break
       case 'tuck':hit('sky',.4,0,.8);break
       case 'ability':hit('sky');hit('gem',.64,.09);break
@@ -189,7 +191,7 @@ const AudioEngine=(()=>{
   function arrange(s){
     if(!playing)return
     const menu=scene==='home',end=scene==='end',ride=scene==='play'
-    const air=!!s?.air,fast=s?.speed>99,rush=!!s?.rush,chase=s?.started||s?.course?.mountain?.vault&&(s.hearts===1||s.course.mountain.vault.mult>=4)
+    const air=!!s?.air,fast=s?.speed>99,rush=!!(s?.rush||s?.aurora),chase=s?.started||s?.course?.mountain?.vault&&(s.hearts===1||s.course.mountain.vault.mult>=4)
     // Gains follow kit, bass, syncopated keys, pad, hook, bells, arpeggio, chase.
     const mix=menu?[0,.12,.45,.72,.2,.46,0,0]:end?[0,0,.23,.48,.24,.1,0,0]:
       s?.crash?[.15,.23,.12,.52,0,0,0,0]:

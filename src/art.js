@@ -11,17 +11,11 @@ function at(a,b,s=1,angle=0){c.save();c.translate(a,b);c.scale(s,s);c.rotate(ang
 function end(){c.restore()}
 function spark(a,b,s,color=white){at(a,b,s);path([0,-1,.16,-.17,.72,0,.16,.17,0,1,-.16,.17,-.72,0,-.16,-.17],color);end()}
 function pine(a,b,h,dark=false){
-at(a,b,h/100)
-oval(10,0,37,4,'#518cd04a')
-rect(-4,-23,8,24,2,'#274262')
-for(let j=0;j<4;j++){
-at(0,-59-j*14,1-j*.14)
-path([0,0,-18,32,-12,30,-32,52,-16,49,-22,54,0,50,20,54,15,49,32,52,14,30,18,33],dark?'#093553':'#174c71')
-path([0,0,-29,47,-10,39,-15,45,0,39,17,44,13,38,26,44],dark?'#006177':'#3489a6')
-path([0,-3,-13,21,-9,20,-26,41,-10,35,-14,39,0,34,16,41,12,35,26,41,10,19,14,22],dark?'#91d9f3':'#fcffff')
-path([0,-3,14,22,10,19,26,41,12,35,16,41,0,34,5,31,-4,31,5,21,-1,23,3,15],dark?'#4394bc':'#91c7ed')
-end()}
-end()}
+  at(a,b,h/100)
+  path([-28,0,4,-5,41,1,18,5,-9,5],'#31619e55')
+  Facets.fir(dark)
+  end()
+}
 function peak(a,b,w,h,tint){
 at(a,b)
 let L=[0,0,-w*.14,h*.22,-w*.19,h*.2,-w*.34,h*.45,-w*.39,h*.43,-w*.56,h*.62,-w*.62,h*.58,-w,h]
@@ -35,12 +29,20 @@ path([-w*u,h*(u+.13),-w*(u+.03),h*(u+.24),-w*(u-.03),h*(u+.21),-w*(u+.32),h*(u+.
 }
 end()}
 function cabin(a,b,s){
-at(a,b,s)
-path([0,0,-6,16,0,26],null,ink,4)
-rect(-23,22,46,36,10,red,ink,3);rect(-20,26,40,18,5,'#185480',ink,2)
-path([-17,39,-7,28,0,28,-11,39],'#64c9ea')
-rect(-2,24,4,20,1,red);rect(-16,48,32,3,1,'#ffab71')
-end()}
+  at(a,b,s)
+  path([0,0,-6,12,0,24],null,ink,4)
+  path([-25,28,-16,20,15,19,26,26,26,47,17,57,-17,59,-25,49],red,ink,2)
+  path([-25,28,-16,20,15,19,26,26,-14,28],'#ff9b61')
+  path([16,26,26,26,26,47,17,57,14,46],'#ad2050')
+  path([-25,28,16,26,14,45,-24,47],'#17537b')
+  path([18,27,25,28,25,43,17,45],ink)
+  path([-23,29,-3,28,-19,45,-24,45],'#53daf6')
+  path([0,28,11,28,-6,45,-15,46],'#37acd6')
+  path([-7,27,-4,27,-4,46,-7,47],ink)
+  path([-23,48,15,46,3,54,-18,54],'#ff793a')
+  path([-17,58,4,52,17,56], '#ba1643')
+  end()
+}
 const bg=document.createElement('canvas')
 function scenery(home){
 seed=79
@@ -189,14 +191,24 @@ if(hitSide===sign){
 rect(-3,-100,6,100,3,ink)
 rect(-3,-51,6,23,0,red)
 let wave=5*Math.sin(clock*8+a);path([0,-98,53,-98+wave,43,-81+wave,53,-64+wave,0,-64],fast?gold:red,ink,3)
+path([0,-97,53,-98+wave,31,-89,23,-68],'#ffffff26')
+path([27,-65,43,-81+wave,53,-64+wave],'#72153863')
 path([11,-92,24,-81,11,-70],null,fast?ink:white,6);end()}}
 function coin(a,b,s){
-at(a,b,s);c.scale(.76+.24*Math.cos(clock*6+b*.01),1)
-oval(0,0,16,16,'#ff9810','#a65013',2)
-oval(0,-2,14,14,gold,'#fff496',3)
-let pts=[]
-for(let j=0;j<10;j++){let r=j%2?5:10;pts.push(Math.sin(j*pi/5)*r,-2-Math.cos(j*pi/5)*r)}
-path(pts,'#ff8500');spark(-10,-12,6);end()}
+  at(a,b,s)
+  const spin=reduced?1:Math.cos(clock*4+b*.008)
+  c.scale(.56+.44*Math.abs(spin),1)
+  const ring=(radius,y)=>Array.from({length:12},(_,i)=>[radius*Math.sin(i*pi/6),y-radius*Math.cos(i*pi/6)]).flat()
+  path(ring(17,2),'#cb570d','#813824',2)
+  path(ring(17,-2),'#ffbd16','#fff4a6',1.4)
+  path([-17,-2,-8,-17,8,-17,-10,10],'#fff59c')
+  path(ring(12,-2),'#ff940d','#ffed72',1.6)
+  const pts=[]
+  for(let j=0;j<10;j++){const r=j%2?5:10;pts.push(Math.sin(j*pi/5)*r,-2-Math.cos(j*pi/5)*r)}
+  path(pts,'#fff58a')
+  path([0,-12,0,-2,9,-5,5,0,6,6,0,3,-6,6],'#ffca24')
+  spark(-10,-12,5);end()
+}
 function snowfield(home,zoom=1){
 c.drawImage(bg,0,0,W,H)
 let Y=home?390:220

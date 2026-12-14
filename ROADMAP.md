@@ -180,3 +180,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 - [x] C–D · Braking, charged jumps, carving, banking and recovery
 - [x] E–F · Dynamic hazards, rare encounters, rival challenges and rider skills
 - [x] G–H · Connected journeys, adaptive difficulty, review fixtures and performance verification
+
+## [M15 · Aurora Rush and trail maps](planning/m15/README.md)
+
+- [x] Held acceleration, powder rewards, wider turns and replay compatibility
+- [x] Faceted scenery, rider fade, obstacle instructions and pickup receipts
+- [x] Descent fork previews, live progress and a separate 12-peak map

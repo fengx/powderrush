@@ -15,7 +15,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M01](#m01) | The first 30 seconds | Signed off | Is an ordinary run worth repeating immediately? |
 | [M02](#m02) | Soundtrack and full physical feedback | Signed off | Can you hear and feel what happened without reading the HUD? |
 | [M03](#m03) | Trick mastery and racing speed | Signed off | Do better inputs produce better runs? |
-| [M04](#m04) | Eleven surfaces and twelve power-ups | Planned | Can you predict and exploit their combinations? |
+| [M04](#m04) | Eleven surfaces and twelve power-ups | Signed off | Can you predict and exploit their combinations? |
 | [M05](#m05) | A fair, branching mountain | Planned | Are both routes viable and meaningfully different? |
 | [M06](#m06) | Living slopes and rivals | Planned | Do other skiers create opportunities that feel fair? |
 | [M07](#m07) | Twelve environments and discoveries | Planned | Can you recognize each place by how you play it? |
@@ -74,9 +74,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Make the snow a strategic choice
 
-- [ ] Complete the [eleven-surface table](planning/COVERAGE.md#terrain). Give each surface a distinct pattern, edge treatment, sound and entry/exit response. Make mixed boundaries smooth. Teach one unfamiliar surface at a time.
-- [ ] Implement magnet, shield, rocket skis, glider, time freeze, double coins, ghost, super spring, tornado, rainbow rush, freeze blast and beneficial mystery box. Show duration and expiry. Specify stack, replacement, priority, cooldown and speed limits for every pair.
-- [ ] Build yellow → ramp → purple, red → narrow gate, ice → powder braking, green → airborne treasure, rocket → giant ramp, magnet → coin storm, slow motion → double flip, shield → avalanche and low gravity → spring routes. Use test scenes until full events are available. Repeat integration tests at M08.
+- [x] Complete the [eleven-surface table](planning/COVERAGE.md#terrain). Give each surface a distinct pattern, edge treatment, sound and entry/exit response. Make mixed boundaries smooth. Teach one unfamiliar surface at a time.
+- [x] Implement magnet, shield, rocket skis, glider, time freeze, double coins, ghost, super spring, tornado, rainbow rush, freeze blast and beneficial mystery box. Show duration and expiry. Specify stack, replacement, priority, cooldown and speed limits for every pair.
+- [x] Build yellow → ramp → purple, red → narrow gate, ice → powder braking, green → airborne treasure, rocket → giant ramp, magnet → coin storm, slow motion → double flip, shield → avalanche and low gravity → spring routes. Use test scenes until full events are available. Repeat integration tests at M08.
 
 **Review run.** Choose the safe and risky routes from the same fork. Identify terrain in grayscale. Run all 11 × 12 single-surface/power combinations and 66 distinct power pairs in the test harness. Check expiry after pause, death and restart, and make sure shortcuts never require a random pickup.
 

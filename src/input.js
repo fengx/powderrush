@@ -35,7 +35,8 @@ const Input=(()=>{
       if(mode!=='play'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
       e.preventDefault()
       if(e.repeat)return
-      if(mode==='play'){action=true;pressing=true}
+      if(mode==="play"&&clipEnd)return exitClip()
+      if(mode==="play"){action=true;pressing=true}
       else if(mode==='home'||mode==='end')start()
       else if(mode==='pause')resume()
     }
@@ -56,7 +57,7 @@ const Input=(()=>{
   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId)drag=target=null
   }
-  $('#jump').onpointerdown=e=>{e.preventDefault();action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
+  $('#jump').onpointerdown=e=>{e.preventDefault();if(clipEnd)return exitClip();action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
   $('#jump').onlostpointercapture=$('#jump').onpointercancel=$('#jump').onpointerup=()=>pressing=false
   function sample(s){
     const right=keys.has('arrowright')||keys.has('d')

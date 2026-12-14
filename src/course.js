@@ -1,4 +1,4 @@
-// Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
+// Longitudinal units are quarters of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
     fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge'}

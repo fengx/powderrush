@@ -32,3 +32,7 @@ Visual and route reviewer verified all 12 map entries on touch and all 12 distin
 ## M08 · PR [#8](https://github.com/fengx/powderrush/pull/8)
 
 Gameplay reviewer signed off after catching wrong world assignments, ambiguous chase feedback, an impossible Tour duel and two reward exploits. Added draft time credit, adjudicate Final Bell at gate three, require airtime for Skyline and hold chase rewards until escape. Verified 47 tests, 240,000 generated gate checks with zero failures, all 15 event wins, muted browser replays, and a 90.008 s Tour with both race outcomes. The Tour uses fixed forward pacing for chapter timing. Event passes are separately selectable for repeatable practice. Corrected the stale progress count in the roadmap helper.
+
+## M09 · PR [#9](https://github.com/fengx/powderrush/pull/9)
+
+Both gameplay and art reviewers signed off. Recalibrated 1 unit to 25 cm across distance and speed without changing simulation timing. Extended Slalom to 21 gates and verified 154 km/h, all 11 gear unlocks and 12 campaign peaks. Kept practice open. Fixed legacy record mixing, bad duel data, mixed board previews and small-screen clipping. Chrome and WebKit passed, with 50 automated tests plus touch checks for disabled storage, equipment persistence, highlight skip and replay without new grants. Short landscape hides the end illustration. Saves stay on this browser.

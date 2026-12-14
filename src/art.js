@@ -114,12 +114,14 @@ oval(a,b,53*s,10*s,'#2877b947')
 at(a,b-lift-71*s,s,angle)
 let tuck=pose.tuck||0, flop=pose.flop||0
 if(pose.spin)c.scale(.23+.77*Math.abs(Math.cos(pose.spin)),1)
+const kit=pose.kit||{},animal=kit.character
+if(kit.board)rect(-39,32,78,40,19,'#914add',ink,5)
 let spread=lift>1?1:0
 for(let side of [-1,1]){
 const foot=side*20
 at(foot,41,1,lean*.27-side*(pose.spread??(spread?.48:flop*.6)))
 
-rect(-8,-17,16,65,8,red,ink,4);rect(-5,23,10,17,3,gold)
+if(!kit.board){rect(-8,-17,16,65,8,kit.skis||red,ink,4);rect(-5,23,10,17,3,gold)}
 end()
 let knee=foot+lean*14, hip=side*14+lean*14
 path([hip,10+tuck,knee,29+tuck*.5,foot,47],null,ink,23)
@@ -130,28 +132,37 @@ rect(-8,10,16,4,2,'#62e9fd');end()
 at(side*25+lean*23,-6+tuck,1,-side*(pose.arms!=null?.74+pose.arms:spread?1.26:.74+flop)+lean*.45)
 path([0,16,-side*18,68+lean*side*18],null,ink,4)
 path([-side*25,55,-side*5,62],null,ink,4)
-rect(-11,-6,22,42,10,red,ink,5);rect(-10,14,20,6,0,'#ffb82f')
+rect(-11,-6,22,42,10,kit.suit||red,ink,5);rect(-10,14,20,6,0,'#ffb82f')
 oval(0,32,12,12,'#1d4774',ink,4);end()
 }
 c.translate(lean*21,tuck);c.rotate(lean*.22+(pose.twist||0))
-rect(-29,-19,58,50,15,'#e52b26',ink,5)
-rect(-23,-19,46,40,12,'#ff572d');rect(-3,-9,6,36,2,ink)
+rect(-29,-19,58,50,15,kit.suit||'#e52b26',ink,5)
+rect(-23,-19,46,40,12,kit.suit||'#ff572d');rect(-3,-9,6,36,2,ink)
 if(!front){rect(-20,-9,40,35,10,'#008daa',ink,4);rect(-14,-4,28,12,4,'#3ed3dd');path([-8,15,0,8,8,15],null,white,3)}
 let tail=Math.sin(clock*13)*8; c.save();if(pose.pace)c.scale(Math.min(1.43,.64+pose.pace/200),1);if(lean<-.15)c.scale(-1,1)
-path([-10,-18,-57,-9,-89,-25+tail,-80,-12+tail,-96,-8+tail,-55,6,-10,-5],gold,ink,4)
-c.restore();rect(-36,-23,72,19,9,gold,ink,4)
+path([-10,-18,-57,-9,-89,-25+tail,-80,-12+tail,-96,-8+tail,-55,6,-10,-5],kit.scarf||gold,ink,4)
+c.restore();rect(-36,-23,72,19,9,kit.scarf||gold,ink,4)
 at(0,-50,1,-lean*.15+(pose.head||0))
-oval(0,-2,43,42,grad(-40,30,'#ff7544',red,'#ad1032'),ink,5)
+if(animal==='robot'){
+ rect(-43,-42,86,77,12,kit.helmet||'#7dc6db',ink,5)
+ rect(-3,-58,6,16,2,ink);oval(0,-58,8,8,red,ink,3)
+}else oval(0,-2,43,42,kit.helmet||(animal==='penguin'?ink:animal?white:grad(-40,30,'#ff7544',red,'#ad1032')),ink,5)
+for(const sign of [-1,1]){
+ if(animal==='yeti')path([sign*20,-33,sign*48,-58,sign*41,-16],gold,ink,3)
+ if(animal==='astronaut')rect(sign*43-8,-18,16,38,6,'#6bd8ff',ink,3)
+ if(animal==='penguin')oval(sign*16,2,17,23,white)
+}
 path([-15,-40,-7,-43,0,-15,-9,-15],white)
 oval(-24,-25,8,4,'#fff9c7')
 rect(-45,-12,90,23,8,ink)
 if(front){
 rect(-42,-15,84,44,19,'#142a4a',ink,3)
-rect(-37,-11,74,31,14,grad(-11,21,'#ff7135','#ffda29','#fff8a9'))
+rect(-37,-11,74,31,14,kit.lens||grad(-11,21,'#ff7135','#ffda29','#fff8a9'))
 path([-31,10,-15,-9,-7,-9,-28,14],white)
 path([-20,16,1,-9,5,-9,-15,16],'#ffffffaa')
 path([-10,21,0,13,10,21],ink)
-}else {rect(-20,-8,40,13,4,'#34608a');rect(-7,-7,14,11,3,ink)}
+}else {rect(-20,-8,40,13,4,kit.lens||'#34608a');rect(-7,-7,14,11,3,ink)}
+if(animal==='penguin')path([-10,14,10,14,0,29],gold,ink,3)
 end();end()}
 function flag(a,b,w,h,fast=false,bend=0,hitSide=0,pole,age=0){
 for(let sign of [-1,1]){
@@ -204,7 +215,7 @@ path(pts,null,'#9dcbed',6);path(pts.map((p,j)=>j%2?p:p+6),null,white,5)
 for(let i=0;i<90;i++){
 let a=(rand()-.5)*s*245;oval(M+a,b-rand()*Math.abs(a)*.52,rand()*8+1,rand()*5+1,white)
 }
-rider(M,b,s,-.78,20+4*Math.sin(clock*3),0,true)
+rider(M,b,s,-.78,20+4*Math.sin(clock*3),0,true,{kit:Passport.outfit(profile)})
 logo()
 }
 for(let i=0;i<62;i++){

@@ -8,7 +8,8 @@ const Worlds=(()=>{
   if(!/^world\d+$/.test(id))return
   const k=Number(id.slice(5)),{tile,gate,ramp,add,tree,coins}=api
   if(!names[k])return
-  const end=1750
+  const end=k===1?2850:1750
+  if(k===1)for(let i=0;i<9;i++)gate(1740+120*i,i%2?.23:-.23,.32)
   for(let i=0;i<6;i++){
    const d=145+i*258,side=i%2?1:-1
    const lane=[0,.45,.68,.32,.28,.37,.3,.16,.3,.25,.4,.27][k]*side

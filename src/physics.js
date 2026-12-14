@@ -59,9 +59,9 @@ const Ski = (() => {
     const [pace,grip]=courses.snow[s.ground]
     const target=(82+Math.min(38,s.d*.009))*(s.air?1:pace)*(s.rush?1.39:1)
     const power=s.crash?0:bound(dir)
-    s.lean=ease(s.lean,power,s.air?6:14)
-    const edge=s.lean*(1.97-.0039*s.speed)
-    s.v=ease(s.v,edge,s.air?4:11*grip)
+    s.lean=ease(s.lean,power,s.air?8:28)
+    const edge=(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
+    s.v=ease(s.v,edge,s.air?5:20*grip)
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3

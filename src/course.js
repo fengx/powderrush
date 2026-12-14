@@ -77,7 +77,7 @@ const Courses = (() => {
     if(id==='fork'){split(185);end=735}
     if(id==='chase')chase(120)
     if(id==='impact'){
-      gate(128,.34);tree(299,0);tree(477,.42)
+      gate(128,.34);tree(299,0);tree(477,.34)
       tile('turbo',550,780)
       tree(714,.27);gate(858,-.34);end=980
     }

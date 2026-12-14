@@ -17,7 +17,7 @@ function speaker(){
 speaker()
 sound.onclick=()=>{muted=!muted;save('powderMute',muted);speaker();AudioEngine.unlock();sound.blur()}
 function display(state){
-  mode=state
+  mode=state;sampleStart=frames=delayed=0
   menu.hidden=state!=='home';$('#best').hidden=menu.hidden
   hud.hidden=state!=='play'
   panel.hidden=!hud.hidden||!menu.hidden
@@ -98,12 +98,14 @@ function advance(){
   if(run.outcome)finish()
 }
 const cells=[...document.querySelectorAll('i')]
+let lastSpeed=-1
+const hudNodes={}
 function updateHud(s){
-  const put=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
+  const put=(id,value)=>{const el=hudNodes[id]??=$(id);if(el.textContent!==String(value))el.textContent=value}
   put('#score',s.score.toLocaleString())
   put('#speed',Math.round(s.speed*.72))
   put('#distance',Math.floor(s.d/5)+' m')
-  $('#meter').style.setProperty('--speed',(s.speed/176*100)+'%')
+  if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/176*100)+'%')}
   put('#lives','♥'.repeat(s.hearts)+'♡'.repeat(3-s.hearts))
   put('#coins','● '+s.coins)
   $('#coins').style.transform=reduced?'none':'scale('+(1+Math.max(0,Effects.pop()-s.time))+')'
@@ -120,9 +122,19 @@ function redraw(){
   if(run){playfield(run);updateHud(run)}
   else snowfield(true)
 }
+let sampleStart=0,frames=0,delayed=0
+function adapt(now,delta){
+  if(!sampleStart){sampleStart=now;return}
+  frames++
+  if(delta>.024)delayed++
+  if(now-sampleStart<1100)return
+  if(detail>0 && delayed>frames*.22){detail--;resize()}
+  sampleStart=now;frames=delayed=0
+}
 function frame(now){
   const delta=Math.max(0,Math.min(.12,(now-previousTime)/1000));previousTime=now
   if(mode==='play'){
+    adapt(now,delta)
     acc+=delta
     while(acc>=Ski.dt&&mode==='play'){advance();acc-=Ski.dt}
     if(mode==='play')AudioEngine.mix(run)

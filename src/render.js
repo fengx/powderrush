@@ -12,6 +12,23 @@ function forest(a,b,h){
   }
   c.drawImage(treeCache,a-h*.4,b-h*1.033,h*.8,h*1.1)
 }
+// Rasterize the two distant opponents once instead of applying a filter
+// to every vector of each costume on every frame.
+const rivals=new Map()
+function rival(o,a,b,size){
+  if(!rivals.has(o.hue)){
+    const main=c,sprite=document.createElement('canvas')
+    sprite.width=416;sprite.height=340
+    c=sprite.getContext('2d');c.lineJoin=c.lineCap='round'
+    c.filter='hue-rotate('+o.hue+'deg)'
+    rider(208,305,2,.18,0,0,false)
+    c=main
+    rivals.set(o.hue,sprite)
+  }
+  at(a,b,size,.15*Math.cos(clock*2+o.hue))
+  c.drawImage(rivals.get(o.hue),-104,-152.5,208,170)
+  end()
+}
 function label(text,y,size=1,color=white){
   at(M,y,size,-.035)
   c.textAlign='center';c.font='italic 1000 '+Math.min(35,W*.088)+'px "Arial Black", Arial'
@@ -89,7 +106,9 @@ function playfield(s){
   snowfield(false,zoom)
   terrain(s,project)
   Effects.tracks(s,project,size)
-  const list=[...s.course.objects,...s.course.racers].sort((a,b)=>b.d-a.d)
+  const list=s.course.objects.filter(o=>!o.gone&&o.d-d<=285&&d-o.d<=120)
+  for(const o of s.course.racers)list.push(o)
+  list.sort((a,b)=>b.d-a.d)
   for(const o of list){
     if(o.gone||o.d-d>285||d-o.d>120)continue
     const [a,b,z]=project(o.d,o.pos??o.x),age=o.hit?clock-o.hit:0
@@ -119,9 +138,7 @@ function playfield(s){
       for(let i=0;i<16;i++)for(let j=0;j<2;j++)rect(a+U*z*(i/8-1),b+(-173+j*18)*z,U*z/8+1,18*z,0,(i+j)%2?white:ink)
     }
     if(o.hue){
-      c.save();c.filter='hue-rotate('+o.hue+'deg)'
-      rider(a,b,size*z*.85,Math.cos(clock*2+o.hue)*.56,0,0,false)
-      c.restore()
+      rival(o,a,b,size*z*.85)
     }
     c.globalAlpha=1
   }

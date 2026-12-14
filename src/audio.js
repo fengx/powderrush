@@ -123,6 +123,13 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
+      case 'ability':hit('sky');hit('gem',.64,.09);break
+      case 'notice':hit(e.special?'treasure':'crack',.74);hit(e.special?'five':'chop',.52,.16);break
+      case 'rope':hit('snap');hit('woo',.6,.15);break
+      case 'pulse':quieter(.65,.17);hit('land',.48,0,.56,0);hit('land',.3,.19,.65,0);break
+      case 'skim':hit('sky',.52,0,.81+e.level*.12);hit('five',.42,.09);break
+      case 'carve':hit('chop');hit('perfect',.64,.06);break
+      case 'perfectLaunch':hit('sky');hit('five',.65,.08);break
       case 'crown':hit('giant');hit('five',.6,.09);break
       case 'cash':quieter(.48,.35);hit('jackpot');hit('crowd',.5,.16);break
       case 'dropped':hit('miss',.6);break
@@ -180,7 +187,7 @@ const AudioEngine=(()=>{
   function arrange(s){
     if(!playing)return
     const menu=scene==='home',end=scene==='end',ride=scene==='play'
-    const air=!!s?.air,fast=s?.speed>99,rush=!!s?.rush,chase=s?.started
+    const air=!!s?.air,fast=s?.speed>99,rush=!!s?.rush,chase=s?.started||s?.course?.mountain?.vault&&(s.hearts===1||s.course.mountain.vault.mult>=4)
     // Gains follow kit, bass, syncopated keys, pad, hook, bells, arpeggio, chase.
     const mix=menu?[0,.12,.45,.72,.2,.46,0,0]:end?[0,0,.23,.48,.24,.1,0,0]:
       s?.crash?[.15,.23,.12,.52,0,0,0,0]:
@@ -195,7 +202,7 @@ const AudioEngine=(()=>{
     lastMix=ctx.currentTime
     const contact=s.air?0:1,v=s.speed/120,edge=Math.abs(s.lean),ice=s.ground==='ice'
     const area=s.course.world??0
-    const volumes=[v*(.25+area*.008)*contact,contact*edge*(ice?.68:.42),.32*v*v,.39*Math.max(0,v-.66),s.pressure*.84+([7,8].includes(area)?.15:0)]
+    const volumes=[v*(.25+area*.008)*contact,contact*(s.braking?.69:edge*(ice?.68:.42)),.32*v*v,.39*Math.max(0,v-.66),s.pressure*.84+([7,8].includes(area)?.15:0)]
     let i=0
     for(const b of Object.values(beds))ramp(b.ch,volumes[i++],.04)
     beds.edge.node.playbackRate.setTargetAtTime(ice?1.52:s.ground==='powder'?.49:.77+edge*.32,lastMix,.045)

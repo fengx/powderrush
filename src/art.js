@@ -91,8 +91,8 @@ scenery(!run);redraw()
 }
 
 function logo(){
-let z=Math.min(1,W/680,innerHeight<510?.84:1)
-at(M,W<610?174:145,z)
+let z=Math.min(1,W/680,innerHeight<410?.75:innerHeight<510?.84:1)
+at(M,innerHeight<410?225:W<610?174:145,z)
 c.transform(1,-.045,-.21,1,0,0)
 c.textAlign='center';c.font='1000 122px "Arial Black",Arial,sans-serif'
 for(let [word,y,width] of [['POWDER',0,582],['RUSH',118,422]]){
@@ -125,7 +125,7 @@ for(let side of [-1,1]){
 const edge=pose.edge||0,inside=edge*side
 const foot=side*(20+Math.abs(edge)*5)-edge*6
 const heel=kit.board?0:-inside*12-(pose.kick||0)*side
-at(foot,41+heel,1,lean*.27+edge*.12-side*(pose.spread??(spread?.48:flop*.6)))
+at(foot,41+heel,1,lean*.27+edge*(pose.state==="brake"?1.03:.12)-side*(pose.spread??(spread?.48:flop*.6)))
 
 if(!kit.board){rect(-8,-17,16,65,8,kit.skis||red,ink,4);rect(-5,23,10,17,3,gold)}
 end()
@@ -223,7 +223,7 @@ pine(M+sign*W*.455,657,Math.min(370,W*.44))
 pine(M+sign*W*.374,716,Math.min(224,W*.4))
 }
 flag(M,464,Math.min(229,W*.31),81)
-let s=Math.min(1.32,W/305),b=555
+let s=Math.min(innerHeight<410?1.19:1.32,W/305),b=innerHeight<410?584:555
 for(let sign of [-1,1]){
 let pts=[]
 for(let i=0;i<=50;i++)pts.push(M+sign*24+Math.sin(i*.087)*i*3,b+i*5)

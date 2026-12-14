@@ -58,7 +58,12 @@ const Freestyle=(()=>{
    if(s.turns>=1.8&&!['grab','cross'].includes(name))name=name==='spin'?'helicopter':s.turns>=2.8?'triple':'double'
    const moves=[...s.chainTricks.slice(0,-1),name]
    let score=moves.reduce((v,k)=>v+tricks[k],0)
-   if(grade==='perfect'){score=Math.max(moves.length>1?750:0,score)*2;s.speed=Math.min(176,s.speed+19)}
+   if(s.course?.mountain&&s.ramp){
+     const premium={backflip:25,double:200,helicopter:300,triple:600}
+     score+=premium[name]||0
+     if(s.signature&&grade==='perfect')score=Math.max(score,1025)
+   }
+   if(grade==='perfect'){score=Math.max(moves.length>1?750:0,score)*2;s.speed=Math.min(s.course?.mountain?212:176,s.speed+19)}
    if(grade==='rough'){score=Math.floor(score*.5);s.speed*=.82}
    if(grade==='unstable'){s.wobble=.42;score=0}
    if(grade==='crash'){s.crash=.66;s.speed*=.5;score=0}
@@ -91,7 +96,7 @@ const poses={
 function poseFor(s){
  const t=s.time, idle=t%8
  const recent=(k,span)=>t-(s.last[k]??-10)<span
- const state=s.outcome?(s.record?'record':s.outcome==='Snowed in!'?'buried':s.hearts?'celebrate':'dizzy'):
+ const state=s.braking?'brake':s.charge?'load':s.outcome?(s.record?'record':s.outcome==='Snowed in!'?'buried':s.hearts?'celebrate':'dizzy'):
  s.crash>.46?'flail':s.crash>.18?'dizzy':s.crash?'recover':
  s.air?(s.late?'panic':s.air<.14?'prepare':s.trick||(s.flight-s.air<.14?'launch':'fly')):
  s.land?'land':s.wobble?'shake':recent('alarm',.48)?'panic':recent('launchPad',.28)?'load':
@@ -106,9 +111,9 @@ function poseFor(s){
  }
  const elapsed=s.flight-s.air
  const preload=s.air&&!s.ramp&&elapsed<.1?Math.sin(pi*elapsed/.1):0
- const lip=state==='load'?Math.min(1,(s.time-s.last.launchPad)/.22):0
+ const lip=s.charge?Math.min(1,s.charge/.65):state==='load'?Math.min(1,(s.time-s.last.launchPad)/.22):0
  const impact=s.land?Math.sin(Math.PI*(1-s.land/.26)**.66):0
- const edge=s.air||s.crash?0:s.lean
+ const edge=s.air||s.crash?0:s.braking?(s.lean<0?-1:1):s.lean
  const kick=state==='skate'?Math.sin(t*13)*7:0
  const flex=['flail','dizzy','shake','skate','panic'].includes(state)?Math.sin(t*27)*.36:0
  return {state,edge,kick,tuck:crouch*(state==='land'?impact:state==='load'?lip:1)+preload*32,

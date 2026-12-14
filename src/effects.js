@@ -18,6 +18,7 @@ const Effects=(()=>{
     if(s.tick%2===0){
       ruts.push({x:s.x,d:s.d,air:s.air})
       while(ruts.length&&ruts[0].d<s.d-110)ruts.shift()
+      if(s.braking)spray(px,620,white,6,410,'snow',s.lean>0?-1:1)
       if(!s.air&&Math.abs(s.lean)>.14)
         spray(px-Math.sign(s.lean)*16,635,white,2,128,s.ground==='ice'?'crystal':'snow',-s.lean)
     }
@@ -26,6 +27,7 @@ const Effects=(()=>{
       AudioEngine.play(e)
       const a=M+e.x*U*.76,k=e.type
       let text=e.name||words[k]
+      if(k==='carve')spray(px,605,'#10baff',46,410,'star')
       if(['crown','cash','recoverHeart','signature'].includes(k)){
         const tint=k==='recoverHeart'?'#ff3661':k==='signature'?s.outfit?.accent||white:gold
         spray(px,535,tint,k==='cash'?108:40,385,'star')
@@ -66,7 +68,7 @@ const Effects=(()=>{
         if(k==='perfect')text='Perfect!'+(s.perfects>1?' ×'+s.perfects:'')
       }
       if(['land','smash','crash','boost'].includes(k))spray(px,620,k==='boost'?gold:white,1,0,'ring')
-      if(until>s.time&&['cash','recoverHeart','dropped','signature'].includes(accent)&&!['crash','alarm','recoverHeart','cash'].includes(k))continue
+      if(until>s.time&&['cash','recoverHeart','dropped','signature','carve','perfectLaunch'].includes(accent)&&!['crash','alarm','recoverHeart','cash','rope'].includes(k))continue
       if(until>s.time&&(accent==='discovery'&&k!=='crash'||k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
       if((s.id==='race'||s.id==='frenzy'&&k==='land')&&text)text=text.replace(/ *\+\d+$/,'')
       if(text){message=text;accent=k;until=s.time+(['alarm','ramp','boost'].includes(k)?1.08:.72)}
@@ -106,7 +108,7 @@ const Effects=(()=>{
     }
     if(until>s.time){
       const bump=reduced?1:1+.06*Math.sin(Math.min(1,(until-s.time)*4)*pi)
-      label(message,Math.max(171,90*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
+      if(!s.course.mountain?.vault?.lodge||!s.course.mountain.vault.loot)label(message,Math.max(171,(s.course.mountain && (s.air||s.charge)?116:90)*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
     }
   }
   return {tick,reset,tracks,drawFx,pop:()=>pop}

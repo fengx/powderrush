@@ -1,0 +1,44 @@
+{
+  "retina": {
+    "fps": 60,
+    "p95ms": 17.1,
+    "p99ms": 17.5,
+    "over33ms": 0,
+    "over50ms": 0,
+    "drawP95": 1.4,
+    "size": [
+      2180,
+      1409
+    ],
+    "seconds": 31.92,
+    "outcome": ""
+  },
+  "phone": {
+    "fps": 59.9,
+    "p95ms": 17.7,
+    "p99ms": 18.1,
+    "over33ms": 2,
+    "over50ms": 1,
+    "drawP95": 1.8,
+    "size": [
+      780,
+      1688
+    ],
+    "seconds": 31.99,
+    "outcome": ""
+  },
+  "desktop": {
+    "fps": 60,
+    "p95ms": 17.5,
+    "p99ms": 17.9,
+    "over33ms": 1,
+    "over50ms": 0,
+    "drawP95": 1.7,
+    "size": [
+      1280,
+      800
+    ],
+    "seconds": 32.01,
+    "outcome": ""
+  }
+}

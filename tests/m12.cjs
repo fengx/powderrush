@@ -2,10 +2,10 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const S=require('../src/physics'),C=require('../src/course'),P=require('../src/powers')
 test('All named routes are reachable and finite routes terminate',()=>{
  const ids=Object.keys(C.names)
- assert.equal(ids.length,47)
+ assert.equal(ids.length,48)
  for(const id of ids){
    const s=S.create(id)
-   while(!s.outcome&&s.tick<12000)S.step(s,id==='endless'?1:0)
+   while(!s.outcome&&s.tick<22000)S.step(s,id==='endless'?1:0)
    if(!['chill','carve'].includes(id))assert(s.outcome,id)
    assert(Number.isFinite(s.score))
  }

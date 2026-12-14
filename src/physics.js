@@ -1,4 +1,9 @@
 const Ski = (() => {
+  const encounters=typeof module==='undefined'?Encounters:require('./encounters')
+  const rivals=typeof module==='undefined'?Challengers:require('./challengers')
+  const stakes=typeof module==='undefined'?Stakes:require('./stakes')
+  const edges=typeof module==='undefined'?Edges:require('./edges')
+  const hills=typeof module==='undefined'?Mountain:require('./mountain')
   const modes=typeof module==='undefined'?Modes:require('./modes.js')
   const courses=typeof module==='undefined'?Courses:require('./course.js')
   const magic=typeof module==='undefined'?Powers:require('./powers.js')
@@ -15,7 +20,7 @@ const Ski = (() => {
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       crowns:0,restored:0,carrying:false,streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
-  function step(s,dir=0,jump=false,held=false){
+  function step(s,dir=0,jump=false,held=false,brake=false){
     if(s.outcome)return
     s.tick++;s.time=s.tick*dt
     const C=s.course
@@ -23,6 +28,14 @@ const Ski = (() => {
     function emit(type,data={}){
       s.first[type]??=s.time;s.last[type]=s.time
       s.events.push({type,t:s.time,x:s.x,...data})
+    }
+    const vault=C.mountain?.vault
+    if(vault?.save){
+      if(jump){vault.save=0;s.charge=0;emit('rope',{name:'Rope save!'})}
+      else if(!--vault.save){
+        s.hearts=0;s.outcome='Wipeout!';stakes.settle(s,emit,false,true);emit('lose')
+      }
+      return
     }
     magic.update(s,dt)
     if(!s.powers.freeze)s.worldTime+=dt*s.timeScale
@@ -40,6 +53,7 @@ const Ski = (() => {
     }
     function launch(kind,o){
       free.takeoff(s,o)
+      if(C.mountain)edges.takeoff(s,kind,emit)
       if(s.powers.spring)s.flight*=1.32
       if(s.powers.glider)s.flight*=1.38
       s.air=s.flight=Math.min(s.flight,3.3)
@@ -50,12 +64,14 @@ const Ski = (() => {
       s.air=Math.max(0,s.air-dt*s.timeScale)
       free.update(s,held,dt)
       if(!s.air){
-        const result=free.land(s),bonus=result.bonus
-        s.points+=bonus;s.land=.26;emit('land',{...result,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
+        const result=free.land(s),bonus=result.bonus*(s.prism||1)
+        s.prism=0
+        s.points+=bonus;s.land=.26;emit('land',{...result,bonus,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
         if(result.signature)emit('signature',{name:result.signature+' · +'+bonus})
         s.trick='';s.rotation=0
       }
     }
+    if(C.mountain)jump=edges.controls(s,jump,held,brake,emit,dt)
     if(jump&&!s.crash){
       if(!s.air)launch('jump')
       else free.act(s,dir,emit)
@@ -80,16 +96,21 @@ const Ski = (() => {
     if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
     if(!s.air&&Math.abs(s.lean)>.85&&!power)emit('brake')
     s.lean=ease(s.lean,power,s.air?8:28)
-    const edge=(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
+    if(C.mountain)rivals.activate(s,power,emit)
+    if(C.mountain)edges.steer(s,power,emit,dt)
+    const turn=C.mountain?(s.braking?1.4:Math.max(.68,1.1-(s.speed-80)*.003)):1
+    const edge=turn*(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
     s.v=ease(s.v,edge,s.air?5:20*grip)
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
-    s.speed=ease(s.speed,s.crash?37:Math.min(176,target-drag),s.air?.6:3.4)
+    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)-drag),s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
+    if(C.mountain)hills.update(s,emit,hurt,launch)
     team.update(s,emit,dt)
     for(const o of C.objects){
+      if(o.e)encounters.move(s,o,emit)
       if(o.hazard)events.move(s,o)
       if(o.type==='discovery'&&!o.hit){
         o.base??=o.x
@@ -100,6 +121,7 @@ const Ski = (() => {
       if(o.hit||s.d<o.d)continue
       o.hit=s.time
       const gap=Math.abs(s.x-o.x),side=Math.sign(s.x-o.x)||1
+      if(C.mountain)hills.contact(s,o,gap,emit,hurt,launch)
       if(o.hazard)events.contact(s,o,gap,emit,hurt)
       if(o.type==='discovery')worlds.interact(s,o,gap,emit,launch)
       if(o.type==='fork'){s.branch=s.x>0?'Summit':'Valley';emit('branch',{label:s.branch})}
@@ -111,7 +133,8 @@ const Ski = (() => {
       if(o.type==='coin'&&(gap<.175||s.magnet)){
         o.gone=true;s.coins++;s.streak++
         const value=(s.powers.double?2:1)*(s.ground==='hot'?20:10)+(s.streak%20===0?500:s.streak%10===0?150:s.streak%5===0?50:0)
-        s.points+=value;emit('coin',{n:s.coins,chain:s.streak,value,magnet:s.magnet})
+        const payout=value*(1+(C.mountain?.current?.rank||0))
+        s.points+=payout;emit('coin',{n:s.coins,chain:s.streak,value:payout,magnet:s.magnet})
       }else if(o.type==='coin'){s.streak=0}
       if(o.type==='giant'&&gap<.3){o.gone=true;s.points+=250;emit('giant')}
       if(o.type==='fence'&&!s.immune&&gap<.32&&!s.air){o.gone=true;emit('fence',{x:o.x});s.speed*=.82
@@ -142,6 +165,7 @@ const Ski = (() => {
           s.flatReady=true;s.gates++;s.combo++;s.bestChain=Math.max(s.combo,s.bestChain)
           const perfect=gap<=.119
           s.perfects=perfect?s.perfects+1:0
+          if(C.mountain)edges.gate(s,perfect,emit)
           if(s.carrying){
             s.carrying=false;s.crowns++
             const prize=perfect?1400:900
@@ -152,6 +176,7 @@ const Ski = (() => {
           emit(short?'shortcut':perfect?'perfect':'gate')
           if(++s.chain===3||short){s.chain=0;boost()}
         }else{
+          if(C.mountain)C.mountain.carves=0
           s.chain=s.combo=s.perfects=0;emit('miss')
           if(s.carrying){s.carrying=false;emit('dropped',{name:'Missed gate · Crown lost'})}
           if(s.id==='endless')hurt()
@@ -186,6 +211,9 @@ const Ski = (() => {
     if(!s.outcome)events.update(s,emit)
     if(!s.outcome)modes.update(s,emit)
     if(!s.outcome&&s.d>=C.end)s.outcome=s.failed?'Challenge missed':C.show===4?'Yeti escaped!':s.started?'Avalanche escaped!':'Finish!'
+    if(vault)hills.journey.track(s)
+    if(vault)stakes.update(s,emit,hills.sample(C.mountain.current,s.d))
+    if(C.mountain)rivals.update(s,emit,hills.sample)
     if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')
     s.score=modes.score(s)
     if(s.tick%120===0){

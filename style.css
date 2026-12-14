@@ -154,3 +154,34 @@ body>canvas:focus{outline:none}
  #signature{margin-top:10px}
  #signature p{font-size:13px}
 }
+#hud #brake{color:var(--ink)}
+#brake{position:absolute;pointer-events:auto;right:var(--edge);bottom:calc(4% + 96px + env(safe-area-inset-bottom));width:68px;font-size:15px;background:#c3f2ff}
+#hud:has(#jump.left) #brake{right:auto;left:var(--edge)}
+#brake.on{background:#50d2ed;transform:translateY(3px)}
+#balance{margin:6px auto;height:9px;width:104px;border-radius:8px;box-shadow:0 0 0 2px var(--ink);background:linear-gradient(to right,#f5754f 23%,#fc3 23% 40%,#19d7a1 40% 60%,#fc3 60% 77%,#f5754f 77%)}
+#balance:after{display:block;content:'';width:4px;height:14px;position:relative;background:white;top:-3px;left:var(--aim);border-radius:2px;box-shadow:0 0 0 1px var(--ink)}
+@media(max-height:490px){#brake{bottom:calc(4% + 78px + env(safe-area-inset-bottom))}}
+@media(max-height:680px) and (orientation:portrait){
+ #hud #brake{bottom:calc(4% + 15px + env(safe-area-inset-bottom));right:calc(var(--edge) + 91px)}
+ #hud:has(#jump.left) #brake{left:calc(var(--edge) + 91px);right:auto}
+}
+#tally.danger{background:#881a40;border-color:#ffacbd}
+#homeRuns{display:flex;gap:10px;align-items:center;justify-content:center}
+#expedition{width:auto;white-space:nowrap;flex-shrink:0;min-height:44px;background:#0e5064;color:white;border-color:#0b2548;font-weight:1000;padding:0 16px;box-shadow:0 4px #102e50,inset 0 3px #42abba}
+#trail{font:14px Arial;text-align:left}
+#trail summary{padding:10px;border-radius:12px;color:white;background:#0c5066;text-align:center;cursor:pointer}
+#trail ol{list-style:none;padding:0 0 0 11px;border-left:4px solid #42abba}
+#trail li{padding:6px 0;color:#43617b}
+#trail b{display:block;color:var(--ink)}
+@media(max-width:480px),(max-height:490px){
+ #homeRuns #start{width:132px;font-size:24px}
+ #expedition{padding:0 9px;font-size:15px}
+}
+@media(max-height:440px){
+ #panel:has(#journeyIntro){width:94vw;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #panel:has(#journeyIntro) h2{grid-column:1/-1;font-size:19px;margin:0}
+ #panel:has(#journeyIntro) #actions{gap:6px}
+ #panel:has(#journeyIntro) #actions button{font-size:14px;height:44px}
+ #panel:has(#journeyIntro) #body{font-size:13px}
+}
+@media(max-width:410px){#distance{font-size:10px}}

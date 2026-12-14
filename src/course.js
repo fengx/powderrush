@@ -1,7 +1,7 @@
 // Longitudinal units are quarters of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
-    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge'}
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge',descent:'Mountain descent'}
   const modes=typeof module==='undefined'?Modes:require('./modes.js')
   for(const [id,[name]] of Object.entries(modes.menu))names[id]=name
   const worlds=typeof module==='undefined'?Worlds:require('./worlds.js')
@@ -131,6 +131,9 @@ const Courses = (() => {
     }
     const routes=typeof module==='undefined'?Routes:require('./routes.js')
     const api={add,ramp,coins,tile,tree,racers,gate}
+    const hills=typeof module==='undefined'?Mountain:require('./mountain')
+    const mountain=id==='descent'?hills.build(seed,api):null
+    if(mountain)end=mountain.total*hills.span
     end=modes.setup(id,api)||end
     if(id==='tour'){end=routes.reference(api);alarm=5500}
     const team=typeof module==='undefined'?Team:require('./rivals.js')
@@ -161,7 +164,7 @@ const Courses = (() => {
     }
     extend(0)
     if(isFinite(end))add('finish',end)
-    return {id,world,show,version:routes.version,objects,tiles,racers,end,alarm,extend}
+    return {id,mountain,world,show,version:routes.version,objects,tiles,racers,end,alarm,extend}
   }
   return {build,names,snow}
 })()

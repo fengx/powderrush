@@ -60,3 +60,39 @@ M13 adds depth-projected flips, carving and landing poses, bankable crowns, rare
 The previous automatic recovery gem was easy to miss visually and could refill hearts for steering down the middle. Replaced it with an explicit choice near the boundary, kept the central route playable, and awarded points for banking crowns on return. Independent reviewers identified a return gate too close to its crown, a late trick prompt, pose discontinuity and narrow-screen navigation problems. All were fixed and rechecked. The [comparison](m13/README.md) includes the failed early steering strategy and the controlled follow-up. No sales or payment flow was added.
 
 Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.vercel.app/ replaced dpl_5tTFG9A4qC684vGu9E6W3YEhWKHQ, retained for rollback. [Production timings](m13/production.json) cover desktop, high-resolution desktop and an emulated phone. No physical device or human game preference test was performed.
+
+### M14-A · Shape fifteen skiable formations
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&site=14). Gameplay and art approved after sharpening six formations, scaling altitude change to grade and distance, distinguishing cliff stripes from flags and adding jagged chasms with airborne-aware warnings. The physics and drawing share the same cross section. All 15 paths passed clean steering and jump checks and 30 desktop/touch replays. Site numbers 0–14 select individual formations.
+
+### M14-B · Commit to a choice of thirty route pairs
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&fork=4). Art and gameplay signed off on 30 distinct terrain pairs and six hidden left-edge lines. Route colors, shapes, names, coin factors and a shrinking approach bar communicate the choice. Removed a misleading center tree and corrected a divider precision error discovered during sampled keyboard tests. Both control schemes completed 264 reviewed runs with no incorrect commitments or unreachable opening coins. Fork indices 0–29 select rehearsals.
+
+### M14-C · Reward braking, clean carving and timed takeoffs
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&site=7). Both reviewers passed controls, braking and timing after fixing the speed cap, Chalet limit, Brake contrast and short-screen meter overlap. Both arches cost a heart at cruising speed and clear with 10 units of braking in the rehearsals. A 78-tick hold yields 1.75 seconds of flight. Chrome replay matched 2,539 ticks and 490 points. Pausing releases held controls, including a charged jump on resume. Brake can graze ski tails at maximum steering on a 390×844 viewport.
+
+### M14-D · Risk the purse and earn a rescue
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=quick). Both reviewers approved after closing the empty-purse carry exploit, resetting perfect streaks on crashes and clearing obstructed lodge and rope feedback. Five skim levels pay 75–1,200. Six recovery sources share a 32-second cooldown. One 96-tick last-heart rope chance follows the first section. The seed 37 comparison before later encounters earned 42,750 banking versus 94,900 carrying. Reload replay matched 11,275 ticks. A simultaneous charge can brush card outlines on short landscape screens.
+
+### M14-E · Animate eighteen hazards and fifteen rare encounters
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&rare=9). Art and gameplay signed off. All 33 rehearsals cleared and all warnings rendered across two orientations. The reviewer cleared 270 six-section descents over 90 seeds using three steering policies. Removed conflicting ramps, added slow bridge cues and widened the chasm warning. Prism and Night now pay 900 and 600 for the same perfect flip on the actual landing. Use hazard=0–17 or rare=0–14.
+
+### M14-F · Invite five rivals and charge rider abilities
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&duel=5). Both reviewers signed off. All six challenges replayed and the five badges survived reload. Rex follows the snow speed, Frost waits for actual landings and demonstrates off to the side. All three abilities activated in ordinary seed 37 runs. Added session fallback for blocked badge storage and hid skill meters in short practice. A matching star on the fork card now marks the invite when it briefly occludes the physical sign.
+
+### M14-G · Connect summit and village with three adaptive journeys
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=expert). Both reviewers approved. Across 90 drives, Quick ran 86–113 seconds, Adventure 201–230 and Expert 399–424. Crashes ease the next section and clean gates tighten it. Every fifth cycle includes a respite. The route log, separate records, interface clearance and replay-to-retry length were checked, including narrow touch layouts. Moved the home title below the top controls on short landscape screens.
+
+### M14-H · Verify balance, replay integrity and the release candidate
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=quick). Art and gameplay independently approved the release. Five viewport sizes covered practice navigation, journeys, motion settings and short-screen clearance. Adjusted home rider placement and confirmed separation from the title. The gameplay reviewer reproduced the balance report byte for byte. Guided runs finished 216/216 versus 2/72 idle and 0/72 periodic steering. All 73 tests, 174 Chrome replays, 115,830 cross sections and 240,000 Endless gates passed. Chromium and WebKit smoke checks passed. Three 32-second local profiles averaged 60 FPS. [Guide, comparisons and caveats](m14/README.md).
+
+### M14 release · [PR #14](https://github.com/fengx/powderrush/pull/14)
+
+Published runtime commit 51286b9 as dpl_F5v6npmNyUEUSS4ACtaXXnuorKa5 on https://scrollx-liard.vercel.app/ after both final reviews. Previous deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS remains the rollback reference. Signed-out Chrome matched 31 SHA-256 digests and checked audio, reload, restart, 48 route starts, accessibility, rider replays, all eight legacy modes and 174 mountain replays. The [production profile](m14/m14-production.json) averaged 60 FPS on both desktop settings and 59.9 on the throttled phone emulation. The phone had one frame interval over 50 ms in 32 seconds. No physical device or human preference measurements. Production verification changes only this log and the timing evidence.

@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
 const urls=['index.html','original/index.html','style.css',...fs.readdirSync('src').sort().map(n=>'src/'+n)]
 const digest=buf=>crypto.createHash('sha256').update(buf).digest('hex')
 const manifest=urls.map(name=>digest(fs.readFileSync(name))+'  '+name).join('\n')+'\n'
-if(process.argv.includes('--manifest'))fs.writeFileSync('planning/m13/SHA256SUMS',manifest)
-else assert.equal(manifest,fs.readFileSync('planning/m13/SHA256SUMS','utf8'))
+if(process.argv.includes('--manifest'))fs.writeFileSync('planning/m14/SHA256SUMS',manifest)
+else assert.equal(manifest,fs.readFileSync('planning/m14/SHA256SUMS','utf8'))
 const base=process.env.GAME_URL||'file://'+process.cwd()+'/index.html'
 require('./browser.cjs')(async browser=>{
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
@@ -35,7 +35,7 @@ require('./browser.cjs')(async browser=>{
  const count=await p.evaluate(()=>{
    for(const id of Object.keys(Courses.names)){
      selected=id;start()
-     for(let i=0;i<12000&&!run.outcome;i++){
+     for(let i=0;i<22000&&!run.outcome;i++){
        if(i%80===0)redraw()
        advance()
        if(['carve','endless','chill'].includes(id)&&i>1000)break
@@ -45,7 +45,7 @@ require('./browser.cjs')(async browser=>{
    home()
    return Object.keys(Courses.names).length
  })
- assert.equal(count,47)
+ assert.equal(count,48)
  assert.deepEqual(errors,[])
  console.log('Reload, restart and',count,'routes passed')
 })

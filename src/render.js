@@ -118,6 +118,7 @@ function avalanche(s){
 function playfield(s){
   d=s.d;x=s.x;clock=s.time
   let zone=s.id==='endless'?Math.floor(d/1100)%3:Worlds.themes[s.course.world]||0
+  if(s.course.mountain?.vault)zone=[2,1,0,0,2][s.course.mountain.current?.zone||0]
   if(stage!==zone){stage=zone;scenery(false)}
   const zoom=reduced?1:1-.205*clamp((s.speed-82)/91)
   const size=Math.min(.83,U/228)*zoom
@@ -127,13 +128,40 @@ function playfield(s){
     const t=Math.max(0,1-diff/(290/zoom))
     const q=diff<0?1-diff/167:t*t
     const z=.115+q*.885
-    return [M+(pos-x*.24)*U*z,220+412*q,z]
+    const pitch=s.course.mountain&&!reduced?(s.course.mountain.grade-1||0)*115:0
+    return [M+(pos-x*.24)*U*z,220+412*q+pitch*(1-q),z]
   }
   at(!reduced&&s.crash?Math.sin(clock*88)*s.crash*12:0,0)
   snowfield(false,zoom)
+  const festival=s.course.mountain?.current?.encounter
+  if(festival?.special&&festival.k===9&&Math.abs(d-festival.d)<340){
+    c.save();c.globalAlpha=Math.min(.87,(340-Math.abs(d-festival.d))/118)
+    rect(0,0,W,H*.54,0,grad(0,H*.54,'#080542','#4b175c','#47108100'))
+    for(let i=0;i<3;i++){
+      const p=reduced||quietFlashes?.7:(s.time*.65+i*.36)%1
+      for(let j=0;j<14;j++){
+        const a=j*pi/7
+        spark(W*(i+1)/4+Math.cos(a)*p*99,160+Math.sin(a)*p*94+p*20,9-p*6,[gold,'#ff7d99','#7dfcff'][i])
+      }
+    }
+    c.restore()
+  }
   terrain(s,project)
-  sceneryProps(s,project)
+  if(s.course.mountain){
+    mountainTerrain(s,project)
+    const m=s.course.mountain,q=m.current
+    if(m.vault&&q?.zone>=2)for(let j=0;j<4;j++){
+      const y=Math.floor(d/81)*81+81*j
+      for(const side of [-1,1]){
+        const [a,b,z]=project(y,side*1.32)
+        if(q.zone===4||q.zone===3&&j%2===0)cabin(a,b,z*.74)
+        else pine(a,b,132*z)
+      }
+    }
+  }
+  else sceneryProps(s,project)
   Effects.tracks(s,project,size)
+  if(s.course.mountain)drawChallenger(s,s.course.mountain.current||s.course.mountain.sections[0],project)
   const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-d<=284)
   if(edge)edgePath(s,edge,project)
   const list=s.course.objects.filter(o=>!o.gone&&o.d-d<=285&&d-o.d<=120)
@@ -143,6 +171,8 @@ function playfield(s){
     if((s.branch&&o.lane&&o.lane!==s.branch)||o.gone||o.d-d>285||d-o.d>120)continue
     const [a,b,z]=project(o.d,o.pos??o.x),age=o.hit?clock-o.hit:0
     c.globalAlpha=Math.min(1,(285+d-o.d)/54)
+    if(s.course.mountain)mountainPiece(o,a,b,z)
+    if(o.e||o.type==='visitor')encounterArt(o,a,b,z)
     if(o.hazard)eventObject(o,a,b,z)
     if(o.type==='discovery')discovery(o.find,a,b,z)
     if(o.type==='gate'){
@@ -227,10 +257,14 @@ function playfield(s){
     }
   }
   if(s.outfit?.trail)for(let j=0;j<9;j++)spark(player-s.lean*j*9+18*Math.sin(j*8+clock*4),630+j*15,14-j,s.outfit.trail)
-  rider(player,632,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin,pitch:flip})
+  if(s.badges?.length&&!quietFlashes)for(let i=0;i<Math.min(5,s.badges.length);i++)spark(player-24+i*12,658+Math.abs(i-2)*4,6,gold)
+  if(s.ride>s.d)eventObject({type:'ball'},player,674,.9)
+  rider(player,s.ride>s.d?594:632,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin,pitch:flip})
   c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)
+  if(s.course.mountain)drawLodge(s,s.course.mountain.current,project)
+  if(s.course.mountain)drawJunction(s,s.course.mountain.current||s.course.mountain.sections[0],project)
   end()
 }
 

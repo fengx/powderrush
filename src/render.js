@@ -16,6 +16,27 @@ function forest(a,b,h){
 // to every vector of each costume on every frame.
 const rivals=new Map()
 function rival(o,a,b,size){
+  if(o.kind!=null){
+    const k=o.kind,now=run.worldTime,delta=o.takeoff?(now-o.takeoff)%1.28:0
+    const [tuck,arms,spread,twist,head]=poses[o.pose||'glide']
+    const wave=o.wave&&now-o.wave<.76
+    at(a,b,size*(k===9?1.27:1),o.fallen?1.35:Math.sin(now*2)*.08)
+    if(k===6)for(let i=1;i<=2;i++)rider(-i*52,-i*45,.52,-.2,0,0,false)
+    if(k===2)rect(-58,-1,116,19,9,'#753e99',ink,4)
+    const y=delta?Math.sin(delta/1.28*pi)*96:0
+    rider(0,0,1,(o.pos-o.x)*2,y,delta/1.28*pi*2,false,{tuck,arms:wave?1.72:arms,spread,twist,head})
+    const paint=Team.colors[k]
+    rect(-36,-138-y,72,27,13,paint,ink,4)
+    if(k===9)for(let sign of [-1,1])path([sign*35,-126,sign*56,-154,sign*48,-112],white,ink,4)
+    if(k===5||k===6)rect(-47,-126,95,8,4,ink)
+    if(k===8)spark(0,-150,28,gold)
+    if(k===1||k===7)path([-21,-136,0,-118,21,-136],null,white,6)
+    if(k===3)path([0,-152,-19,-124,4,-126,-1,-108,21,-136,3,-134],gold)
+    if(k===0)oval(0,-145,12,12,white,ink,4)
+    const title=o.fallen?'Rescue':k===8?'Follow':Team.kinds[k]
+    rect(-63,-191-y,126,36,15,ink);c.font='bold 24px Arial';c.fillStyle=white;c.textAlign='center';c.fillText(title,0,-165-y)
+    end();return
+  }
   if(!rivals.has(o.hue)){
     const main=c,sprite=document.createElement('canvas')
     sprite.width=416;sprite.height=340

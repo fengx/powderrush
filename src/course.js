@@ -1,7 +1,7 @@
 // Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
-    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour'}
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge'}
   const snow = {
     spring:[1.05,1,'Spring','#47df8b'],candy:[.9,1,'Healing','#ff97d3'],
     sticky:[.55,1.6,'Sticky','#ff8525'],volcano:[1.15,.86,'Crumbling','#555070'],rainbow:[2,1,'Rainbow','#ff58db'],
@@ -121,6 +121,8 @@ const Courses = (() => {
     const routes=typeof module==='undefined'?Routes:require('./routes.js')
     const api={add,ramp,coins,tile,tree,racers,gate}
     if(id==='tour')end=routes.reference(api)
+    const team=typeof module==='undefined'?Team:require('./rivals.js')
+    end=team.course(api,id)||end
     const generator=routes.create(rand,api,tier)
     function extend(d){if(id==='endless')generator.extend(d)}
     extend(0)

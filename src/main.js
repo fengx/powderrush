@@ -48,7 +48,7 @@ function home(){
 }
 function routes(){
   AudioEngine.unlock()
-  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec']
+  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers']
   const choices=Object.entries(Courses.names).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
@@ -78,11 +78,20 @@ function start(tape=null){
 }
 function finish(){
   if(!watch){
+    if(run.duels.length){
+      let results=[]
+      try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
+      save('rushDuels',JSON.stringify([...results,...run.duels].slice(-50)))
+    }
     lastRun={version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick}
     if(['summit','endless'].includes(selected)&&run.score>best){run.record=true;AudioEngine.play({type:'record'});best=run.score;save('powderBest',best)}
   }
+  let rivalNote=''
+  if(run.duels.length){
+    try{const results=JSON.parse(localStorage.rushDuels||'[]');rivalNote='<p>Rival wins · '+results.filter(r=>r.win).length+' / '+results.length+'</p>'}catch{}
+  }
   const reason=run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
-  dialog('end',run.outcome,'<strong>'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason,[
+  dialog('end',run.outcome,'<strong>'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote,[
     ['Run again',()=>start()],['Watch replay',()=>start(lastRun)],['Choose course',routes],['Main menu',home]])
 }
 function advance(){
@@ -122,6 +131,8 @@ function updateHud(s){
   if(s.started)text='Escape · '+Math.ceil(Math.max(0,s.course.end-s.d)/5)+' m'
   put('#buffs',Object.entries(s.powers).map(([k,t])=>Powers.catalog[k][0]+' '+Math.ceil(t-s.time)+'s').join('  ·  '))
   if(s.id==='tour')text=Routes.beats[Math.min(17,Math.floor(s.d/500))]+' · '+Math.max(0,Math.ceil(90-s.d/100))+'s'
+  const racing=s.course.racers.find(r=>!r.passed&&r.deadline)
+  if(racing)text='Pass · '+Math.max(0,racing.deadline-s.time).toFixed(1)+' s'
   put('#status',text)
 }
 function redraw(){

@@ -107,3 +107,7 @@ Independent gameplay review passed after fixes to slow time, moving hazards, hea
 ### M05 · Delegated review
 
 Independent review passed. 10,000 deterministic 24-gate drives, 240,000 geometric checks and 39,000 independently driven gate crossings including shortcuts passed. 10,775 fallback joins had stale metadata corrected. Tier five traces are in planning/milestones. All 60 authored phrases and 20 forks appeared. Grand tour runs on a fixed 90-second schedule. Its 18 beat markers are cues pending event integration at M08. 23 tests and Chrome checks passed.
+
+### M06 · Delegated review
+
+Independent gameplay sign-off following corrections to race timers, the gold guide path, copy prompt and rescued skier. 26 project checks, Chrome touch/replay, Rival ridge and tour scene checks passed. Reviewer sampled 70 extra drives with 531 landings and 17 recoverable jostles. Integrated fixture wins both duels and earns rescue, draft, copy and secret guide rewards. History stays local.

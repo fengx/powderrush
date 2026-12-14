@@ -123,6 +123,12 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
+      case 'crown':hit('giant');hit('five',.6,.09);break
+      case 'cash':quieter(.48,.35);hit('jackpot');hit('crowd',.5,.16);break
+      case 'dropped':hit('miss',.6);break
+      case 'crystal':hit('gem',.7);break
+      case 'recoverHeart':hit('gem');hit('treasure',.72,.15);break
+      case 'signature':hit('trick');hit('woo',.52,.12);break
       case 'coin':coin(e.chain,p);if(e.magnet&&e.chain%3===1)hit('magnet',.34,.015);break
       case 'discovery':hit(['press','grunt','woo','hey','wind','treasure','crack','gem','snap','launch','hop','five'][e.find]);break
       case 'power':hit('gem',.65,0,1.25);break

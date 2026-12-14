@@ -134,6 +134,8 @@ function playfield(s){
   terrain(s,project)
   sceneryProps(s,project)
   Effects.tracks(s,project,size)
+  const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-d<=284)
+  if(edge)edgePath(s,edge,project)
   const list=s.course.objects.filter(o=>!o.gone&&o.d-d<=285&&d-o.d<=120)
   for(const o of s.course.racers)list.push(o)
   list.sort((a,b)=>b.d-a.d)
@@ -157,6 +159,7 @@ function playfield(s){
       c.fillStyle=gold;c.font='900 32px Arial';c.textAlign='center';c.fillText(Powers.catalog[o.power][1],0,11)
       spark(21,-20,12);end()
     }
+    if(o.type==='edge'&&!o.hit)edgePrize(a,b,z,o.heart&&s.hearts<3)
     if(o.type==='giant')coin(a,b-z*47,2.45*z)
     if(o.type==='fence'){
       at(a,b,z);for(let t=-2;t<=2;t++)rect(t*U*.15,-62,11,62,2,'#b76435',ink,2)
@@ -166,7 +169,7 @@ function playfield(s){
     if(o.type==='coin')coin(s.magnet?a+(player-a)*Math.min(1,z**5):a,b-26*z,z*Math.min(1.15,U/160))
     if(o.type==='gem'||o.type==='bonus'){
       at(a,b-(o.type==='gem'?38:132)*z,z)
-      path([0,-27,22,0,0,27,-22,0],'#ff3283',ink,4);spark(0,0,16);end()
+      path([0,-27,22,0,0,27,-22,0],o.type==='gem'?'#27e7f7':'#ff3283',ink,4);spark(0,0,16);end()
     }
     if(o.type==='ramp'){
       at(a,b,z);c.scale(U*.29/78,o.big?1.33:1)
@@ -190,11 +193,13 @@ function playfield(s){
     if(delta>=-45&&delta<280){
       const [a,b,z]=project(g.d,g.x)
       c.globalAlpha=.42
-      rider(a,b,size*z,g.lean,g.air?100*z*Math.sin(pi*g.air/g.flight):0,g.rotation*2*pi,false,{...poseFor(g),kit:{helmet:'#6af1ff',suit:'#14bad3'}})
+      rider(a,b,size*z,g.lean,g.air?100*z*Math.sin(pi*g.air/g.flight):0,0,false,{...poseFor(g),pitch:g.trick==='backflip'||g.trick==='flip'?(g.trick==='backflip'?-1:1)*g.rotation*2*pi:null,kit:{helmet:'#6af1ff',suit:'#14bad3'}})
       c.globalAlpha=1
     }
   }
-  const lift=s.air?Math.sin(pi*s.air/s.flight)*(s.flight>1.3?161:103):0
+  const prep=s.ramp?0:.058
+  const jumpPhase=s.air?Math.max(0,(s.flight-s.air-prep)/(s.flight-prep)):0
+  const lift=4*jumpPhase*(1-jumpPhase)*(s.flight>1.3?161:103)
   if(s.ignition&&!reduced&&!quietFlashes){
     const radius=40+(1-s.ignition/.22)*240
     oval(player,592,radius,radius*.45,null,'#fff8a6',s.ignition*48)
@@ -210,15 +215,55 @@ function playfield(s){
   eventWeather(s)
   const flop=Math.sin(pi*s.crash/.66)
 
-  const flip=(s.trick==='flip'?1:s.trick==='backflip'?-1:0)*s.rotation*2*pi
+  const flip=s.trick==='flip'||s.trick==='backflip'?(s.trick==='flip'?1:-1)*s.rotation*2*pi:null
   const spin=s.trick==='spin'?s.rotation*2*pi:0
   if(s.powers.shield||s.super)oval(player,582-lift,67,78,'#51bfe430',s.super?gold:'#26e4ff',4)
   if(s.powers.glider&&s.air)path([player-93,545-lift,player,491-lift,player+93,545-lift,player,530-lift],gold,ink,4)
   if(s.powers.ghost)c.globalAlpha=.49
+  if(s.signature&&!reduced){
+    for(let j=0;j<9;j++){
+      const t=j*.48+clock*6
+      spark(player+size*92*Math.cos(t),551-lift+size*45*Math.sin(t),10-j*.65,s.outfit.accent)
+    }
+  }
   if(s.outfit?.trail)for(let j=0;j<9;j++)spark(player-s.lean*j*9+18*Math.sin(j*8+clock*4),630+j*15,14-j,s.outfit.trail)
-  rider(player,632,size,s.lean,lift,flip+flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin})
+  rider(player,632,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin,pitch:flip})
   c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)
+  end()
+}
+
+// A projected trail leads out of the normal slalom corridor. Keep icons inside
+// the viewport even at maximum steering deflection on a narrow phone.
+function edgePath(s,o,project){
+  const color=o.heart&&s.hearts<3?'#ef244f':'#ff9c00'
+  for(let j=1;j<=7;j++){
+    const dist=o.d-19*j
+    if(dist<s.d-8)continue
+    const [a,b,z]=project(dist,o.x*(1-.64*(j/7)**2))
+    at(a,b,z)
+    const pts=[-15,7,0,-4,15,7]
+    path(pts,null,white,12);path(pts,null,color,7)
+    end()
+  }
+}
+function edgePrize(a,b,z,heart){
+  const r=Math.max(.46,z)*Math.min(1,U/170)
+  oval(a,b,43*z,10*z,heart?'#c11a5a55':'#b96b203d')
+  at(Math.min(W-40*r,Math.max(40*r,a)),b-55*r,r)
+  oval(0,0,38,38,ink,white,4)
+  oval(0,0,32,32,heart?'#cb1450':'#663bad')
+  if(heart){
+    c.beginPath();c.moveTo(0,24)
+    c.bezierCurveTo(-52,-8,-14,-37,0,-15)
+    c.bezierCurveTo(14,-37,52,-8,0,24)
+    draw('#ff4058',white,4)
+    rect(-3,-12,6,20,2,white);rect(-10,-5,20,6,2,white)
+  }else{
+    path([-24,-14,-10,-5,0,-22,10,-5,24,-14,18,12,-18,12],gold,white,3)
+    rect(-18,15,36,5,2,gold);path([0,-8,5,0,0,6,-5,0],'#ff4652')
+  }
+  spark(28,-26,reduced?8:10+4*Math.sin(clock*7))
   end()
 }

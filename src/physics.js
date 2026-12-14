@@ -11,9 +11,9 @@ const Ski = (() => {
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k))
   function create(id='summit',seed=37,tier=0){
     return {id,seed,course:courses.build(id,seed,tier),tick:0,time:0,d:0,x:0,v:0,lean:0,
-      gates:0,found:[],duels:[],passes:0,powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
+      rider:'nova',gates:0,found:[],duels:[],passes:0,powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
-      streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
+      crowns:0,restored:0,carrying:false,streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
   function step(s,dir=0,jump=false,held=false){
     if(s.outcome)return
@@ -35,6 +35,7 @@ const Ski = (() => {
     function hurt(){
       if(s.id==="chill"||s.shield>0||magic.block(s,emit))return
       s.shield=1.4;s.hearts--;s.combo=s.chain=0;s.rush=0
+      if(s.carrying){s.carrying=false;emit('dropped',{name:'Crown lost'})}
       if(!s.hearts)s.outcome='Wipeout!'
     }
     function launch(kind,o){
@@ -51,6 +52,7 @@ const Ski = (() => {
       if(!s.air){
         const result=free.land(s),bonus=result.bonus
         s.points+=bonus;s.land=.26;emit('land',{...result,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
+        if(result.signature)emit('signature',{name:result.signature+' · +'+bonus})
         s.trick='';s.rotation=0
       }
     }
@@ -114,10 +116,22 @@ const Ski = (() => {
       if(o.type==='giant'&&gap<.3){o.gone=true;s.points+=250;emit('giant')}
       if(o.type==='fence'&&!s.immune&&gap<.32&&!s.air){o.gone=true;emit('fence',{x:o.x});s.speed*=.82
       }
-      if(o.type==='gem'&&gap<.18){o.gone=true;s.hearts=Math.min(3,s.hearts+1);s.points+=100;emit('gem')}
+      if(o.type==='gem'&&gap<.18){o.gone=true;s.points+=100;emit('crystal',{name:'Crystal +100'})}
+      if(o.type==='edge'&&gap<=.105&&!s.crash&&s.hearts){
+        o.gone=true
+        if(o.alternate)s.edgePass=o.d
+        if(o.heart&&s.hearts<3&&s.id!=='chill'){
+          s.hearts++;s.restored++
+          emit('recoverHeart',{name:'Heart restored!'})
+        }else{
+          s.carrying=true
+          emit('crown',{name:'Crown! Find the gate'})
+        }
+      }
       if(o.type==='bonus'&&gap<.26&&(s.air||s.sky>s.d)){o.gone=true;s.points+=300;emit('bonus')}
       if(o.type==='ramp'&&!s.air&&gap<.29)launch(o.big?'big':'ramp',o)
       if(o.type==='gate'){
+        if(s.edgePass===o.d)continue
         const short=o.shortcut!=null&&Math.abs(s.x-o.shortcut)<.18
         if(Math.abs(gap-o.w)<.065){
           o.bend=side;o.pole=s.rush||s.ground==='turbo'?'snap':gap>o.w+.03?'fall':'bend'
@@ -128,11 +142,18 @@ const Ski = (() => {
           s.flatReady=true;s.gates++;s.combo++;s.bestChain=Math.max(s.combo,s.bestChain)
           const perfect=gap<=.119
           s.perfects=perfect?s.perfects+1:0
+          if(s.carrying){
+            s.carrying=false;s.crowns++
+            const prize=perfect?1400:900
+            s.points+=prize
+            emit('cash',{name:(perfect?'Royal line':'Crown')+' +'+prize})
+          }
           s.points+=(s.ground==='hot'?2:1)*(short?250:perfect?100:50)*Math.min(4,1+Math.floor(s.combo/4))
           emit(short?'shortcut':perfect?'perfect':'gate')
           if(++s.chain===3||short){s.chain=0;boost()}
         }else{
           s.chain=s.combo=s.perfects=0;emit('miss')
+          if(s.carrying){s.carrying=false;emit('dropped',{name:'Missed gate · Crown lost'})}
           if(s.id==='endless')hurt()
         }
       }

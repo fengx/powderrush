@@ -24,7 +24,22 @@ require('./browser.cjs')(async b=>{
   }
  })
  await p.goto('file://'+process.cwd()+'/index.html?course='+id)
- if(id==='summit')await p.evaluate(()=>{
+ if(process.argv.includes('edges'))await p.evaluate(()=>{
+  profile.rider='pip';profile.style='storm'
+  Input.sample=s=>{
+    const gate=s.course.objects.filter(o=>!o.hit&&o.type==='gate').sort((a,b)=>a.d-b.d)[0]
+    const edge=s.course.objects.find(o=>!o.hit&&o.type==='edge')
+    const goal=edge&&edge.d-s.d<150?edge.x:gate?.x||0
+    const ticks=Math.round((s.flight-s.air)*120)
+    if(s.air&&s.ramp){
+      if(ticks===12)return [s.d>1500?.65:0,true,false]
+      if(ticks===65)return [0,true,false]
+      return [0,false,false]
+    }
+    return [clamp((goal-s.x)*10-s.v*.41-s.lean*.24),false,false]
+  }
+ })
+ else if(id==='summit')await p.evaluate(()=>{
   Input.sample=s=>{
     const D=s.d-s.course.alarm,delta=s.d-934
     const goal=D>=-72?(D<175?-.39:D<397?.4:0):delta>=-100&&delta<280?.55:0
@@ -44,7 +59,7 @@ require('./browser.cjs')(async b=>{
  await p.waitForFunction(()=>mode==='end',undefined,{timeout:55000})
  await p.waitForTimeout(1100)
  await sess.send('Page.stopScreencast')
- console.log(await p.evaluate(()=>[run.outcome,run.score,run.time]))
+ console.log(await p.evaluate(()=>[run.outcome,run.score,run.time,run.crowns,run.restored,run.specials]))
  const bytes=await p.evaluate(()=>{window.recorder.stop();return window.finished})
  fs.writeFileSync(dir+'/sound.webm',Buffer.from(bytes))
  fs.writeFileSync(dir+'/frames.txt',frames.map((f,i)=>'file '+f.file+'\nduration '+(frames[i+1]?frames[i+1].t-f.t:1)).join('\n')+'\nfile '+frames.at(-1).file+'\n')

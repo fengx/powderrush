@@ -162,3 +162,12 @@ Build the first milestone as a short, repeatable course plus the existing endles
 - [x] Obtain independent technical sign-off before changing production under delegated authority. Then deploy that exact build, confirm the public URL and assets, smoke-test a run and saved score, and record the release and rollback identifiers. Roll back if critical checks fail.
 
 **Review run.** The owner delegated review and publication. Mark technical acceptance only after independent candidate review and successful live verification. Report feature coverage, human outcomes and open limitations separately.
+
+## M13 · Follow-up to the original twelve milestones
+
+[Edge routes, rider movement and free outfits](planning/m13/README.md) · [PR #13](https://github.com/fengx/powderrush/pull/13)
+
+- [x] Replace sideways somersaults with projected front and back rotation. Show compression, takeoff, landing and asymmetric carving.
+- [x] Offer risky outside crowns, gate-dependent rewards and a rare one-heart recovery.
+- [x] Provide three free riders, distinct signature moves and three mix-and-match outfits. Preserve gear, previous records and deterministic replay within the new rules.
+- [x] Complete independent art and gameplay reviews, run regression and balance fixtures and verify the official build.

@@ -1,5 +1,11 @@
 // The fourth control sample is a held action. A tap always completes one assisted trick.
 const Freestyle=(()=>{
+ // Move identity is independent of accessories. All three riders are free.
+ const crew={
+   nova:{name:'Nova',move:'Solar grab',setup:'flip',cue:'Straight',kit:{suit:'#ff482c',pack:'#098fac',scarf:'#ffce19',accent:'#ffb500'}},
+   pip:{name:'Pip',move:'Fox kick',setup:'backflip',cue:'Right',kit:{suit:'#04ab94',pack:'#382564',helmet:'#ff862e',crest:'fox',scarf:'#ff5289',lens:'#b0ffff',accent:'#25ecc2'}},
+   lux:{name:'Lux',move:'Orbit cross',setup:'spin',cue:'Left',kit:{suit:'#8056ef',pack:'#362779',helmet:'#5338c0',crest:'comet',scarf:'#53e5ff',lens:'#ff8ed4',accent:'#a988ff'}}
+ }
  const ramps={
   bump:[.62,'Bump','#98cde6'],blue:[1.01,'Kicker','#177cd6'],wood:[1.62,'Timber','#ab6737'],
   yellow:[1.24,'Long jump','#f49400'],ice:[1.12,'Glacier','#16a6ba'],big:[1.44,'Big air','#454ce7'],
@@ -9,7 +15,7 @@ const Freestyle=(()=>{
  const names={hop:'Hop',grab:'Grab',flip:'Front flip',backflip:'Backflip',spin:'360',cross:'Crossed skis',double:'Double flip',helicopter:'Helicopter',triple:'Triple flip'}
  function takeoff(s,o){
    const k=o?.kind||(o?.big?'big':o?'blue':null)
-   s.ramp=k;s.flight=(k?ramps[k][0]:.76)*(s.ground==='cosmic'?1.47:1)
+   s.signature=null;s.ramp=k;s.flight=(k?ramps[k][0]:.76)*(s.ground==='cosmic'?1.47:1)
    s.air=s.flight;s.trick='';s.rotation=0;s.chainTricks=[];s.turns=0;s.late=false;s.prepared=false
    if(k==='yellow')s.speed=Math.min(176,s.speed+57)
    if(k==='curve')s.v=-Math.sign(o.x||-1)*1.75
@@ -22,8 +28,12 @@ const Freestyle=(()=>{
    if(s.trick&&s.turns<.84)return
    const t=dir<-.1?'spin':dir>.35?'backflip':'flip'
    s.trick=s.chainTricks.length?(s.chainTricks.length===1?'grab':'cross'):t
+   const rider=crew[s.rider]
+   if(s.ramp&&rider&&s.chainTricks.length===1&&s.chainTricks[0]===rider.setup&&s.turns>=.96){
+     s.signature=rider.move
+   }
    s.chainTricks.push(s.trick);s.turns=s.rotation=0;s.turnTime=s.air;s.prepared=false
-   emit(s.trick==='spin'?'spin':'flip',{name:names[s.trick]})
+   emit(s.trick==='spin'?'spin':'flip',{name:s.signature&&s.trick==='grab'?s.signature:names[s.trick]})
  }
  function update(s,held,dt){
    if(!s.trick)return
@@ -58,10 +68,12 @@ const Freestyle=(()=>{
      else score=Math.min(50,score)
      s.flatReady=false
    }
-   s.ramp=null
-   return {grade,bonus:score,name:moves.map(k=>names[k]).join(' + '),moves}
+   const signature=s.signature&&grade==='perfect'&&s.ramp&&!['race','frenzy'].includes(s.id)?s.signature:null
+   if(signature){score+=450;s.specials=(s.specials||0)+1}
+   s.ramp=null;s.signature=null
+   return {grade,signature,bonus:score,name:moves.map(k=>names[k]).join(' + '),moves}
  }
- return {ramps,tricks,names,takeoff,act,update,land}
+ return {crew,ramps,tricks,names,takeoff,act,update,land}
 })()
 if(typeof module!=='undefined')module.exports=Freestyle
 
@@ -86,8 +98,20 @@ function poseFor(s){
  recent('brush',.28)?'surprise':recent('brake',.15)?'brake':recent('pass',.36)?'look':
  s.speed>139?'extreme':s.rush||s.speed>112?'tuck':Math.abs(s.lean)>.34?(s.lean<0?'carveL':'carveR'):
  t<.32?'plant':t<.8?'skate':idle>7.54?'goggles':'glide'
- const [crouch,arms,spread,twist,head]=poses[state]
+ let [crouch,arms,spread,twist,head]=poses[state]
+ if(s.signature&&state==='grab'){
+   if(s.rider==='pip'){spread=1.2;arms=1.38;twist=.25;crouch=-6}
+   if(s.rider==='lux'){spread=-1.06;arms=1.65;twist=-.27;crouch=6}
+   if(s.rider==='nova'){spread=.62;arms=-.95;twist=.44;crouch=28}
+ }
+ const elapsed=s.flight-s.air
+ const preload=s.air&&!s.ramp&&elapsed<.1?Math.sin(pi*elapsed/.1):0
+ const lip=state==='load'?Math.min(1,(s.time-s.last.launchPad)/.22):0
+ const impact=s.land?Math.sin(Math.PI*(1-s.land/.26)**.66):0
+ const edge=s.air||s.crash?0:s.lean
+ const kick=state==='skate'?Math.sin(t*13)*7:0
  const flex=['flail','dizzy','shake','skate','panic'].includes(state)?Math.sin(t*27)*.36:0
- return {state,tuck:crouch*(state==='land'?Math.sin(s.land/.26*Math.PI):1),arms:arms+flex,
+ return {state,edge,kick,tuck:crouch*(state==='land'?impact:state==='load'?lip:1)+preload*32,
+  arms:arms+flex-impact*.56-preload*1.25,
   spread,twist:twist+flex,head:head-flex,pace:s.speed}
 }

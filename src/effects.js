@@ -26,6 +26,11 @@ const Effects=(()=>{
       AudioEngine.play(e)
       const a=M+e.x*U*.76,k=e.type
       let text=e.name||words[k]
+      if(['crown','cash','recoverHeart','signature'].includes(k)){
+        const tint=k==='recoverHeart'?'#ff3661':k==='signature'?s.outfit?.accent||white:gold
+        spray(px,535,tint,k==='cash'?108:40,385,'star')
+        spray(px,591,tint,1,0,'ring')
+      }
       if(k==='discovery'){spray(px,560,white,62,410);spray(px,540,gold,14,296,'star')}
       if(k==='power')text=Powers.catalog[e.power][0]+'!'
       if(k==='blocked')text='Saved!'
@@ -61,6 +66,7 @@ const Effects=(()=>{
         if(k==='perfect')text='Perfect!'+(s.perfects>1?' ×'+s.perfects:'')
       }
       if(['land','smash','crash','boost'].includes(k))spray(px,620,k==='boost'?gold:white,1,0,'ring')
+      if(until>s.time&&['cash','recoverHeart','dropped','signature'].includes(accent)&&!['crash','alarm','recoverHeart','cash'].includes(k))continue
       if(until>s.time&&(accent==='discovery'&&k!=='crash'||k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
       if((s.id==='race'||s.id==='frenzy'&&k==='land')&&text)text=text.replace(/ *\+\d+$/,'')
       if(text){message=text;accent=k;until=s.time+(['alarm','ramp','boost'].includes(k)?1.08:.72)}

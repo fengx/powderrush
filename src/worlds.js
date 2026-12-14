@@ -34,6 +34,10 @@ const Worlds=(()=>{
     for(let i=0;i<4;i++)add('bonus',756+i*38,lane)
     for(let j=0;j<3;j++){tree(794+j*80,lane-.3);tree(794+j*80,lane+.31)}
   }
+  if([0,3,6,8,10,11].includes(k)){
+    add('edge',309,.91)
+    add('edge',1072,-.91,{heart:true})
+  }
   if(k===8)ramp(658,0)
   return {end,alarm:k===8?950:Infinity}
  }
@@ -44,7 +48,7 @@ const Worlds=(()=>{
    if(k===2)s.speed=Math.min(176,s.speed+32)
    if(k===3)s.points+=s.air?200:50
    if(k===1)s.wobble=.33
-   if(k===4||k===5)s.hearts=Math.min(3,s.hearts+1)
+   if((k===4||k===5)&&s.hearts<3&&!['chill','endless','daily'].includes(s.id)){s.hearts++;s.restored++;emit('recoverHeart',{name:'Heart restored!'})}
    if(k===7)s.sky=s.d+245
    if(k===9||k===10)launch('big',{big:true})
    s.points+=150;emit('discovery',{find:k,name:calls[k]})

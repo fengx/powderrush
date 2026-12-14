@@ -82,6 +82,9 @@ const Courses = (() => {
       tile('turbo',476,568,0,.39);coins(470,.13,0)
       add("power",580,0,{power:"spring"});ramp(612);tree(659,0);coins(630,0,0,6)
       gate(792,0,.44)
+      add('edge',532,.91)
+      add('edge',1180,-.91)
+      add('edge',2016,-.91,{heart:true})
       split(934)
       tile('ice',1375,1540)
       add('power',1464,-.16,{power:'magnet'});coins(1385,0,-.33,7);gate(1556,-.27)
@@ -107,6 +110,7 @@ const Courses = (() => {
     }
     if(id==='reward'){
       coins(44,0,0,20,24);add('giant',575,0);gate(635);gate(739);gate(841)
+      add('edge',959,.91);gate(1080,.2)
       coins(895,.6,-.65,7);end=1130
     }
     if(id==='tricks'){
@@ -145,6 +149,9 @@ const Courses = (() => {
       if(id==='endless')for(let i=first;i<objects.length;i++){
         const o=objects[i]
         if(o.type==='gate'&&o.d>1700)o.w=Math.max(.216,o.w-.068)
+      }
+      if(id==='daily')for(let i=first;i<objects.length;i++){
+        if(objects[i].type==='edge'&&objects[i].d>end-260)objects[i].type='giant'
       }
       if(d+460>=secret){
         const find=Math.floor(rand()*12)

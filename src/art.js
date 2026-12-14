@@ -110,7 +110,11 @@ end()}
 spark(-268,-86,24);spark(208,17,16);end()
 }
 function rider(a,b,s,lean,lift,angle,front,pose={}){
-oval(a,b,53*s,10*s,'#2877b947')
+oval(a,b,(53-lift*.085)*s,(10-lift*.02)*s,'#2877b947')
+if(pose.pitch!=null){
+  somersault(a,b-lift-71*s,s,pose.pitch,pose)
+  return
+}
 at(a,b-lift-71*s,s,angle)
 let tuck=pose.tuck||0, flop=pose.flop||0
 if(pose.spin)c.scale(.23+.77*Math.abs(Math.cos(pose.spin)),1)
@@ -118,18 +122,20 @@ const kit=pose.kit||{},animal=kit.character
 if(kit.board)rect(-39,32,78,40,19,'#914add',ink,5)
 let spread=lift>1?1:0
 for(let side of [-1,1]){
-const foot=side*20
-at(foot,41,1,lean*.27-side*(pose.spread??(spread?.48:flop*.6)))
+const edge=pose.edge||0,inside=edge*side
+const foot=side*(20+Math.abs(edge)*5)-edge*6
+const heel=kit.board?0:-inside*12-(pose.kick||0)*side
+at(foot,41+heel,1,lean*.27+edge*.12-side*(pose.spread??(spread?.48:flop*.6)))
 
 if(!kit.board){rect(-8,-17,16,65,8,kit.skis||red,ink,4);rect(-5,23,10,17,3,gold)}
 end()
-let knee=foot+lean*14, hip=side*14+lean*14
-path([hip,10+tuck,knee,29+tuck*.5,foot,47],null,ink,23)
-path([hip,10+tuck,knee,29+tuck*.5,foot,47],null,'#1562a4',14)
-at(foot,36)
+let knee=foot+lean*14+edge*11+side*tuck*.34, hip=side*14+lean*14
+path([hip,10+tuck,knee,29+tuck*.42+heel*.76,foot,47+heel],null,ink,23)
+path([hip,10+tuck,knee,29+tuck*.42+heel*.76,foot,47+heel],null,'#1562a4',14)
+at(foot,36+heel)
 rect(-11,7,22,15,5,'#103458',ink,3)
 rect(-8,10,16,4,2,'#62e9fd');end()
-at(side*25+lean*23,-6+tuck,1,-side*(pose.arms!=null?.74+pose.arms:spread?1.26:.74+flop)+lean*.45)
+at(side*25+lean*23,-6+tuck+inside*9,1,-side*(pose.arms!=null?.74+pose.arms:spread?1.26:.74+flop)+lean*.45)
 path([0,16,-side*18,68+lean*side*18],null,ink,4)
 path([-side*25,55,-side*5,62],null,ink,4)
 rect(-11,-6,22,42,10,kit.suit||red,ink,5);rect(-10,14,20,6,0,'#ffb82f')
@@ -138,11 +144,17 @@ oval(0,32,12,12,'#1d4774',ink,4);end()
 c.translate(lean*21,tuck);c.rotate(lean*.22+(pose.twist||0))
 rect(-29,-19,58,50,15,kit.suit||'#e52b26',ink,5)
 rect(-23,-19,46,40,12,kit.suit||'#ff572d');rect(-3,-9,6,36,2,ink)
-if(!front){rect(-20,-9,40,35,10,'#008daa',ink,4);rect(-14,-4,28,12,4,'#3ed3dd');path([-8,15,0,8,8,15],null,white,3)}
+if(kit.mark==='bolt')path([8,-15,-12,6,-2,6,-7,25,13,0,4,0],gold)
+if(kit.mark==='stripe')path([-25,4,0,15,25,4],null,white,6)
+if(!front){rect(-20,-9,40,35,10,kit.pack||'#008daa',ink,4);rect(-14,-4,28,12,4,'#3ed3dd');if(kit.mark==='bolt')path([8,-6,-11,10,-2,10,-6,22,12,6,4,6],gold,ink,2);else path([-8,15,0,8,8,15],null,white,3)}
 let tail=Math.sin(clock*13)*8; c.save();if(pose.pace)c.scale(Math.min(1.43,.64+pose.pace/200),1);if(lean<-.15)c.scale(-1,1)
 path([-10,-18,-57,-9,-89,-25+tail,-80,-12+tail,-96,-8+tail,-55,6,-10,-5],kit.scarf||gold,ink,4)
 c.restore();rect(-36,-23,72,19,9,kit.scarf||gold,ink,4)
 at(0,-50,1,-lean*.15+(pose.head||0))
+helmet(kit,front)
+end();end()}
+function helmet(kit,front){
+const animal=kit.character
 if(animal==='robot'){
  rect(-43,-42,86,77,12,kit.helmet||'#7dc6db',ink,5)
  rect(-3,-58,6,16,2,ink);oval(0,-58,8,8,red,ink,3)
@@ -151,6 +163,11 @@ for(const sign of [-1,1]){
  if(animal==='yeti')path([sign*20,-33,sign*48,-58,sign*41,-16],gold,ink,3)
  if(animal==='astronaut')rect(sign*43-8,-18,16,38,6,'#6bd8ff',ink,3)
  if(animal==='penguin')oval(sign*16,2,17,23,white)
+}
+if(kit.crest==='fox'){
+ for(const side of [-1,1])path([side*10,-34,side*39,-57,side*35,-14],kit.helmet,ink,4)
+}else if(kit.crest==='comet'){
+ for(const side of [-1,1])path([side*30,-5,side*58,-32,side*46,0,side*31,10],kit.scarf,ink,3)
 }
 path([-15,-40,-7,-43,0,-15,-9,-15],white)
 oval(-24,-25,8,4,'#fff9c7')
@@ -163,7 +180,7 @@ path([-20,16,1,-9,5,-9,-15,16],'#ffffffaa')
 path([-10,21,0,13,10,21],ink)
 }else {rect(-20,-8,40,13,4,kit.lens||'#34608a');rect(-7,-7,14,11,3,ink)}
 if(animal==='penguin')path([-10,14,10,14,0,29],gold,ink,3)
-end();end()}
+}
 function flag(a,b,w,h,fast=false,bend=0,hitSide=0,pole,age=0){
 for(let sign of [-1,1]){
 at(a+w*sign,b,h/100);c.scale(sign,1)
@@ -223,3 +240,62 @@ let a=rand()*W,b=(rand()*H+clock*(15+rand()*32)+d*.8)%H
 if(i%3<=detail)oval(a,b,1+i%3,1+i%3,'#ffffffa0')
 }}
 const clamp=n=>Math.max(-1,Math.min(1,n))
+
+// Pitch about the transverse axis. Positive z points down the slope.
+// Draw farther joints first so skis pass over the helmet on the near half.
+function somersault(a,b,size,angle,pose){
+ const kit=pose.kit||{},sin=Math.sin(angle),cos=Math.cos(angle)
+ const fold=Math.sin(angle*.5)**2
+ const tuck=Math.min(1,fold*1.65)
+ const parts=[]
+ function joint(x,y,z){
+   const up=y*cos+z*sin,deep=z*cos-y*sin
+   const depth=.94*deep-.34*up,k=430/(430+depth)
+   return [x*k,(up*.94+deep*.34)*k,depth,k]
+ }
+ function segment(u,v,w,fill,border=4){
+   const k=(u[3]+v[3])*.5
+   parts.push([(u[2]+v[2])*.5,()=>{
+     const p=[u[0],u[1],v[0],v[1]]
+     if(border)path(p,null,ink,(w+border*2)*k)
+     path(p,null,fill,w*k)
+   }])
+ }
+ const hip=joint(0,12,0),neck=joint(0,-19,11*tuck)
+ segment(hip,neck,51,kit.suit||red)
+ segment(joint(0,15,-23),joint(0,-4,-23),32,kit.pack||'#00a1b7')
+ segment(joint(-23,-19,5),joint(23,-19,5),15,kit.scarf||gold)
+ segment(joint(-17,-17,-3),joint(-69,-10,-28),12,kit.scarf||gold,2)
+ for(const side of [-1,1]){
+   const x=side*(20+7*tuck)
+   const knee=joint(x,32-33*tuck,15+26*tuck)
+   const foot=joint(x,51-22*tuck,-6+6*tuck)
+   segment(joint(side*13,10,0),knee,18,'#197abd')
+   segment(knee,foot,16,'#15548c')
+   const arm=joint(side*(51-14*tuck),18-9*tuck,9+26*tuck)
+   segment(joint(side*23,-10,0),arm,18,kit.suit||red)
+   segment(arm,joint(side*60,61-27*tuck,-55),4,ink,0)
+   segment(arm,joint(side*(51-14*tuck),22-9*tuck,11+26*tuck),16,'#154877')
+   const ski=(v)=>joint(x+side*v*.075,60-22*tuck-v*tuck*.18,v)
+   if(!kit.board){
+     // Split long skis at the binding for correct depth order.
+     segment(ski(-68),ski(0),12,kit.skis||red,3)
+     segment(ski(0),ski(82),12,kit.skis||red,3)
+     segment(ski(53),ski(65),9,gold,0)
+   }
+   segment(foot,ski(5),18,ink,1)
+ }
+ if(kit.board)segment(joint(-47,59-22*tuck,0),joint(47,59-22*tuck,0),31,'#914add')
+ const head=joint(0,-49+14*tuck,18*tuck)
+ parts.push([head[2],()=>{
+   at(head[0],head[1],head[3])
+   const facing=cos*.94-sin*.34
+   c.scale(1,facing<0?-1:1)
+   helmet(kit,facing<0)
+   end()
+ }])
+ at(a,b,size)
+ parts.sort((u,v)=>v[0]-u[0])
+ for(const [,drawPart] of parts)drawPart()
+ end()
+}

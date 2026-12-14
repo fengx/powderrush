@@ -49,8 +49,9 @@ function home(){
 function routes(){
   AudioEngine.unlock()
   const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers']
-  const choices=Object.entries(Courses.names).filter(([id])=>!id.startsWith("world")).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
+  const choices=Object.entries(Courses.names).filter(([id])=>!/^(world|event)/.test(id)).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
   choices.splice(2,0,['Mountain map <small>12 routes</small>',mountains])
+  choices.splice(3,0,['Event passes <small>15 challenges</small>',eventMenu])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
   const link=document.createElement('a');link.href='original/index.html';link.textContent='Play the original version';$('#actions').append(link)
@@ -91,7 +92,7 @@ function finish(){
   if(run.duels.length){
     try{const results=JSON.parse(localStorage.rushDuels||'[]');rivalNote='<p>Rival wins · '+results.filter(r=>r.win).length+' / '+results.length+'</p>'}catch{}
   }
-  const reason=run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
+  const reason=run.course.show!=null&&!run.first.prize?'<p>'+Festivals.catalog[run.course.show][1]+'</p>':run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
   dialog('end',run.outcome,'<strong>'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote,[
     ['Run again',()=>start()],['Watch replay',()=>start(lastRun)],['Choose course',routes],['Main menu',home]])
 }
@@ -134,7 +135,8 @@ function updateHud(s){
   put('#buffs',Object.entries(s.powers).map(([k,t])=>Powers.catalog[k][0]+' '+Math.ceil(t-s.time)+'s').join('  ·  '))
   if(s.id==='tour')text=Routes.beats[Math.min(17,Math.floor(s.d/500))]+' · '+Math.max(0,Math.ceil(90-s.d/100))+'s'
   const racing=s.course.racers.find(r=>!r.passed&&r.deadline)
-  if(racing)text='Pass · '+Math.max(0,racing.deadline-s.time).toFixed(1)+' s'
+  if(racing)text=(s.id==='tour'&&!racing.drafted?'Draft to win':'Pass')+' · '+Math.max(0,racing.deadline-s.time).toFixed(1)+' s'
+  if(s.course.show!=null)text=Festivals.catalog[s.course.show][1]
   put('#status',text)
 }
 function redraw(){
@@ -203,4 +205,9 @@ function controls(){
 function mountains(){
   dialog('mountains','Mountain map','Choose a trail. Look for one hidden encounter on each.',[
     ...Worlds.names.map((n,k)=>[n+'<small>'+String(k+1).padStart(2,'0')+'</small>',()=>{selected='world'+k;start()}]),['Back',routes]])
+}
+
+function eventMenu(){
+ dialog('events','Event passes','Pick a challenge. Clear it for 500 points.',[
+ ...Festivals.catalog.map(([name],i)=>[name,()=>{selected='event'+i;start()}]),['Back',routes]])
 }

@@ -111,3 +111,49 @@ function sceneryProps(s,project){
    if(k===7)for(let i=0;i<W;i+=68)path([i-10,0,i+18,80+Math.sin(i)*47,i+73,0],'#201c69')
  }
 }
+function eventObject(o,a,b,z){
+  at(a,b,z)
+  if(o.type==='rescue'){
+    spectator(red,17);spark(0,-87,20,gold)
+  }else if(o.type==='ball'){
+    oval(0,0,49,12,'#24456799')
+    at(0,-45,1,clock*5)
+    oval(0,0,48,48,'#b1e5ff',ink,4);oval(-7,-7,38,38,white)
+    for(const p of [-20,4,28])oval(p,p/2,6,9,'#cbe7ff')
+    end()
+  }else if(o.type==='train'){
+    const w=U*.68
+    rect(-w,-78,w*2,72,15,red,ink,5)
+    for(let i=-3;i<=3;i++){rect(i*w/4-12,-65,24,29,6,'#a6edff',ink,3);oval(i*w/4,-7,10,10,ink)}
+    rect(-w,-29,w*2,7,1,white)
+  }else{
+    const w=U*(o.type==='drop'?.43:.33)
+    path([-w,10,-w*.79,-20,-w*.31,-6,0,-23,.34*w,1,w,-29,.83*w,15,.27*w,31,0,16,-w*.6,29],ink,'#8ceeff',4)
+    path([-17,-26,0,-60,17,-26],gold,ink,3)
+    c.fillStyle=ink;c.font='bold 20px Arial';c.textAlign='center';c.fillText('!',0,-31)
+  }
+  end()
+}
+function eventWeather(s){
+  const k=s.course.show
+  if(k===7){
+    rect(0,220,W,405,0,grad(220,610,'#f0fbffb0','#eaf9ff00'))
+    for(let i=0;i<(reduced?12:75);i++){
+      const x=(i*213+clock*192)%W,y=(i*155+clock*182)%800
+      path([x,y,x+15,y+6],null,'#ffffffcc',3)
+    }
+  }
+  if(k===4&&s.started){
+    at(M+Math.sin(s.time*3)*W*.24,775,1+s.pressure*.56)
+    oval(0,0,85,78,white,ink,5)
+    for(const i of [-1,1]){
+      path([i*45,-58,i*81,-94,i*69,-30],gold,ink,4)
+      oval(i*28,-28,13,9,ink)
+      oval(i*95,-10+Math.sin(clock*8)*18,22,34,white,ink,4)
+    }
+    rect(-24,0,48,22,7,ink);end()
+  }
+  if((k===5||k===14||s.first.festival)&&s.d>170){
+    for(let j=0;j<28;j++)rect((j*197)%W,(clock*90+j*415)%420,5,11,1,[gold,red,white][j%3])
+  }
+}

@@ -152,7 +152,9 @@ const AudioEngine=(()=>{
       case 'guide':case 'raceWin':case 'copy':case 'rescue':hit('treasure',.64);break
       case 'draft':hit('boost',.6);break
       case 'challenge':case 'jostle':case 'reaction':case 'closePass':case 'pass':hit('pass');hit(e.x<0?'woo':'hey',.44,.08);break
-      case 'alarm':quieter(.47,.52);hit('alarm',.95);hit('alarm',.42,.35,1.5);break
+      case 'hazard':hit('crack');hit('grunt');break
+      case 'festival':case 'prize':case 'saved':hit('crowd',.7);break
+      case 'warning':case 'alarm':quieter(.47,.52);hit('alarm',.95);hit('alarm',.42,.35,1.5);break
       case 'win':case 'lose':case 'record':
         hit(e.type==='win'?'finish':e.type,.9,0,1)
         if(e.type!=='lose')hit('crowd',.65,.08);break

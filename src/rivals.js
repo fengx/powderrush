@@ -48,7 +48,7 @@ const Team=(()=>{
        r.pose=r.fallen?'buried':dist<0?'celebrate':kind===5?'goggles':kind===3?'tuck':kind===8?'look':kind===0?'panic':kind===9?'flail':'skate'
        if(dist<165&&dist>24&&Math.abs(r.pos-s.x)<.21&&!r.fallen){
           r.draft=(r.draft||0)+dt
-          if(r.draft>.38&&!r.drafted){r.drafted=true;emit('draft');s.speed=Math.min(176,s.speed+20);s.points+=60}
+          if(r.draft>.38&&!r.drafted){r.drafted=true;if(s.id==='tour'&&r.deadline)r.deadline+=.6;emit('draft');s.speed=Math.min(176,s.speed+20);s.points+=60}
        }
      }
      if(r.d>s.d||r.passed)continue

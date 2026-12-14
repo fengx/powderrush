@@ -82,14 +82,14 @@ const Routes=(()=>{
  function reference({coins,tree,ramp,tile,gate,add,racers}){
    for(let i=0;i<18;i++)coins(70+i*500,0,0,6,35)
    gate(475,0);gate(762,.19);gate(1020,-.14)
-   ramp(1360,0,true);tile('powder',2020,2400)
+   tile('turbo',1050,1270);ramp(1360,0,true);tile('powder',2020,2400)
    racers.push({d:1580,x:.48,speed:45,hue:165})
    tile('hot',3540,3960,.52,.5);tile('powder',3540,3960,-.52,.5)
    tile('ice',4030,4300);tile('turbo',4330,4500);coins(4540,0,0,20,21)
    tree(5420,.46);tree(5700,-.61);tree(6210,.49)
-   tile('turbo',5940,6200);ramp(6810,0,true)
+   tile('turbo',5940,6200);tile('cosmic',6830,7350);ramp(6950,0,true);add('bonus',7090,0)
    for(let i=0;i<3;i++)gate(7650+i*295,i%2?.2:-.2)
-   add('giant',8520,0)
+   add('giant',8520,0);add('discovery',8100,0,{find:5})
    return 9000
  }
  const beats=['Coin trail','Slalom','Turbo','Trick line','Powder','Rival','Draft','Choose a fork','Ice run','Treasure','Warning','Avalanche','Breakaway','Escape ramp','Big air','Village','Festival','Final race']

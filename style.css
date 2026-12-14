@@ -95,3 +95,6 @@ nav button{width:39px;height:39px;font-size:20px}
 .fader input{min-width:60px;flex:1;accent-color:#006bb6}
 #jump.left{left:var(--edge);right:auto}
 #hud:has(#jump.left) #dial{left:auto;right:var(--edge)}
+#buffs{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);border-radius:16px;background:#0b2d56;padding:5px 12px;font:900 13px Arial;color:#ffe24d;text-align:center}
+#buffs:empty{display:none}
+@media(max-width:650px){#buffs{font-size:11px;max-width:44%;padding:4px}#status{bottom:10%}}

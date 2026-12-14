@@ -121,6 +121,14 @@ const AudioEngine=(()=>{
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
       case 'coin':coin(e.chain,p);if(e.magnet&&e.chain%3===1)hit('magnet',.34,.015);break
+      case 'power':hit('gem',.65,0,1.25);break
+      case 'spring':hit('hop');break
+      case 'candy':hit('five');break
+      case 'sticky':hit('skid',.82,0,.55);break
+      case 'volcano':hit('break',.6,0,.57);break
+      case 'collapse':hit('crack');break
+      case 'rainbow':hit('jackpot');break
+      case 'blocked':hit('crack');break
       case 'boost':case 'turbo':case 'hot':
         quieter(.64,.18);hit('ignition',1);hit(e.type==='hot'?'hot':'boost',.95,.04);break
       case 'launchPad':hit('approach',.47);break

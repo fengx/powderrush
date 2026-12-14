@@ -1,8 +1,10 @@
 // Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
-    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school'}
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass'}
   const snow = {
+    spring:[1.05,1,'Spring','#47df8b'],candy:[.9,1,'Healing','#ff97d3'],
+    sticky:[.55,1.6,'Sticky','#ff8525'],volcano:[1.15,.86,'Crumbling','#555070'],rainbow:[2,1,'Rainbow','#ff58db'],
     packed: [1,1,'Packed snow','#e9faff'],
     powder: [.76,1.45,'Deep powder','#89cdff'],
     ice: [1.16,.34,'Ice','#40e3ef'],
@@ -53,17 +55,30 @@ const Courses = (() => {
       coins(a+543,0,0,7)
       tree(a+590,0)
     }
+    const powers=typeof module==='undefined'?Powers:require('./powers.js')
+    if(id==='power')end=powers.demo({add,coins,tile,ramp,gate,tree})
+    if(id==='fusion'){
+      tile('ice',5,124);tile('powder',124,209)
+      tile('turbo',226,320);tile('cosmic',320,543);ramp(349,0,true)
+      tile('hot',719,823);gate(795,0,.16)
+      tile('spring',880,970);add('bonus',920,0)
+      add('power',1030,0,{power:'rocket'});ramp(1150,0,true)
+      add('power',1410,0,{power:'slow'});ramp(1490,0,true)
+      add('power',1780,0,{power:'magnet'});coins(1830,-.9,.9,20,12)
+      add('power',2150,0,{power:'spring'});tile('cosmic',2190,2460);ramp(2250)
+      add('power',2635,0,{power:'shield'});chase(2710)
+    }
     if(id==='summit'){
       coins(41,0,0,5,17);gate(132)
       coins(164,0,-.18);gate(270,-.18)
       tree(245,.63);tree(324,-.71)
       coins(303,-.18,.14);gate(424,.14)
       tile('turbo',476,568,0,.39);coins(470,.13,0)
-      ramp(612);tree(659,0);coins(630,0,0,6)
+      add("power",580,0,{power:"spring"});ramp(612);tree(659,0);coins(630,0,0,6)
       gate(792,0,.44)
       split(934)
       tile('ice',1375,1540)
-      coins(1385,0,-.33,7);gate(1556,-.27)
+      add('power',1464,-.16,{power:'magnet'});coins(1385,0,-.33,7);gate(1556,-.27)
       tree(1484,.55);tree(1640,-.7)
       coins(1593,-.24,0)
       ramp(1700,0,true);coins(1725,0,0,6)
@@ -113,7 +128,8 @@ const Courses = (() => {
         else if(n)tree(next-39,center+side*.53)
         if(n%4===3)objects.at(-2).shortcut=.73*side
         if(n%4===0&&n)add('gem',next-38,center+side*.82)
-        if(n%5===4)tile(['ice','powder','hot','cosmic','turbo'][Math.floor(rand()*5)],next-100,next+13,center,.42)
+        if(n%5===2)add('power',next-66,center,{power:powers.keys[Math.floor(rand()*12)]})
+        if(n%5===4)tile(Object.keys(snow)[Math.floor(rand()*11)],next-100,next+13,center,.42)
         coins(next-90,prev,center,4,21)
         prev=center;next+=126+rand()*40;n++
       }

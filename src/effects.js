@@ -25,6 +25,9 @@ const Effects=(()=>{
       AudioEngine.play(e)
       const a=M+e.x*U*.76,k=e.type
       let text=e.name||words[k]
+      if(k==='power')text=Powers.catalog[e.power][0]+'!'
+      if(k==='blocked')text='Saved!'
+      if(k==='collapse')text='Cracked!'
       if(k==='bank')text='Boost bank +35'
       if(k==='land')text=e.bonus?e.name+' · '+e.grade+' +'+e.bonus:e.grade==='clean'?'':e.grade
       if(k==='coin'){

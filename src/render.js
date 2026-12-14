@@ -37,6 +37,7 @@ function label(text,y,size=1,color=white){
 function terrain(s,p){
   for(const tile of s.course.tiles){
     const {kind,start,stop,x:a,w}=tile
+    if(kind==='packed')continue
     const far=Math.min(s.d+282,stop),near=Math.max(s.d-78,start)
     if(near>=far)continue
     let color=Courses.snow[kind][3]
@@ -48,7 +49,12 @@ function terrain(s,p){
       if(dist>far||dist<near-25)continue
       const [u,y,z]=p(dist,a)
       at(u,y,z)
-      if(kind==='ice'){
+      const symbol={spring:'↟',candy:'+',sticky:'●',volcano:'▲',rainbow:'★'}[kind]
+      if(symbol){
+        if(kind==='rainbow')rect(-U,-48,2*U,44,0,['#33d4ef','#ffd339','#cc79f5','#75e793'][Math.round((dist-start)/26)%4])
+        c.fillStyle=white;c.textAlign='center';c.font='900 30px Arial'
+        for(let i=-2;i<=2;i++)c.fillText(symbol,i*110,0)
+      }else if(kind==='ice'){
         for(let i=-3;i<=3;i++)path([i*120,0,i*120+105,-46,i*120+60,-18],'#ffffff88')
       }else if(kind==='powder'){
         for(let i=-3;i<=3;i++)oval(i*51,-6,31,11,'#ffffff83')
@@ -121,13 +127,18 @@ function playfield(s){
       at(a,b,1,o.bump?o.bump*Math.sin(age*19)*.39*Math.exp(-age*5):0)
       pine(0,0,z*size*169,true);end()
     }
+    if(o.type==='power'){
+      at(a,b-42*z,z,Math.sin(clock*4)*.09);oval(0,0,32,32,ink,white,4)
+      c.fillStyle=gold;c.font='900 32px Arial';c.textAlign='center';c.fillText(Powers.catalog[o.power][1],0,11)
+      spark(21,-20,12);end()
+    }
     if(o.type==='giant')coin(a,b-z*47,2.45*z)
     if(o.type==='fence'){
       at(a,b,z);for(let t=-2;t<=2;t++)rect(t*U*.15,-62,11,62,2,'#b76435',ink,2)
       for(const y of [-50,-23])rect(-U*.35,y,U*.7,13,2,'#d6884b',ink,2)
       end()
     }
-    if(o.type==='coin')coin(s.rush?a+(player-a)*Math.min(1,z**5):a,b-26*z,z*Math.min(1.15,U/160))
+    if(o.type==='coin')coin(s.magnet?a+(player-a)*Math.min(1,z**5):a,b-26*z,z*Math.min(1.15,U/160))
     if(o.type==='gem'||o.type==='bonus'){
       at(a,b-(o.type==='gem'?38:132)*z,z)
       path([0,-27,22,0,0,27,-22,0],'#ff3283',ink,4);spark(0,0,16);end()
@@ -166,7 +177,11 @@ function playfield(s){
 
   const flip=(s.trick==='flip'?1:s.trick==='backflip'?-1:0)*s.rotation*2*pi
   const spin=s.trick==='spin'?s.rotation*2*pi:0
+  if(s.powers.shield||s.super)oval(player,582-lift,67,78,'#51bfe430',s.super?gold:'#26e4ff',4)
+  if(s.powers.glider&&s.air)path([player-93,545-lift,player,491-lift,player+93,545-lift,player,530-lift],gold,ink,4)
+  if(s.powers.ghost)c.globalAlpha=.49
   rider(player,632,size,s.lean,lift,flip+flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),flop,spin})
+  c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)
   end()

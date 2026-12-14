@@ -99,3 +99,7 @@ Signed off by separate gameplay/audio and visual reviewers after fixing fork str
 ### M03 · Delegated review
 
 Independent gameplay sign-off after fixing manual partial-turn scoring, grab/cross scoring, tilt reset and ramp feedback. Flight school exposes nine ramps. All five grades and the triple plus linked poses were reached by actual simulation inputs. A 60-second speed test left 30.64 seconds outside rush. Six M03 fixtures and prior tests pass. Chrome touch/replay passed. Tilt was simulated, not tested with a physical sensor.
+
+### M04 · Delegated review
+
+Independent gameplay review passed after fixes to slow time, moving hazards, healing, packed snow visuals and hot gate scoring. 21 tests pass. Power Valley visits 11 surfaces and 12 powers. Matrix tests cover 132 interactions and 66 power pairs, with the reviewer also checking reverse order. Fusion Pass stages the nine combinations. Event integration will be rerun at M08.

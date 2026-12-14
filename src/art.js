@@ -153,11 +153,14 @@ path([-20,16,1,-9,5,-9,-15,16],'#ffffffaa')
 path([-10,21,0,13,10,21],ink)
 }else {rect(-20,-8,40,13,4,'#34608a');rect(-7,-7,14,11,3,ink)}
 end();end()}
-function flag(a,b,w,h,fast=false,bend=0,hitSide=0){
+function flag(a,b,w,h,fast=false,bend=0,hitSide=0,pole,age=0){
 for(let sign of [-1,1]){
 at(a+w*sign,b,h/100);c.scale(sign,1)
 oval(12,0,30,5,'#4074bb55')
-if(hitSide===sign)c.rotate(bend*sign)
+if(hitSide===sign){
+  if(pole==='snap'){rect(-3,-21,6,21,3,ink);end();continue}
+  c.rotate(pole==='fall'?Math.min(1.5,age*6):bend*sign)
+}
 rect(-3,-100,6,100,3,ink)
 rect(-3,-51,6,23,0,red)
 let wave=5*Math.sin(clock*8+a);path([0,-98,53,-98+wave,43,-81+wave,53,-64+wave,0,-64],fast?gold:red,ink,3)

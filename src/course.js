@@ -1,7 +1,7 @@
 // Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
-    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park'}
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush'}
   const snow = {
     packed: [1,1,'Packed snow','#e9faff'],
     powder: [.76,1.45,'Deep powder','#89cdff'],
@@ -35,6 +35,7 @@ const Courses = (() => {
       coins(a+249,.54,.45,5)
       add('bonus',a+304,.5)
       coins(a+211,-.5,-.33,6)
+      for(const obj of objects)if(obj.type==='coin'&&obj.d>=a&&obj.d<a+355)obj.lane=obj.x>0?'Summit':'Valley'
       gate(a+405,0,.46)
     }
     function chase(a){
@@ -79,7 +80,12 @@ const Courses = (() => {
     if(id==='impact'){
       gate(128,.34);tree(299,0);tree(477,.34)
       tile('turbo',550,780)
-      tree(714,.27);gate(858,-.34);end=980
+      tree(650,.15);tree(714,.15);gate(758,.49);add('fence',819,.15)
+      tile('powder',906,1165);tree(1080,.15);end=1275
+    }
+    if(id==='reward'){
+      coins(44,0,0,20,24);add('giant',575,0);gate(635);gate(739);gate(841)
+      coins(895,.6,-.65,7);end=1130
     }
     if(id==='air'){
       ramp(130);coins(150,0);tile('cosmic',320,483);ramp(408,0,true)

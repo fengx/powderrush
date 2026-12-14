@@ -1,6 +1,6 @@
 # Powder Rush 3.0 · Release plan
 
-**0 of 12 milestones accepted. M01 is ready for owner review.** The existing game is the comparison build. This plan covers the full proposal, including the stretch ideas. No 3.0 implementation has been accepted.
+**2 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
 
@@ -12,8 +12,8 @@ Use this table as the single source of milestone status. A check in the work lis
 
 | ID | Playable result | Status | Review question |
 |---|---|---|---|
-| [M01](#m01) | The first 30 seconds | Ready for review | Is an ordinary run worth repeating immediately? |
-| [M02](#m02) | Soundtrack and full physical feedback | Planned | Can you hear and feel what happened without reading the HUD? |
+| [M01](#m01) | The first 30 seconds | Signed off | Is an ordinary run worth repeating immediately? |
+| [M02](#m02) | Soundtrack and full physical feedback | Signed off | Can you hear and feel what happened without reading the HUD? |
 | [M03](#m03) | Trick mastery and racing speed | Planned | Do better inputs produce better runs? |
 | [M04](#m04) | Eleven surfaces and twelve power-ups | Planned | Can you predict and exploit their combinations? |
 | [M05](#m05) | A fair, branching mountain | Planned | Are both routes viable and meaningfully different? |
@@ -50,12 +50,12 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Finish the sound and impact systems
 
-- [ ] Build 45–60 distinct sound events with variation, stereo placement, priority, cooldowns, ducking and independent saved music/effects levels. Use original or properly licensed material and retain provenance. Verify audio unlock, pause, resume and mute on touch devices.
-- [ ] Give coins a metal attack, tuned bell, sparkle and stereo decay. Tune a three-note phrase, 5/10/20 chains, giant coins, magnet swirl and secret treasure. Add visible chain progress, a jackpot cascade and score feedback at the pickup.
-- [ ] Make the full movement mix respond to speed, left/right edge pressure, reversals, braking, ice, powder and high-speed rumble. Score the ramp approach, compression, takeoff, airborne quiet, rotation, clean, rough and huge landings. Add wood, branches, falling snow, ski clatter, poles, fences, ice, skier voices, grunts, crowd and avalanche sounds.
-- [ ] Compose 6–8 synchronized music layers for menu, cruising, combo, fast skiing, turbo, airtime, landing, chase, record and crash/recovery. Test transitions during overlapping events and when music is disabled.
-- [ ] Implement directional powder, chunks, crystals, needles, splinters, coin fragments, stars, trails, confetti and impact rings with pooling, gravity, rotation, opacity and adaptive limits. Use the [effects budgets](planning/COVERAGE.md#effects-budgets).
-- [ ] Distinguish a bump, heavy crash, branch brush and turbo smash. Stage compression, bend, recoil, pole/leg flail, falling canopy snow and recovery. Start with 0–60 ms impact pause and roughly 700 ms recovery. Keep controls responsive. Make flags flutter, whip, bend back, fall or snap. Build escalating perfect-gate effects and smash chains.
+- [x] Build 45–60 distinct sound events with variation, stereo placement, priority, cooldowns, ducking and independent saved music/effects levels. Use original or properly licensed material and retain provenance. Verify audio unlock, pause, resume and mute on touch devices.
+- [x] Give coins a metal attack, tuned bell, sparkle and stereo decay. Tune a three-note phrase, 5/10/20 chains, giant coins, magnet swirl and secret treasure. Add visible chain progress, a jackpot cascade and score feedback at the pickup.
+- [x] Make the full movement mix respond to speed, left/right edge pressure, reversals, braking, ice, powder and high-speed rumble. Score the ramp approach, compression, takeoff, airborne quiet, rotation, clean, rough and huge landings. Add wood, branches, falling snow, ski clatter, poles, fences, ice, skier voices, grunts, crowd and avalanche sounds.
+- [x] Compose 6–8 synchronized music layers for menu, cruising, combo, fast skiing, turbo, airtime, landing, chase, record and crash/recovery. Test transitions during overlapping events and when music is disabled.
+- [x] Implement directional powder, chunks, crystals, needles, splinters, coin fragments, stars, trails, confetti and impact rings with pooling, gravity, rotation, opacity and adaptive limits. Use the [effects budgets](planning/COVERAGE.md#effects-budgets).
+- [x] Distinguish a bump, heavy crash, branch brush and turbo smash. Stage compression, bend, recoil, pole/leg flail, falling canopy snow and recovery. Start with 0–60 ms impact pause and roughly 700 ms recovery. Keep controls responsive. Make flags flutter, whip, bend back, fall or snap. Build escalating perfect-gate effects and smash chains.
 
 **Review run.** Compare two coin mixes at equal volume. Collect 20 coins, reverse a carve, jump and land, graze a tree, hit it slowly and at speed, then smash it and a pole in turbo. Review slow motion and an audio-only recording. Check that reward cues remain audible and feedback is still understandable muted.
 

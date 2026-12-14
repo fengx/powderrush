@@ -5,6 +5,10 @@ The owner accepted M01, requested lower latency and richer audio, then authorize
 
 Sign-off covers implemented features and reproducible technical checks. Never count scripted replays as participant responses. Physical handset results, human preference, replay willingness and enjoyment stay unmeasured without participants. Preserve original scope and record exceptions explicitly.
 
+## M01 · PR [#1](https://github.com/fengx/powderrush/pull/1)
+
+The owner approved Summit after the four passes and separate art and gameplay reviews. [Evidence](m01/README.md) includes the original capture and the first candidate. The report of lag after that review opened a performance fix in M02 and a further comparison in M11. The protected preview required team access, so subsequent public reviews use the official alias.
+
 ## M02 · PR [#2](https://github.com/fengx/powderrush/pull/2)
 
 Signed off by separate gameplay/audio and visual reviewers after fixing fork streaks, late ramp cues, bell selection and muted studio feedback. Ten simulation checks, Chrome and WebKit controls, touch audio capture and full-run profiles passed. The 2× desktop canvas dropped from 7.7 to 3.1 million pixels. Keyboard movement at 333 ms rose from 0.317 to 0.459 slope units. Full test runs reached 60 FPS here. M01 was already near 60 in emulation, so the owner’s specific device slowdown remains unconfirmed. See planning/m02 for original music provenance, recordings, test setups and raw measurements.
@@ -44,3 +48,7 @@ Art and gameplay reviewers signed off after correcting contradictory mode points
 ## M11 · PR [#11](https://github.com/fengx/powderrush/pull/11)
 
 Gameplay and art reviewers signed off technically after fixes for keyboard activation, paused-run navigation, flash and motion controls, small targets and focus on short screens. See planning/m11/README.md for 16 paired technical trials per pass, 600 balance runs over two passes, 200 independent follow-up runs and 80 motion samples. Idle survival at 90 seconds fell from 33/100 to 7/100. Continuous tracking stayed at 100/100. All 240,000 simulated gates passed. All 55 regression tests, desktop and touch flows, Chrome and WebKit, mix, modes and save tests passed. Three full Chrome profiles averaged 60 FPS. Narrow screens retain tight ski-tail spacing. Human satisfaction, fatigue, retention and physical display latency remain unmeasured and unchecked. No exception or enjoyment multiplier inferred.
+
+## M12 · PR [#12](https://github.com/fengx/powderrush/pull/12)
+
+Independent art and gameplay reviews passed before publication. The 21-section audit, source and asset provenance, player script, recording, hashes and recovery steps are in planning/m12. All 58 automated tests, Chrome and matching WebKit checks passed. Deployed candidate 3f6835d to https://scrollx-liard.vercel.app/ as dpl_5tTFG9A4qC684vGu9E6W3YEhWKHQ. Prior production dpl_299NkRXXBEepDToGtrVSYqynH2RT remains the rollback target. All 22 public files matched. Signed-out play, audio, 1846-point reload, restart, 47 routes, eight mode replays, date rollover and accessibility passed. Three public Chrome runs averaged 60 FPS. Technical release signed off under delegated authority. Participant outcomes and physical mobile results remain open.

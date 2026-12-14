@@ -1,14 +1,14 @@
 # Powder Rush 3.0 · Release plan
 
-**11 of 12 milestones signed off technically.** See [decisions and limitations](planning/DECISIONS.md).
+**12 of 12 milestones signed off technically.** See [decisions and limitations](planning/DECISIONS.md).
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
 
-[M01 preview](https://scrollx-ox1ntfq79-felix-7ae0.vercel.app) · [Review evidence](planning/m01/README.md) · [All milestone PRs](https://github.com/fengx/powderrush/pulls)
+[Release audit](planning/m12/README.md) · [Watch Summit](planning/m12/Summit.mp4) · [Original M01 evidence](planning/m01/README.md) · [Merged milestones](https://github.com/fengx/powderrush/pulls?q=is%3Apr+is%3Amerged)
 
 ## Progress board
 
-Use this table as the single source of milestone status. A check in the work lists below means the work was verified. Only an accepted review counts toward the total above.
+Use this table as the single source of milestone status. A check in the work lists below means the work was verified. The total reflects technical sign-off. Unchecked items in M11 and M12 require participants or physical devices.
 
 | ID | Playable result | Status | Review question |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M09](#m09) | Progression, rewards and replay | Signed off | Is there a reason to start another run? |
 | [M10](#m10) | Eight complete modes | Signed off | Does each mode reward a different strategy? |
 | [M11](#m11) | Playtest and balance | Signed off | Which changes measurably improve enjoyment? |
-| [M12](#m12) | Verified release | Planned | Can we account for every promise and safely ship? |
+| [M12](#m12) | Verified release | Signed off | Can we account for every promise and safely ship? |
 
 ## How we proceed
 
@@ -156,8 +156,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Audit and ship
 
-- [ ] Verify all 21 proposal sections and every named inventory item against a playable build, test or recording. Retest the final preview with no placeholders, unreachable features, missing asset rights, unresolved critical bugs or unreviewed scope changes. Include a release manifest, test instructions and recovery plan.
-- [ ] Compare production baseline with the release candidate on desktop and physical mobile hardware. Verify loading, saved data, audio unlock, complete runs, all modes, performance and restart. Document remaining limitations.
-- [ ] Present the candidate for release approval before changing production. After approval, deploy that exact build, confirm the public URL and assets, smoke-test a run and saved score, and record the release and rollback identifiers. Roll back if critical checks fail.
+- [x] Verify all 21 proposal sections and every named inventory item against a playable build, test or recording. Retest the final preview with no placeholders, unreachable features, missing asset rights, unresolved critical bugs or unreviewed scope changes. Include a release manifest, test instructions and recovery plan.
+- [ ] Compare production baseline with the release candidate on physical mobile hardware.
+- [x] Compare baseline and release on desktop and emulated touch. Verify loading, saved data, audio unlock, complete runs, all modes, performance and restart. Document remaining limitations.
+- [x] Obtain independent technical sign-off before changing production under delegated authority. Then deploy that exact build, confirm the public URL and assets, smoke-test a run and saved score, and record the release and rollback identifiers. Roll back if critical checks fail.
 
-**Review run.** Owner reviews the final scope report and preview first. Mark M12 accepted only after approval and successful live verification. Report feature coverage, human outcomes and open limitations separately.
+**Review run.** The owner delegated review and publication. Mark technical acceptance only after independent candidate review and successful live verification. Report feature coverage, human outcomes and open limitations separately.

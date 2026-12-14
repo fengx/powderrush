@@ -16,3 +16,7 @@ Independent gameplay sign-off after fixing manual partial-turn scoring, grab/cro
 ## M04 · PR [#4](https://github.com/fengx/powderrush/pull/4)
 
 Independent gameplay review passed after fixes to slow time, moving hazards, healing, packed snow visuals and hot gate scoring. 21 tests pass. Power Valley visits 11 surfaces and 12 powers. Matrix tests cover 132 interactions and 66 power pairs, with the reviewer also checking reverse order. Fusion Pass stages the nine combinations. Event integration will be rerun at M08.
+
+## M05 · PR [#5](https://github.com/fengx/powderrush/pull/5)
+
+Independent review passed. 10,000 deterministic 24-gate drives, 240,000 geometric checks and 39,000 independently driven gate crossings including shortcuts passed. 10,775 fallback joins had stale metadata corrected. Tier five traces are in planning/milestones. All 60 authored phrases and 20 forks appeared. Grand tour runs on a fixed 90-second schedule. Its 18 beat markers are cues pending event integration at M08. 23 tests and Chrome checks passed.

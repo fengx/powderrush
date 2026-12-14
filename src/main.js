@@ -48,7 +48,7 @@ function home(){
 }
 function routes(){
   AudioEngine.unlock()
-  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos']
+  const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec']
   const choices=Object.entries(Courses.names).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
@@ -67,6 +67,7 @@ function pause(){
 function resume(){AudioEngine.unlock();display('play');previousTime=performance.now()}
 function toggle(){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
 function start(tape=null){
+  if(tape&&tape.version!==Routes.version)return home()
   watch=tape;playIndex=0;inputs=[];recording=[]
   selected=tape?.id||selected
   startSeed=tape?.seed||(selected==='endless'?1+Math.floor(Math.random()*999999):37)
@@ -77,7 +78,7 @@ function start(tape=null){
 }
 function finish(){
   if(!watch){
-    lastRun={id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick}
+    lastRun={version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick}
     if(['summit','endless'].includes(selected)&&run.score>best){run.record=true;AudioEngine.play({type:'record'});best=run.score;save('powderBest',best)}
   }
   const reason=run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
@@ -105,7 +106,7 @@ const hudNodes={}
 function updateHud(s){
   const put=(id,value)=>{const el=hudNodes[id]??=$(id);if(el.textContent!==String(value))el.textContent=value}
   put('#score',s.score.toLocaleString())
-  put('#speed',Math.round(s.speed*.72))
+  put('#speed',s.id==='tour'?72:Math.round(s.speed*.72*s.timeScale))
   put('#distance',Math.floor(s.d/5)+' m')
   if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/176*100)+'%')}
   put('#lives','♥'.repeat(s.hearts)+'♡'.repeat(3-s.hearts))
@@ -120,6 +121,7 @@ function updateHud(s){
   if(fork&&fork.d-s.d<195&&!s.branch)text='← Powder  ·  Hot →'
   if(s.started)text='Escape · '+Math.ceil(Math.max(0,s.course.end-s.d)/5)+' m'
   put('#buffs',Object.entries(s.powers).map(([k,t])=>Powers.catalog[k][0]+' '+Math.ceil(t-s.time)+'s').join('  ·  '))
+  if(s.id==='tour')text=Routes.beats[Math.min(17,Math.floor(s.d/500))]+' · '+Math.max(0,Math.ceil(90-s.d/100))+'s'
   put('#status',text)
 }
 function redraw(){

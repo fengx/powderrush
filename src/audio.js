@@ -148,7 +148,9 @@ const AudioEngine=(()=>{
         else{hit('break',.82,.081);if(e.count>1)hit('chain',.78,.15,1)}
         break
       case 'brush':hit('brush');hit('branch',.45,.02);hit('cascade',.33,.11);break
-      case 'pass':hit('pass');hit(e.x<0?'woo':'hey',.44,.08);break
+      case 'guide':case 'raceWin':case 'copy':case 'rescue':hit('treasure',.64);break
+      case 'draft':hit('boost',.6);break
+      case 'challenge':case 'jostle':case 'reaction':case 'closePass':case 'pass':hit('pass');hit(e.x<0?'woo':'hey',.44,.08);break
       case 'alarm':quieter(.47,.52);hit('alarm',.95);hit('alarm',.42,.35,1.5);break
       case 'win':case 'lose':case 'record':
         hit(e.type==='win'?'finish':e.type,.9,0,1)

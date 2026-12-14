@@ -1,13 +1,14 @@
 const Ski = (() => {
   const courses=typeof module==='undefined'?Courses:require('./course.js')
   const magic=typeof module==='undefined'?Powers:require('./powers.js')
+  const team=typeof module==='undefined'?Team:require('./rivals.js')
   const free=typeof module==='undefined'?Freestyle:require('./tricks.js')
   const dt=1/120
   const bound=(n,r=1)=>Math.max(-r,Math.min(r,n))
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k))
   function create(id='summit',seed=37,tier=0){
     return {id,seed,course:courses.build(id,seed,tier),tick:0,time:0,d:0,x:0,v:0,lean:0,
-      powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
+      duels:[],passes:0,powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
   }
@@ -82,11 +83,7 @@ const Ski = (() => {
     s.speed=ease(s.speed,s.crash?37:Math.min(176,target-drag),s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
-    for(const r of C.racers){
-      r.d+=r.speed*dt*(s.powers.freeze?0:s.timeScale)
-      r.pos=r.x+.16*Math.sin(s.worldTime*2+r.hue)
-      if(r.d<=s.d&&!r.passed){r.passed=true;emit('pass',{x:r.pos});s.points+=40}
-    }
+    team.update(s,emit,dt)
     for(const o of C.objects){
       if(o.kind==='moving'&&!s.powers.freeze)o.x=.48*Math.sin(s.worldTime*2.25)
       if(!o.hit&&o.d>=s.d&&!o.warned&&o.type==='ramp'&&o.d-s.d<s.speed*.34&&Math.abs(s.x-o.x)<.35){o.warned=true;emit('launchPad')}
@@ -108,7 +105,7 @@ const Ski = (() => {
       if(o.type==='fence'&&!s.immune&&gap<.32&&!s.air){o.gone=true;emit('fence',{x:o.x});s.speed*=.82
       }
       if(o.type==='gem'&&gap<.18){o.gone=true;s.hearts=Math.min(3,s.hearts+1);s.points+=100;emit('gem')}
-      if(o.type==='bonus'&&gap<.26&&s.air){o.gone=true;s.points+=300;emit('bonus')}
+      if(o.type==='bonus'&&gap<.26&&(s.air||s.sky>s.d)){o.gone=true;s.points+=300;emit('bonus')}
       if(o.type==='ramp'&&!s.air&&gap<.29)launch(o.big?'big':'ramp',o)
       if(o.type==='gate'){
         const short=o.shortcut!=null&&Math.abs(s.x-o.shortcut)<.18

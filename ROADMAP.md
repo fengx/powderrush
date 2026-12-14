@@ -17,7 +17,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M03](#m03) | Trick mastery and racing speed | Signed off | Do better inputs produce better runs? |
 | [M04](#m04) | Eleven surfaces and twelve power-ups | Signed off | Can you predict and exploit their combinations? |
 | [M05](#m05) | A fair, branching mountain | Signed off | Are both routes viable and meaningfully different? |
-| [M06](#m06) | Living slopes and rivals | Planned | Do other skiers create opportunities that feel fair? |
+| [M06](#m06) | Living slopes and rivals | Signed off | Do other skiers create opportunities that feel fair? |
 | [M07](#m07) | Twelve environments and discoveries | Planned | Can you recognize each place by how you play it? |
 | [M08](#m08) | Chases and spectacular events | Planned | Are the big moments exciting, readable and earned? |
 | [M09](#m09) | Progression, rewards and replay | Planned | Is there a reason to start another run? |
@@ -94,9 +94,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Bring other skiers to life
 
-- [ ] Implement beginner, pro, snowboarder, speed racer, trick specialist, tourist, instructor with students, recurring rival, golden skier and yeti. Use locally simulated behavior, readable intentions and fair spacing. Give each a recognizable silhouette and movement.
-- [ ] Add drafting, close passes, trick copying, short races, fallen-skier avoidance, rescues, following a secret guide and turbo chain reactions. Add cheering, waving, panic, backward glances and challenge gestures.
-- [ ] Make collisions recoverable. Ensure moving skiers cannot seal every escape lane, appear inside the player or occupy an unavoidable landing zone. Persist rival history locally.
+- [x] Implement beginner, pro, snowboarder, speed racer, trick specialist, tourist, instructor with students, recurring rival, golden skier and yeti. Use locally simulated behavior, readable intentions and fair spacing. Give each a recognizable silhouette and movement.
+- [x] Add drafting, close passes, trick copying, short races, fallen-skier avoidance, rescues, following a secret guide and turbo chain reactions. Add cheering, waving, panic, backward glances and challenge gestures.
+- [x] Make collisions recoverable. Ensure moving skiers cannot seal every escape lane, appear inside the player or occupy an unavoidable landing zone. Persist rival history locally.
 
 **Review run.** Draft, pass, race and rescue. Follow the golden skier to a hidden reward. Test a crowded slalom and a landing in traffic. Verify all ten characters through selectable encounters and deterministic reruns.
 

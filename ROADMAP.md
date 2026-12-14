@@ -1,8 +1,10 @@
 # Powder Rush 3.0 · Release plan
 
-**0 of 12 milestones accepted. Next up is M01, the first 30 seconds.** The existing game is the comparison build. This plan covers the full proposal, including the stretch ideas. No 3.0 implementation has been accepted.
+**0 of 12 milestones accepted. M01 is ready for owner review.** The existing game is the comparison build. This plan covers the full proposal, including the stretch ideas. No 3.0 implementation has been accepted.
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
+
+[M01 preview](https://scrollx-ox1ntfq79-felix-7ae0.vercel.app) · [Review evidence](planning/m01/README.md) · [All milestone PRs](https://github.com/fengx/powderrush/pulls)
 
 ## Progress board
 
@@ -10,7 +12,7 @@ Use this table as the single source of milestone status. A check in the work lis
 
 | ID | Playable result | Status | Review question |
 |---|---|---|---|
-| [M01](#m01) | The first 30 seconds | In progress | Is an ordinary run worth repeating immediately? |
+| [M01](#m01) | The first 30 seconds | Ready for review | Is an ordinary run worth repeating immediately? |
 | [M02](#m02) | Soundtrack and full physical feedback | Planned | Can you hear and feel what happened without reading the HUD? |
 | [M03](#m03) | Trick mastery and racing speed | Planned | Do better inputs produce better runs? |
 | [M04](#m04) | Eleven surfaces and twelve power-ups | Planned | Can you predict and exploit their combinations? |
@@ -37,10 +39,10 @@ Use this table as the single source of milestone status. A check in the work lis
 
 Build the first milestone as a short, repeatable course plus the existing endless run. Use the four passes below in order. They share one owner review.
 
-- [ ] **A · Preserve and measure.** Archive the original game, capture comparable desktop and touch runs, record the current scores and performance, and preserve the existing best score. Separate input, physics, audio, effects, rendering, course data and game state. Add fixed simulation steps, deterministic seeds, input replay, local event timing and a test course selector. Keep the game lightweight and compatible with static hosting.
-- [ ] **B · Make plain skiing fun.** Replace horizontal sliding with momentum, edge grip, speed-dependent turn radius, relative drag and keyboard carving. Animate skis, knees, hips, torso, poles and scarf. Add matching tracks, directional spray, speedometer, readable hearts and combo HUD. Build an empty-slope comparison with the same inputs.
-- [ ] **C · Make actions satisfying.** Add layered ski hiss, carving, wind, musical coin runs, jumps, ramps, flips, landings, physical impacts, near misses and a first adaptive music mix. Add bending flags, shaking and breakable trees, falling snow, comic crashes, a distinct turbo ignition and speed-responsive camera. Include mute, reduced motion and a quick restart.
-- [ ] **D · Compose the demonstration.** Include packed snow, deep powder, ice, yellow turbo, red hot and purple low-gravity snow. Offer at least two ramps and two tricks, two other skiers and a short escapable avalanche. Put optional mechanics on branches so the main line stays readable. Provide an easy way to replay either branch.
+- [x] **A · Preserve and measure.** Archive the original game, capture comparable desktop and touch runs, record the current scores and performance, and preserve the existing best score. Separate input, physics, audio, effects, rendering, course data and game state. Add fixed simulation steps, deterministic seeds, input replay, local event timing and a test course selector. Keep the game lightweight and compatible with static hosting.
+- [x] **B · Make plain skiing fun.** Replace horizontal sliding with momentum, edge grip, speed-dependent turn radius, relative drag and keyboard carving. Animate skis, knees, hips, torso, poles and scarf. Add matching tracks, directional spray, speedometer, readable hearts and combo HUD. Build an empty-slope comparison with the same inputs.
+- [x] **C · Make actions satisfying.** Add layered ski hiss, carving, wind, musical coin runs, jumps, ramps, flips, landings, physical impacts, near misses and a first adaptive music mix. Add bending flags, shaking and breakable trees, falling snow, comic crashes, a distinct turbo ignition and speed-responsive camera. Include mute, reduced motion and a quick restart.
+- [x] **D · Compose the demonstration.** Include packed snow, deep powder, ice, yellow turbo, red hot and purple low-gravity snow. Offer at least two ramps and two tricks, two other skiers and a short escapable avalanche. Put optional mechanics on branches so the main line stays readable. Provide an easy way to replay either branch.
 
 **Review run.** Use the same seed twice. First steer gently through coins, gates and a ramp. Then take the risky line, clip a flag, hit a tree and restart. Try the chase separately. Compare the empty slope and coin sounds with the original. Check that touch-down alone causes no turn, that the skis follow the tracks, and that every collision changes the object and rider visibly. On the intended clean route, aim for first reward under 2 seconds, boost under 10 seconds and jump under 15 seconds. Log actual timings.
 

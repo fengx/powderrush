@@ -86,4 +86,8 @@ For voluntary play, offer equal time windows, avoid prompting retries and exclud
 
 ## Review history
 
-No decisions recorded yet.
+### M01 · Attempt 1 · December 14, 2026
+
+[Evidence and play script](m01/README.md) · [Draft PR #1](https://github.com/fengx/powderrush/pull/1) · Candidate d546408, seed 37. All four passes implemented. Independent art and gameplay reviews passed after fixes. Physical device feel and owner enjoyment are unmeasured.
+
+**Owner decision pending.** Keep M01 open. Record feedback here and retest any revisions before merge. M02 is checklist-only and blocked on M01 acceptance and merge.

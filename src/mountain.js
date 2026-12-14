@@ -1,5 +1,6 @@
 // One course unit is 25 cm. Rendering and collisions sample the same cross section.
 const Mountain=(()=>{
+ const encounters=typeof module==='undefined'?Encounters:require('./encounters')
  const stakes=typeof module==='undefined'?Stakes:require('./stakes')
  const forks=typeof module==='undefined'?Junctions:require('./junctions')
  const span=1800
@@ -18,12 +19,16 @@ const Mountain=(()=>{
  function build(seed,api){
    const site=seed>=10000&&seed<10015?seed-10000:null
    const layout=seed>=11000&&seed<11030?seed-11000:null
-   const total=site!=null||layout!=null?1:6
+   const hazard=seed>=12000&&seed<12018?seed-12000:null
+   const rare=seed>=13000&&seed<13015?seed-13000:null
+   const demo=hazard!=null||rare!=null
+   const total=demo||site!=null||layout!=null?1:6
    const sections=Array.from({length:total},(_,i)=>({
      start:i*span+360,k:site??(seed+i*7)%15,sign:(i+seed)%2?1:-1
    }))
-   if(site===null)sections.forEach((q,i)=>forks.setup(q,layout??(seed+7*i)%30))
-   const m={sections,api,site,layout,path:[],total,seed,alt:4800}
+   if(demo)sections[0].k=4
+   if(!demo&&site===null)sections.forEach((q,i)=>forks.setup(q,layout??(seed+7*i)%30))
+   const m={hazard,rare,sections,api,site,layout,path:[],total,seed,alt:4800}
    stakes.init(m)
    return m
  }
@@ -46,6 +51,8 @@ const Mountain=(()=>{
  }
  function populate(m,q){
    const {add,gate,coins,ramp,tile}=m.api,a=q.start
+   encounters.setup(m,q,sample)
+   const clear=!!q.encounter
    for(const t of [202,490,844]){
      const x=sample(q,a+t).x
      gate(a+t,x,q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank])
@@ -55,8 +62,8 @@ const Mountain=(()=>{
    if(q.k===2)tile('ice',a+50,a+1020)
    if(q.k===9)tile('ice',a+300,a+710)
    if(q.k===12)tile('powder',a+80,a+980)
-   if(q.k===5)for(let t=280;t<900;t+=175)add('mound',a+t,sample(q,a+t).x)
-   if(q.k===13||q.k===3)for(const t of [330,672])add('tree',a+t,sample(q,a+t).x+(t===330?.35:-.35))
+   if(q.k===5)for(let t=clear?455:280;t<900;t+=175)add('mound',a+t,sample(q,a+t).x)
+   if(q.k===13||q.k===3)for(const t of m.total>1?[672]:[330,672])add('tree',a+t,sample(q,a+t).x+(t===330?.35:-.35))
    if(q.k===14){ramp(a+550,sample(q,a+550).x,true);add('bonus',a+637,sample(q,a+637).x)}
    if(q.k===11)for(const t of [270,690])add('bonus',a+t,t===270?.66:-.66)
    if(q.k===2||q.k===6||q.k===8||q.k===14){
@@ -64,7 +71,7 @@ const Mountain=(()=>{
    }
    if(q.rank>=2){
      for(const t of [350,705])add('giant',a+t,sample(q,a+t).x)
-     if(q.rank===4){ramp(a+330,0,true);add('bonus',a+423,0)}
+     if(q.rank===4&&!clear){ramp(a+330,0,true);add('bonus',a+423,0)}
    }
    q.ready=true
  }
@@ -126,6 +133,8 @@ const Mountain=(()=>{
    }
  }
  function contact(s,o,gap,emit,hurt,launch){
+   if(o.type==='visitor'||o.type==='encounter')encounters.contact(s,o,gap,emit,
+     (name,fall)=>impact(s,emit,hurt,name,fall),launch,()=>stakes.skim(s,emit),why=>stakes.recover(s,emit,why))
    if(o.type==='arch'){
      if(s.air||s.speed*.9>o.limit)impact(s,emit,hurt,s.air?'Low roof!':'Brake before the bend')
      else {s.points+=240;emit('clear',{name:'Smooth exit +240'})}

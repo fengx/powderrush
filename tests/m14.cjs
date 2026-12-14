@@ -55,12 +55,12 @@ test('D · a lodge protects the purse, a crash costs only unbanked points',()=>{
   const s=S.create('descent',37),m=s.course.mountain,v=m.vault
   while(s.d<1460)drive(s)
   assert(v.lodge&&v.loot)
-  const n=v.loot,p=s.points
+  const n=v.loot,p=s.points,lost=v.lost
   while(s.d<1722)S.step(s,steer(s,x))
   assert.equal(v.bank,x<0?n:0)
   assert.equal(v.mult,x<0?1:2)
   V.settle(s,()=>{},false,true)
-  assert.equal(v.lost,x<0?0:n*2)
+  assert.equal(v.lost-lost,x<0?0:n*2)
   assert.equal(s.points,x<0?p+n:p)
  }
 })
@@ -77,5 +77,27 @@ test('D · close call ladder, cooldown and one rescue attempt',()=>{
   for(let i=0;i<96;i++)S.step(r,0,jump&&i===95)
   assert.equal(r.hearts,+jump);assert.equal(!!r.outcome,!jump)
   assert(m.vault.used)
+ }
+})
+const pilot=require('./expedition.cjs')
+test('E · 33 announced encounters all have clean exits',()=>{
+ for(const [base,n] of [[12000,18],[13000,15]])for(let i=0;i<n;i++){
+  const s=S.create('descent',base+i)
+  while(!s.outcome&&s.tick<5000)S.step(s,...pilot(s))
+  const e=s.course.mountain.current.encounter
+  assert(e.done&&s.first.win&&s.hearts===3&&s.first.notice,JSON.stringify([base+i,s.first]))
+ }
+})
+test('E · trick boost is consumed on the actual landing',()=>{
+ for(const [seed,bonus] of [[13001,900],[13009,600]]){
+  const s=S.create('descent',seed)
+  while(s.d<970){
+   const input=pilot(s)
+   if(s.air&&s.prism&&!s.trick){input[0]=0;input[1]=true}
+   S.step(s,...input)
+   const e=s.events.find(e=>e.type==='land')
+   if(e){assert.equal(e.bonus,bonus);assert.equal(s.prism,0)}
+  }
+  assert(s.first.flip&&s.first.land)
  }
 })

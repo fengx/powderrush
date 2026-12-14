@@ -1,4 +1,5 @@
 const Ski = (() => {
+  const encounters=typeof module==='undefined'?Encounters:require('./encounters')
   const stakes=typeof module==='undefined'?Stakes:require('./stakes')
   const edges=typeof module==='undefined'?Edges:require('./edges')
   const hills=typeof module==='undefined'?Mountain:require('./mountain')
@@ -62,8 +63,9 @@ const Ski = (() => {
       s.air=Math.max(0,s.air-dt*s.timeScale)
       free.update(s,held,dt)
       if(!s.air){
-        const result=free.land(s),bonus=result.bonus
-        s.points+=bonus;s.land=.26;emit('land',{...result,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
+        const result=free.land(s),bonus=result.bonus*(s.prism||1)
+        s.prism=0
+        s.points+=bonus;s.land=.26;emit('land',{...result,bonus,trick:s.trick,quality:Math.abs(s.lean)>.84?'rough':s.flight>1.3?'heavy':'land'})
         if(result.signature)emit('signature',{name:result.signature+' · +'+bonus})
         s.trick='';s.rotation=0
       }
@@ -106,6 +108,7 @@ const Ski = (() => {
     if(C.mountain)hills.update(s,emit,hurt,launch)
     team.update(s,emit,dt)
     for(const o of C.objects){
+      if(o.e)encounters.move(s,o,emit)
       if(o.hazard)events.move(s,o)
       if(o.type==='discovery'&&!o.hit){
         o.base??=o.x

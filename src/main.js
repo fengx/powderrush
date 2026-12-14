@@ -128,6 +128,10 @@ function start(tape=null){
   const date=tape?.date||Passport.day()
   const opponent=selected==='ghost'?(tape?tape.opponent:personal):null
   startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
+  if(selected==='descent'&&!tape)for(const [key,base,n] of [['hazard',12000,18],['rare',13000,15]]){
+    const value=query.get(key)
+    if(/^\d{1,2}$/.test(value)&&Number(value)<n)startSeed=base+Number(value)
+  }
   if(selected==='descent'&&!tape&&/^([0-9]|1[0-4])$/.test(query.get('site')))startSeed=10000+Number(query.get('site'))
   if(selected==='descent'&&!tape&&/^(?:[0-9]|[12][0-9])$/.test(query.get('fork')))startSeed=11000+Number(query.get('fork'))
   run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
@@ -309,6 +313,7 @@ function updateHud(s){
     else if(s.air&&s.trick)text=s.prepared?'Landing':'Release upright'
     else if(gap)text=s.air?'Over the gap':gap.d-s.d<48?'Jump!':'Gap · '+Math.ceil((gap.d-s.d)/4)+' m'
   }
+  if(s.course.mountain)text=Encounters.hint(s)||text
   const purse=s.course.mountain?.vault
   if(purse?.save)text='Jump now!'
   else if(purse?.lodge)text=!purse.loot?'Empty purse · keep skiing':purse.mult===5?'Maximum · banking':'Lodge · steer to choose'

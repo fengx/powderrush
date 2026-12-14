@@ -76,3 +76,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-D · Risk the purse and earn a rescue
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&journey=quick). Both reviewers approved after closing the empty-purse carry exploit, resetting perfect streaks on crashes and clearing obstructed lodge and rope feedback. Five skim levels pay 75–1,200. Six recovery sources share a 32-second cooldown. One 96-tick last-heart rope chance follows the first section. The seed 37 comparison before later encounters earned 42,750 banking versus 94,900 carrying. Reload replay matched 11,275 ticks. A simultaneous charge can brush card outlines on short landscape screens.
+
+### M14-E · Animate eighteen hazards and fifteen rare encounters
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&rare=9). Art and gameplay signed off. All 33 rehearsals cleared and all warnings rendered across two orientations. The reviewer cleared 270 six-section descents over 90 seeds using three steering policies. Removed conflicting ramps, added slow bridge cues and widened the chasm warning. Prism and Night now pay 900 and 600 for the same perfect flip on the actual landing. Use hazard=0–17 or rare=0–14.

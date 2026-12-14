@@ -4,6 +4,7 @@ const Effects=(()=>{
   const words={draft:'Slipstream! +60',raceWin:'Race won! +250',raceLoss:'Rival wins',copyCue:'Copy the flip!',challenge:'Catch me!',reaction:'Wave! +160',copy:'In sync! +350',guide:'Secret trail +500',rescue:'Rescue! +200',jostle:'Easy there!',closePass:'Close pass +100',boost:'Powder rush!',ramp:'Jump again to flip',big:'Big air!',flip:'Front flip',spin:'Spin!',clear:'Cleared!',crash:'Oof!',brush:'Close call! +40',bonus:'Sky bonus +300',pass:'Overtake! +40',alarm:'Avalanche!',miss:'Missed gate',shortcut:'Shortcut!',gem:'Extra heart!',bump:'Bonk!',giant:'Giant coin +250',fence:'Timber!'}
   function reset(){used=fall=0;ruts=[];message='';until=pop=0;reward=null}
   function spray(a,y,color,n,force,kind='snow',bias=0){
+    if((quietFlashes||reduced)&&['ring','confetti','star'].includes(kind))return
     const amount=Math.ceil(n*(reduced?.17:[.36,.65,1][detail]))
     for(let i=0;i<amount&&used<[140,260,400][detail];i++){
       const f=pool[used++]

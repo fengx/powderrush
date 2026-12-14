@@ -107,5 +107,13 @@ nav button{width:39px;height:39px;font-size:20px}
 #panel:has(#model) .go{font-size:16px;letter-spacing:0}
 @media(max-height:500px){#model{max-height:106px;object-fit:contain}#celebrate{display:none}}
 @media(max-width:390px){
- #status{bottom:calc(var(--edge) + 90px + env(safe-area-inset-bottom));font-size:11px}
+ #status{bottom:calc(var(--edge) + 78px + env(safe-area-inset-bottom));font-size:11px}
 }
+#routes,nav button,#best{min-height:44px;min-width:44px}
+@media(max-width:360px){aside{gap:3px}nav button{border-width:2px}#charge{width:82px}#center{left:48%}}
+@media(max-height:410px){#menu{top:auto;bottom:7px}}
+@media(prefers-reduced-motion:reduce){button:hover,button:active{transform:none}}
+.fader input{height:44px}
+#start{min-height:44px}
+@media(max-width:360px){#actions .go{font-size:16px;letter-spacing:0}}
+body>canvas:focus{outline:none}

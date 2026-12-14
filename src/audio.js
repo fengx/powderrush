@@ -107,7 +107,10 @@ const AudioEngine=(()=>{
     voice.start(now+delay,offset+bankPad(),length)
   }
   function coin(n,p=0,variant=coinVoice){
-    sample(variant+((n-1)%3),.69,p,1,0,2,true)
+    // Leave space for every fifth accent on dense coin lines.
+    const dense=ctx.currentTime-(coin.previous??-1)<.14
+    coin.previous=ctx.currentTime
+    sample(variant+((n-1)%3),dense&&n%5?.46:.69,p,1,0,2,true)
     sample('pick',.15,-p,1.5,.06)
     if(n%20===0){quieter(.42,.48);sample('jackpot',.91,0,1,.09,4,true);sample('crowd',.38,0,1,.26)}
     else if(n%5===0)sample(n%10?'five':'ten',.55,-p,1,.09,2,true)
@@ -198,7 +201,7 @@ const AudioEngine=(()=>{
     if(!ctx)return
     if(state==='home'||state==='pause'||state==='start'){
       for(const v of voices)v.stop()
-      voices.clear();last.clear();latest=null
+      voices.clear();last.clear();coin.previous=-1;latest=null
     }
     if(state==='start'){scene='play';sample('start',.48)}
     volume();arrange(latest)

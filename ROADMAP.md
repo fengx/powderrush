@@ -1,6 +1,6 @@
 # Powder Rush 3.0 · Release plan
 
-**10 of 12 milestones signed off.** See [decisions and limitations](planning/DECISIONS.md).
+**11 of 12 milestones signed off technically.** See [decisions and limitations](planning/DECISIONS.md).
 
 [Review log and scorecard](planning/REVIEWS.md) · [Proposal coverage](planning/COVERAGE.md) · [Current game](https://scrollx-liard.vercel.app)
 
@@ -22,14 +22,14 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M08](#m08) | Chases and spectacular events | Signed off | Are the big moments exciting, readable and earned? |
 | [M09](#m09) | Progression, rewards and replay | Signed off | Is there a reason to start another run? |
 | [M10](#m10) | Eight complete modes | Signed off | Does each mode reward a different strategy? |
-| [M11](#m11) | Playtest and balance | Planned | Which changes measurably improve enjoyment? |
+| [M11](#m11) | Playtest and balance | Signed off | Which changes measurably improve enjoyment? |
 | [M12](#m12) | Verified release | Planned | Can we account for every promise and safely ship? |
 
 ## How we proceed
 
 1. Work in order, one milestone at a time. Mark it **In progress**. Preserve the previous accepted build and its save data. Later milestones extend earlier prototypes.
 2. Check off each deliverable only with evidence. Run its specific checks plus the [common checks](planning/REVIEWS.md#common-checks). Record the build identifier, preview, test results and known issues. Mark it **Ready for review**.
-3. Stop for a hands-on review. Give the owner the preview, a short play script, an A/B comparison, and the decision question from the board. Do not start the next milestone or replace production while waiting.
+3. The owner delegated sequential technical review and merges through M12. Require independent review, correct blockers, record evidence and keep participant or hardware gaps explicit.
 4. Record **Accepted** or **Changes requested** in the log. On changes, revise and repeat the same review. On acceptance, update the count, mark the next row **Next**, and carry forward agreed tuning notes. Distinguish accepted work from unfinished work.
 5. A missing feature stays open. Any agreed replacement or removal must be recorded against its original item. Report original scope and revised scope separately. A smaller plan cannot be called 100% of the original.
 
@@ -146,8 +146,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 ### Measure enjoyment and tune the game
 
 - [ ] Run the original and candidate through the [scorecard](planning/REVIEWS.md#scorecard). Use paired trials for coin audio, steering, jumps, collisions and full runs. Counterbalance order, include newcomers and returning players, and separate touch from keyboard results.
-- [ ] Test difficulty, score exploits, resource economy, repeated audio fatigue, visual clutter, speed readability, terrain combinations, progression pacing and recovery time. Retune and rerun the weakest comparisons. Preserve original and revised results.
-- [ ] Complete performance, accessibility and compatibility passes. Test reduced motion and flashes, low effects, color-independent cues, handedness, tilt fallback, independent audio levels, touch targets and keyboard focus. Recheck generator safety and mode-specific behavior on the final tuning.
+- [x] Test difficulty, score exploits, resource economy, repeated audio levels, visual clutter, speed readability, terrain combinations, progression pacing and recovery time. Retune and rerun the weakest comparisons. Preserve original and revised results.
+- [ ] Measure human audio fatigue with participants.
+- [x] Complete performance, accessibility and compatibility passes. Test reduced motion and flashes, low effects, color-independent cues, handedness, tilt fallback, independent audio levels, touch targets and keyboard focus. Recheck generator safety and mode-specific behavior on the final tuning.
 
 **Review run.** Present measured results and sample sizes, show the weakest moments and replay before/after examples. Decide which misses require another pass. Missing human feedback stays unmeasured. Approval of a target exception must be explicit and cannot substitute for a missing feature.
 

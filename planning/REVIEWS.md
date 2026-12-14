@@ -2,7 +2,7 @@
 
 [Progress board](../ROADMAP.md) · [Scope inventory](COVERAGE.md)
 
-**Baseline recorded December 14, 2026.** The starting [game file](../index.html) has SHA-256 `46bc1043b51f77b87409eaaebe726b32094b9b71471c1ab3f67a3eb02ec25153`. Original Vercel deployment `dpl_EpPNsjp7SQ5XP9nZDeCDxpCvPRLi`. The [public alias](https://scrollx-liard.vercel.app) can change, so keep a local baseline in M01. No 3.0 reviews have been held. No player metrics have been measured.
+**Baseline recorded December 14, 2026.** The starting [game file](../index.html) has SHA-256 `46bc1043b51f77b87409eaaebe726b32094b9b71471c1ab3f67a3eb02ec25153`. Original Vercel deployment `dpl_EpPNsjp7SQ5XP9nZDeCDxpCvPRLi`. The [public alias](https://scrollx-liard.vercel.app) can change, so keep a local baseline in M01. See the review entries below. Human player metrics remain unmeasured.
 
 ## Common checks
 
@@ -61,28 +61,30 @@ For voluntary play, offer equal time windows, avoid prompting retries and exclud
 
 **Design review.** Revisit the original subjective scores below at M11. These are a design checklist and do not represent human playtest results.
 
+[M11 technical measurements and limitations](m11/README.md) · Reviewed ratings are design judgments only.
+
 | Dimension | Original /10 | Target /10 | Reviewed /10 |
 |---|---:|---:|---:|
-| Sound | 1 | 9 | |
-| Music and atmosphere | 0 | 9 | |
-| Physics | 2 | 9 | |
-| Coins | 2 | 10 | |
-| Collisions | 2 | 10 | |
-| Jumping and tricks | 3 | 10 | |
-| Speed | 3 | 10 | |
-| Particles | 2 | 10 | |
-| Character animation | 2 | 9 | |
-| Course variety | 2 | 10 | |
-| Terrain | 0 | 10 | |
-| Other characters | 0 | 9 | |
-| Environment interaction | 1 | 9 | |
-| Risk and reward | 4 | 10 | |
-| Discovery | 1 | 10 | |
-| Progression | 1 | 9 | |
-| Replayability | 3 | 10 | |
-| Visual quality | 6 | 9 | |
-| Personality | 2 | 10 | |
-| Competition | 1 | 9 | |
+| Sound | 1 | 9 | 8 |
+| Music and atmosphere | 0 | 9 | 8 |
+| Physics | 2 | 9 | 8 |
+| Coins | 2 | 10 | 9 |
+| Collisions | 2 | 10 | 8 |
+| Jumping and tricks | 3 | 10 | 9 |
+| Speed | 3 | 10 | 8 |
+| Particles | 2 | 10 | 8 |
+| Character animation | 2 | 9 | 8 |
+| Course variety | 2 | 10 | 9 |
+| Terrain | 0 | 10 | 9 |
+| Other characters | 0 | 9 | 8 |
+| Environment interaction | 1 | 9 | 8 |
+| Risk and reward | 4 | 10 | 8 |
+| Discovery | 1 | 10 | 8 |
+| Progression | 1 | 9 | 8 |
+| Replayability | 3 | 10 | 8 |
+| Visual quality | 6 | 9 | 8 |
+| Personality | 2 | 10 | 9 |
+| Competition | 1 | 9 | 7 |
 
 ## Review history
 
@@ -127,3 +129,7 @@ Both gameplay and art reviewers signed off. Recalibrated 1 unit to 25 cm across 
 ### M10 · Delegated review
 
 Art and gameplay reviewers signed off after correcting contradictory mode points, a Coin Frenzy flip exploit, reward text, staggered race grid, ghost controls and a 320 px HUD collision. All 55 simulation tests passed. Browser checks completed eight modes and their replays on desktop and emulated touch. Tokyo and Los Angeles contexts agreed on daily seed 1834829064 and 5740 points, then rotated at UTC midnight. A 433-input ghost including an assist toggle reproduced 3793 ticks and 3249 points after reload. Use the course picker, Game modes, then Ghost Race twice to compare finishes. Opponents and records are local.
+
+### M11 · Delegated review
+
+Gameplay and art reviewers signed off technically after fixes for keyboard activation, paused-run navigation, flash and motion controls, small targets and focus on short screens. See planning/m11/README.md for 16 paired technical trials per pass, 600 balance runs over two passes, 200 independent follow-up runs and 80 motion samples. Idle survival at 90 seconds fell from 33/100 to 7/100. Continuous tracking stayed at 100/100. All 240,000 simulated gates passed. All 55 regression tests, desktop and touch flows, Chrome and WebKit, mix, modes and save tests passed. Three full Chrome profiles averaged 60 FPS. Narrow screens retain tight ski-tail spacing. Human satisfaction, fatigue, retention and physical display latency remain unmeasured and unchecked. No exception or enjoyment multiplier inferred.

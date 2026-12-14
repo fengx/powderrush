@@ -1,6 +1,7 @@
 // One course unit is 25 cm. Rendering and collisions sample the same cross section.
 const Mountain=(()=>{
  const encounters=typeof module==='undefined'?Encounters:require('./encounters')
+ const rivals=typeof module==='undefined'?Challengers:require('./challengers')
  const stakes=typeof module==='undefined'?Stakes:require('./stakes')
  const forks=typeof module==='undefined'?Junctions:require('./junctions')
  const span=1800
@@ -21,14 +22,17 @@ const Mountain=(()=>{
    const layout=seed>=11000&&seed<11030?seed-11000:null
    const hazard=seed>=12000&&seed<12018?seed-12000:null
    const rare=seed>=13000&&seed<13015?seed-13000:null
-   const demo=hazard!=null||rare!=null
+   const duel=seed>=14000&&seed<14006?seed-14000:null
+   const demo=duel!=null||hazard!=null||rare!=null
    const total=demo||site!=null||layout!=null?1:6
    const sections=Array.from({length:total},(_,i)=>({
      start:i*span+360,k:site??(seed+i*7)%15,sign:(i+seed)%2?1:-1
    }))
    if(demo)sections[0].k=4
    if(!demo&&site===null)sections.forEach((q,i)=>forks.setup(q,layout??(seed+7*i)%30))
-   const m={hazard,rare,sections,api,site,layout,path:[],total,seed,alt:4800}
+   const m={duel,hazard,rare,sections,api,site,layout,path:[],total,seed,alt:4800}
+   if(duel===4)sections[0].rank=2
+   sections.forEach(q=>rivals.plan(m,q))
    stakes.init(m)
    return m
  }
@@ -73,6 +77,7 @@ const Mountain=(()=>{
      for(const t of [350,705])add('giant',a+t,sample(q,a+t).x)
      if(q.rank===4&&!clear){ramp(a+330,0,true);add('bonus',a+423,0)}
    }
+   rivals.populate(m,q,sample)
    q.ready=true
  }
  function impact(s,emit,hurt,name,fall=false){
@@ -135,6 +140,9 @@ const Mountain=(()=>{
  function contact(s,o,gap,emit,hurt,launch){
    if(o.type==='visitor'||o.type==='encounter')encounters.contact(s,o,gap,emit,
      (name,fall)=>impact(s,emit,hurt,name,fall),launch,()=>stakes.skim(s,emit),why=>stakes.recover(s,emit,why))
+   if(o.type==='ring'&&gap<.205&&s.course.mountain.current.race?.start){
+     s.course.mountain.current.race.marks++;o.gone=true;emit('crystal',{name:'Trail ring'})
+   }
    if(o.type==='arch'){
      if(s.air||s.speed*.9>o.limit)impact(s,emit,hurt,s.air?'Low roof!':'Brake before the bend')
      else {s.points+=240;emit('clear',{name:'Smooth exit +240'})}

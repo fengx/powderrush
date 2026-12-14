@@ -149,6 +149,7 @@ function playfield(s){
   if(s.course.mountain)mountainTerrain(s,project)
   else sceneryProps(s,project)
   Effects.tracks(s,project,size)
+  if(s.course.mountain)drawChallenger(s,s.course.mountain.current||s.course.mountain.sections[0],project)
   const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-d<=284)
   if(edge)edgePath(s,edge,project)
   const list=s.course.objects.filter(o=>!o.gone&&o.d-d<=285&&d-o.d<=120)
@@ -244,6 +245,7 @@ function playfield(s){
     }
   }
   if(s.outfit?.trail)for(let j=0;j<9;j++)spark(player-s.lean*j*9+18*Math.sin(j*8+clock*4),630+j*15,14-j,s.outfit.trail)
+  if(s.badges?.length&&!quietFlashes)for(let i=0;i<Math.min(5,s.badges.length);i++)spark(player-24+i*12,658+Math.abs(i-2)*4,6,gold)
   if(s.ride>s.d)eventObject({type:'ball'},player,674,.9)
   rider(player,s.ride>s.d?594:632,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin,pitch:flip})
   c.globalAlpha=1

@@ -1,5 +1,6 @@
 const Ski = (() => {
   const encounters=typeof module==='undefined'?Encounters:require('./encounters')
+  const rivals=typeof module==='undefined'?Challengers:require('./challengers')
   const stakes=typeof module==='undefined'?Stakes:require('./stakes')
   const edges=typeof module==='undefined'?Edges:require('./edges')
   const hills=typeof module==='undefined'?Mountain:require('./mountain')
@@ -95,6 +96,7 @@ const Ski = (() => {
     if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
     if(!s.air&&Math.abs(s.lean)>.85&&!power)emit('brake')
     s.lean=ease(s.lean,power,s.air?8:28)
+    if(C.mountain)rivals.activate(s,power,emit)
     if(C.mountain)edges.steer(s,power,emit,dt)
     const turn=C.mountain?(s.braking?1.4:Math.max(.68,1.1-(s.speed-80)*.003)):1
     const edge=turn*(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
@@ -210,6 +212,7 @@ const Ski = (() => {
     if(!s.outcome)modes.update(s,emit)
     if(!s.outcome&&s.d>=C.end)s.outcome=s.failed?'Challenge missed':C.show===4?'Yeti escaped!':s.started?'Avalanche escaped!':'Finish!'
     if(vault)stakes.update(s,emit,hills.sample(C.mountain.current,s.d))
+    if(C.mountain)rivals.update(s,emit,hills.sample)
     if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')
     s.score=modes.score(s)
     if(s.tick%120===0){

@@ -43,6 +43,11 @@ function mountainTerrain(s,project){
  if(q.k===9&&s.d>q.start&&s.d<q.start+1050)rect(0,0,W,315,0,grad(0,315,'#171349f0','#32249400'))
 }
 function mountainPiece(o,a,b,z){
+ if(o.type==='ring'&&run.course.mountain.current?.race?.start)oval(a,b-47*z,38*z,51*z,null,'#8327ea',9*z)
+ if(o.type==='finishBridge'){
+   rect(a-U*z,b-28*z,2*U*z,30*z,4,'#97503f',ink,4*z)
+   for(let i=-6;i<=6;i++)rect(a+i*U*z/7,b-21*z,U*z/14,17*z,1,white)
+ }
  if(o.type==='arch'){
    at(a,b,z)
    for(const side of [-1,1])rect(side*.52*U-6,-162,12,162,2,ink)
@@ -94,6 +99,7 @@ function drawJunction(s,q,project){
    c.fillText((i?'':'‹ ')+Mountain.sites[opt.k][0]+(i?' ›':''),0,-13,145)
    c.font='bold 16px Arial'
    c.fillText(['● Green','■ Blue','◆ Black','◆◆ Black','★ Secret'][opt.rank]+' · Coins ×'+(1+opt.rank),0,10,146)
+   if(q.race?.side===side)spark(67,-31,13,gold)
    rect(-65,22,130,7,3,'#ffffff44')
    rect(-65,22,130*Math.max(.01,Math.min(1,delta/360)),7,3,active?gold:white)
    end()
@@ -131,6 +137,33 @@ function drawLodge(s,q,project){
    c.font='bold 17px Arial'
    c.fillText(heal?'‹ Far left ♥ −'+300*v.mult:bank?'Keep points':'Crash loses all',0,19,165)
    rect(-78,26,156*Math.min(1,(d-s.d)/330),5,2,gold)
+   end()
+ }
+}
+
+function drawChallenger(s,q,project){
+ const r=q?.race
+ if(!r||r.done)return
+ const name=Challengers.names[r.rival],color=Challengers.colors[r.rival]
+ if(!r.start){
+   const [x,y,z]=project(r.at,r.x)
+   if(r.at-s.d>283)return
+   at(x,y,Math.max(z,Math.min(1.3,410/innerHeight)))
+   rect(-51,-89,102,92,21,color,white,6)
+   spark(0,-53,24,gold)
+   c.font='900 20px Arial';c.fillStyle=white;c.textAlign='center';c.fillText(name,0,-14)
+   end()
+ }else{
+   const demo=r.kind===5&&s.d-q.start>692&&s.d-q.start<944
+   const [x,y,z]=project(s.d+(demo?89:r.lead),demo?r.demoSide:r.pos)
+   const age=s.d-q.start-755
+   const air=r.kind===5&&age>0&&age<130?age/130:0
+   at(x,y,z*.8)
+   if(r.bash&&age< -85)for(let i=-3;i<=3;i++)oval(i*12,-14-i*i*6,9,10,white)
+   c.globalAlpha=.78
+   rider(0,0,1,.28*Math.sin(s.time*4),86*Math.sin(pi*air),0,false,{kit:{suit:color,helmet:color},pitch:air*2*pi})
+   rect(-45,-165,90,32,12,ink,color,4)
+   c.font='900 20px Arial';c.fillStyle=white;c.textAlign='center';c.fillText(name,0,-142)
    end()
  }
 }

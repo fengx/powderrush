@@ -80,3 +80,7 @@ Official deployment dpl_8rHh1k2eHYWLJt1ZJW32pgGdWGvS on https://scrollx-liard.ve
 ### M14-E · Animate eighteen hazards and fifteen rare encounters
 
 [Play the fixture](https://scrollx-liard.vercel.app/?course=descent&rare=9). Art and gameplay signed off. All 33 rehearsals cleared and all warnings rendered across two orientations. The reviewer cleared 270 six-section descents over 90 seeds using three steering policies. Removed conflicting ramps, added slow bridge cues and widened the chasm warning. Prism and Night now pay 900 and 600 for the same perfect flip on the actual landing. Use hazard=0–17 or rare=0–14.
+
+### M14-F · Invite five rivals and charge rider abilities
+
+[Play the fixture](https://scrollx-liard.vercel.app/?course=descent&duel=5). Both reviewers signed off. All six challenges replayed and the five badges survived reload. Rex follows the snow speed, Frost waits for actual landings and demonstrates off to the side. All three abilities activated in ordinary seed 37 runs. Added session fallback for blocked badge storage and hid skill meters in short practice. A matching star on the fork card now marks the invite when it briefly occludes the physical sign.

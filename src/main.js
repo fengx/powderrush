@@ -83,14 +83,40 @@ function dialog(state,title,copy,actions){
 function home(){
   run=null;watch=null;d=x=stage=clock=0;display('home');scenery(true);redraw()
 }
+let badgesThisSession=[]
+function trophyCase(){
+  if(badgesThisSession.length)return badgesThisSession
+  try{
+    const a=JSON.parse(read('summitBadges')||'[]')
+    return Challengers.names.filter(n=>Array.isArray(a)&&a.includes(n))
+  }catch{return []}
+}
+function rivalMenu(){
+  const badges=trophyCase()
+  dialog('rivals','Mountain rivals','<p>Steer through the star to accept. Each win earns a badge for your skier.</p>',
+    [...Challengers.goals.map((title,i)=>{
+      const name=Challengers.names[Challengers.lineup[i]]
+      return [(badges.includes(name)?'★ ':'')+name+' <small>'+title+'</small>',()=>duelRun(i)]
+    }),['Back',routes]])
+}
+function openDescent(){
+  for(const key of ['duel','rare','hazard','site','fork'])query.delete(key)
+  selected='descent';start()
+}
+function duelRun(kind){
+  selected='descent'
+  for(const key of ['rare','hazard','site','fork'])query.delete(key)
+  query.set('duel',String(kind));start()
+}
 function routes(){
   AudioEngine.unlock()
   const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers','New']
-  const choices=Object.entries(Courses.names).filter(([id])=>!/^(world|event)/.test(id)&&(!Modes.menu[id]||id==='endless')).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
+  const choices=Object.entries(Courses.names).filter(([id])=>!/^(world|event)/.test(id)&&(!Modes.menu[id]||id==='endless')).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',id==='descent'?openDescent:()=>{selected=id;start()}])
   choices.splice(2,0,['Mountain map <small>12 routes</small>',mountains])
   choices.splice(3,0,['Event passes <small>15 challenges</small>',eventMenu])
   choices.splice(4,0,['Ski passport <small>Gear & goals</small>',passport])
   choices.splice(2,0,['Game modes <small>8 ways to ski</small>',modesMenu])
+  choices.push(['Mountain rivals <small>'+trophyCase().length+' / 5 badges</small>',rivalMenu])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',()=>run?(run.outcome?results():pause()):home()]])
   const link=document.createElement('a');link.href='original/index.html';link.textContent='Play the original version';$('#actions').append(link)
@@ -128,13 +154,14 @@ function start(tape=null){
   const date=tape?.date||Passport.day()
   const opponent=selected==='ghost'?(tape?tape.opponent:personal):null
   startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
-  if(selected==='descent'&&!tape)for(const [key,base,n] of [['hazard',12000,18],['rare',13000,15]]){
+  if(selected==='descent'&&!tape)for(const [key,base,n] of [['hazard',12000,18],['rare',13000,15],['duel',14000,6]]){
     const value=query.get(key)
     if(/^\d{1,2}$/.test(value)&&Number(value)<n)startSeed=base+Number(value)
   }
   if(selected==='descent'&&!tape&&/^([0-9]|1[0-4])$/.test(query.get('site')))startSeed=10000+Number(query.get('site'))
   if(selected==='descent'&&!tape&&/^(?:[0-9]|[12][0-9])$/.test(query.get('fork')))startSeed=11000+Number(query.get('fork'))
   run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
+  if(run.course.mountain)run.badges=tape?.badges||trophyCase()
   run.rider=tape?.rider||profile.rider||'nova'
   if(tape)run.outfit=Passport.outfit({...profile,rider:run.rider,style:tape.style,gear:tape.gear||{}})
   if(opponent){
@@ -148,11 +175,15 @@ function start(tape=null){
 function finish(){
   if(!watch){
     if(run.duels.length){
+      if(run.course.mountain){
+        badgesThisSession=[...new Set([...trophyCase(),...run.duels.filter(d=>d.win).map(d=>d.rival)])]
+        save('summitBadges',JSON.stringify(badgesThisSession))
+      }
       let results=[]
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    lastRun={rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    lastRun={badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
     run.notes=Passport.finish(profile,run,run.date,recordKey(selected,run.date))
     persist()
     save('rushTape',JSON.stringify(lastRun))
@@ -172,6 +203,10 @@ function results(){
   if(run.duels.length){
     try{const results=JSON.parse(localStorage.rushDuels||'[]');rivalNote='<p>Rival wins · '+results.filter(r=>r.win).length+' / '+results.length+'</p>'}catch{}
   }
+  if(run.course.mountain&&run.duels.length){
+    const r=run.duels.at(-1)
+    rivalNote+='<p>'+r.rival+' · '+(r.win?'★ Badge earned':'Try a rematch')+'</p>'
+  }
   if(selected==='ghost'&&run.first.win)rivalNote='<p>'+(run.opponent?run.tick===run.opponent.ticks?'Dead heat':Math.abs((run.tick-run.opponent.ticks)/120).toFixed(2)+' s '+(run.tick<run.opponent.ticks?'ahead':'behind'):'Ghost recorded')+'</p>'
   if(selected==='daily')rivalNote='<p>'+run.date+' UTC</p>'
   const reason=run.course.show!=null&&!run.first.prize?'<p>'+Festivals.catalog[run.course.show][1]+'</p>':run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
@@ -179,7 +214,7 @@ function results(){
   if(haul.length)rivalNote+='<p>'+haul.join(' · ')+'</p>'
   const prize=run.notes?.length?'<p class="prize">'+run.notes.join(' · ')+'</p>':''
   dialog('end',run.outcome,'<canvas id="celebrate" width="560" height="134" aria-hidden="true"></canvas><strong id="count">'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote+prize+'<p>'+nextGoal()+'</p>',[
-    ['Run again',()=>start()],...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(lastRun)],['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
+    ['Run again',()=>start()],...(run.course.mountain&&run.duels.length?[['Rematch '+run.duels.at(-1).rival,()=>duelRun(run.duels.at(-1).kind)]]:[]),...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(lastRun)],['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
   const scene=$('#celebrate')
   function settle(f){
     const main=c;c=scene.getContext('2d')
@@ -305,6 +340,11 @@ function updateHud(s){
     const j=m.current||m.sections[0]
     if(j.choices&&!j.locked)text='Choose · '+Math.ceil((j.start-s.d)/4)+' m'
     else if(j.rank!=null)text=Mountain.sites[j.k][0]+' · Coins ×'+(j.rank+1)
+    text=Challengers.hint(s)||text
+    if(v){
+      const [name,n]=Challengers.skills[s.rider]
+      put('#buffs',m.ready?{nova:'Jump · Air',pip:'Turn + brake',lux:'Brake · Focus'}[s.rider]:s.powers.slow?'Focus':name+' '+(m.energy||0)+'/'+n)
+    }
     const gap=s.course.objects.find(o=>o.type==='gap'&&!o.hit&&o.d-s.d<165)
     const arch=s.course.objects.find(o=>o.type==='arch'&&!o.hit&&o.d-s.d<224)
     if(arch)text=(s.air?'Low roof':s.speed*.9>arch.limit?'Brake':'Stay low')+' · '+arch.limit+' km/h'
@@ -459,7 +499,7 @@ function riders(id=profile.rider,style=profile.style){
  dialog('riders','Choose a rider',
   '<div id="lineup"></div><div id="styles" role="group" aria-label="Free outfits"></div><div id="signature"><strong>'+chosen.move+
   '</strong> · +450<p>Off a big ramp, '+cue.toLowerCase()+' and tap Jump for a '+setup+
-  '. Tap Special after one turn. Release and land straight.</p></div>',[
+  '. Tap Special after one turn. Release and land straight.</p><p>Descent · '+({nova:'3 perfect tricks extend the next jump.',pip:'3 close calls unlock a dash. Brake while turning hard.',lux:'5 perfect gates unlock slow motion. Brake to focus.'})[id]+'</p></div>',[
     ['Ski as '+chosen.name,()=>{equip();home()}],
     ['Train in Flight school',()=>{equip();selected='tricks';start()}],
     ['Back',home]])

@@ -101,3 +101,33 @@ test('E · trick boost is consumed on the actual landing',()=>{
   assert(s.first.flip&&s.first.land)
  }
 })
+test('F · all six rival bets can be accepted, won or skipped',()=>{
+ for(let i=0;i<6;i++)for(const enter of [true,false]){
+  const s=S.create('descent',14000+i),q=s.course.mountain.sections[0]
+  while(!s.outcome&&s.tick<5000){
+   const input=pilot(s)
+   if(s.d<410)input[0]=steer(s,enter?q.race.x:0)
+   if(s.ramp&&s.air&&!s.trick){input[0]=0;input[1]=true}
+   S.step(s,...input)
+  }
+  assert.equal(s.duels.length,+enter)
+  if(enter)assert(q.race.win,JSON.stringify([i,q.race,s.first]))
+ }
+})
+test('F · three riders earn distinct expedition abilities',()=>{
+ const C=require('../src/challengers')
+ for(const id of Object.keys(C.skills)){
+  const s=S.create('descent'),m=s.course.mountain
+  s.rider=id;m.current=m.sections[0]
+  for(let j=0;j<C.skills[id][1];j++){
+   s.events=[{type:{nova:'land',pip:'skim',lux:'perfect'}[id],grade:'perfect',bonus:300}]
+   C.update(s,()=>{},M.sample)
+  }
+  assert(m.ready)
+  s.braking=true
+  if(id==='nova')s.air=s.flight=1
+  C.activate(s,1,()=>{})
+  assert(!m.ready)
+  assert(id==='nova'?s.air>1.4:id==='pip'?s.v>4:s.powers.slow>2)
+ }
+})

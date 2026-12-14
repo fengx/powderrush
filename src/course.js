@@ -1,7 +1,7 @@
 // Longitudinal units are fifths of a metre. X spans [-1, 1] across the piste.
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
-    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass'}
+    fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour'}
   const snow = {
     spring:[1.05,1,'Spring','#47df8b'],candy:[.9,1,'Healing','#ff97d3'],
     sticky:[.55,1.6,'Sticky','#ff8525'],volcano:[1.15,.86,'Crumbling','#555070'],rainbow:[2,1,'Rainbow','#ff58db'],
@@ -12,7 +12,7 @@ const Courses = (() => {
     hot: [1.6,.71,'Hot snow','#ff4942'],
     cosmic: [1.04,1,'Low gravity','#a56aff']
   }
-  function build(id,seed=37){
+  function build(id,seed=37,tier=0){
     let objects=[],tiles=[],racers=[],end=Infinity,alarm=Infinity,next=110,prev=0,n=0
     const rand=()=> (seed=seed*16807%2147483647)/2147483647
     const add=(type,d,x=0,extra={})=>objects.push({type,d,x,...extra})
@@ -118,25 +118,14 @@ const Courses = (() => {
       ramp(130);coins(150,0);tile('cosmic',320,483);ramp(408,0,true)
       coins(430,0,0,8);end=720
     }
-    function extend(d){
-      if(id!=='endless')return
-      while(next<d+500){
-        const center=n===0?0:Math.max(-.7,Math.min(.7,prev+(rand()-.5)*1.27))
-        const side=center>0?-1:1
-        gate(next,center,.32)
-        if(n%4===2){ramp(next-67,center,n%8===6);tree(next-31,center)}
-        else if(n)tree(next-39,center+side*.53)
-        if(n%4===3)objects.at(-2).shortcut=.73*side
-        if(n%4===0&&n)add('gem',next-38,center+side*.82)
-        if(n%5===2)add('power',next-66,center,{power:powers.keys[Math.floor(rand()*12)]})
-        if(n%5===4)tile(Object.keys(snow)[Math.floor(rand()*11)],next-100,next+13,center,.42)
-        coins(next-90,prev,center,4,21)
-        prev=center;next+=126+rand()*40;n++
-      }
-    }
+    const routes=typeof module==='undefined'?Routes:require('./routes.js')
+    const api={add,ramp,coins,tile,tree,racers,gate}
+    if(id==='tour')end=routes.reference(api)
+    const generator=routes.create(rand,api,tier)
+    function extend(d){if(id==='endless')generator.extend(d)}
     extend(0)
     if(isFinite(end))add('finish',end)
-    return {id,objects,tiles,racers,end,alarm,extend}
+    return {id,version:routes.version,objects,tiles,racers,end,alarm,extend}
   }
   return {build,names,snow}
 })()

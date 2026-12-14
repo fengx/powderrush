@@ -16,7 +16,7 @@ Use this table as the single source of milestone status. A check in the work lis
 | [M02](#m02) | Soundtrack and full physical feedback | Signed off | Can you hear and feel what happened without reading the HUD? |
 | [M03](#m03) | Trick mastery and racing speed | Signed off | Do better inputs produce better runs? |
 | [M04](#m04) | Eleven surfaces and twelve power-ups | Signed off | Can you predict and exploit their combinations? |
-| [M05](#m05) | A fair, branching mountain | Planned | Are both routes viable and meaningfully different? |
+| [M05](#m05) | A fair, branching mountain | Signed off | Are both routes viable and meaningfully different? |
 | [M06](#m06) | Living slopes and rivals | Planned | Do other skiers create opportunities that feel fair? |
 | [M07](#m07) | Twelve environments and discoveries | Planned | Can you recognize each place by how you play it? |
 | [M08](#m08) | Chases and spectacular events | Planned | Are the big moments exciting, readable and earned? |
@@ -84,9 +84,9 @@ Build the first milestone as a short, repeatable course plus the existing endles
 
 ### Build the course generator and difficulty curve
 
-- [ ] Author 60–100 distinct obstacle patterns and 20–30 branching layouts across five difficulty tiers. Include safe lines, risk/reward shortcuts, hidden paths and low-pressure recovery sections. Changing a color or mirroring a pattern does not count as a new design.
-- [ ] Use a versioned seed and content IDs. Validate reachable corridors using turn radius, current speed, terrain, jump time, landing zones and sight distance. Reject impossible joins and provide a tested fallback. Reserve space for rivals and events.
-- [ ] Build the 90-second reference run in [coverage](planning/COVERAGE.md#reference-run). Make rhythm vary across seeds. Use temporary markers for unfinished encounters and replace them before M08 acceptance.
+- [x] Author 60–100 distinct obstacle patterns and 20–30 branching layouts across five difficulty tiers. Include safe lines, risk/reward shortcuts, hidden paths and low-pressure recovery sections. Changing a color or mirroring a pattern does not count as a new design.
+- [x] Use a versioned seed and content IDs. Validate reachable corridors using turn radius, current speed, terrain, jump time, landing zones and sight distance. Reject impossible joins and provide a tested fallback. Reserve space for rivals and events.
+- [x] Build the 90-second reference run in [coverage](planning/COVERAGE.md#reference-run). Make rhythm vary across seeds. Use temporary markers for unfinished encounters and replace them before M08 acceptance.
 
 **Review run.** Play the same seed twice, then five unfamiliar ones. Show route traces for the hardest forks. Require zero known impossible routes in at least 10,000 generated runs spread across all five tiers. Save failures as regression seeds. Repeat after M06–M08 and M11 changes.
 

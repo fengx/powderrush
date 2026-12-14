@@ -5,8 +5,8 @@ const Ski = (() => {
   const dt=1/120
   const bound=(n,r=1)=>Math.max(-r,Math.min(r,n))
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k))
-  function create(id='summit',seed=37){
-    return {id,seed,course:courses.build(id,seed),tick:0,time:0,d:0,x:0,v:0,lean:0,
+  function create(id='summit',seed=37,tier=0){
+    return {id,seed,course:courses.build(id,seed,tier),tick:0,time:0,d:0,x:0,v:0,lean:0,
       powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
@@ -80,7 +80,7 @@ const Ski = (() => {
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
     s.speed=ease(s.speed,s.crash?37:Math.min(176,target-drag),s.air?.6:3.4)
-    s.d+=s.speed*dt*s.timeScale
+    s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
     for(const r of C.racers){
       r.d+=r.speed*dt*(s.powers.freeze?0:s.timeScale)

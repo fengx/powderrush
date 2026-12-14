@@ -28,7 +28,7 @@ const Effects=(()=>{
         if(e.type==='smash')spray(s,a,600,'#884426',28,385,0,'chip')
       }
       if(['boost','perfect','turbo'].includes(e.type))spray(s,px,605,gold,26,390,0,'star')
-      if(e.type==='clear'&&until>s.time)continue
+      if(until>s.time&&(e.type==='clear'||accent==='alarm'&&e.type==='perfect'))continue
       const text=e.type==='land'&&e.bonus?'Stuck it! +'+e.bonus:words[e.type]
       if(text){message=text;accent=e.type;until=s.time+(['alarm','ramp','boost'].includes(e.type)?1.08:.72)}
     }
@@ -57,7 +57,7 @@ const Effects=(()=>{
     c.globalAlpha=1
     if(until>s.time){
       const bump=reduced?1:1+.06*Math.sin(Math.min(1,(until-s.time)*4)*pi)
-      label(message,171,bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
+      label(message,Math.max(171,86*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
     }
   }
   return {tick,reset,tracks,drawFx,pop:()=>pop}

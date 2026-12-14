@@ -82,3 +82,11 @@ nav button{width:39px;height:39px;font-size:20px}
 #menu{display:flex;justify-content:center;top:78%}
 .go{width:148px}
 }
+#actions small{white-space:nowrap}
+@media(max-width:360px){
+#panel{padding:14px}
+#actions .go:has(small){font-size:15px;letter-spacing:0}
+#actions button:has(small){font-size:14px;padding:0 9px;gap:4px}
+#hint{font-size:13px}
+#jump{width:69px;height:69px;font-size:15px}
+}

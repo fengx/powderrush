@@ -48,7 +48,20 @@ function terrain(s,p){
   }
 }
 function avalanche(s){
-  const front=794-195*s.pressure
+  const front=808-139*s.pressure
+  const gust=reduced?0:clock
+  for(let i=0;i<52;i++){
+    const t=(gust*1.5+i*.317)%1
+    const a=(i*141.3)%W
+    oval(a+Math.sin(i+t*5)*23,front-162*t,2+(i%6),2+i%6,'#ffffffbc')
+  }
+  for(const side of [-1,1]){
+    for(let j=0;j<7;j++){
+      const r=W*.032+j*3
+      const h=front-40-j*15*s.pressure
+      oval(M+side*W*(.22+j*.05),h+Math.sin(gust*8+j)*10,r,45,'#afdcffdd')
+    }
+  }
   for(let layer=0;layer<3;layer++){
     const y=front+layer*43
     for(let i=0;i<W+100;i+=54){
@@ -82,7 +95,7 @@ function playfield(s){
     const [a,b,z]=project(o.d,o.pos??o.x),age=o.hit?clock-o.hit:0
     c.globalAlpha=Math.min(1,(285+d-o.d)/54)
     if(o.type==='gate'){
-      flag(a,b,U*o.w*z,110*z,false,o.bend?o.bend*Math.sin(age*15)*Math.exp(-age*4)*1.52:0)
+      flag(a,b,U*o.w*z,110*z,false,o.bend?o.bend*Math.sin(age*15)*Math.exp(-age*4)*1.52:0,o.bend)
       if(o.shortcut!=null)flag(project(o.d,o.shortcut)[0],b,U*.18*z,103*z,true)
     }
     if(o.type==='tree'){
@@ -120,13 +133,13 @@ function playfield(s){
     }
     oval(player,581-lift,77*size,86*size,'#ffe76155',gold,4)
   }
+  if(s.started)avalanche(s)
   const flop=Math.sin(pi*s.crash/.51)
   const sit=7*Math.abs(s.lean)+Math.sin(s.land/.26*pi)*17+flop*17
   const flip=s.trick==='flip'?s.rotation*2*pi:0
   const spin=s.trick==='spin'?s.rotation*2*pi:0
-  rider(player,632,size,s.lean,lift,flip+flop*.95,!!spin&&Math.cos(spin)<0,{tuck:sit,flop,spin})
+  rider(player,632,size,s.lean,lift,flip+flop*.95+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{tuck:sit,flop,spin})
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   Effects.drawFx(s)
-  if(s.started)avalanche(s)
   end()
 }

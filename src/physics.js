@@ -7,7 +7,7 @@ const Ski = (() => {
     return {id,seed,course:courses.build(id,seed),tick:0,time:0,d:0,x:0,v:0,lean:0,
       speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
-      passing:0,pressure:0,started:false,outcome:'',events:[],first:{},branch:'',bestChain:0}
+      wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},branch:'',bestChain:0}
   }
   function step(s,dir=0,jump=false){
     if(s.outcome)return
@@ -49,6 +49,7 @@ const Ski = (() => {
         s.turnTime=s.air;s.trick=dir<-.1?'spin':'flip';emit(s.trick)
       }
     }
+    s.wobble=Math.sign(s.wobble)*Math.max(0,Math.abs(s.wobble)-dt)
     const tile=C.tiles.find(p=>p.start<=s.d&&s.d<p.stop&&Math.abs(p.x-s.x)<=p.w)
     const ground=tile?.kind||'packed'
     if(!s.air&&ground!==s.ground){
@@ -82,11 +83,11 @@ const Ski = (() => {
       }
       if(o.type==='gem'&&gap<.18){o.gone=true;s.hearts=Math.min(3,s.hearts+1);s.points+=100;emit('gem')}
       if(o.type==='bonus'&&gap<.26&&s.air){o.gone=true;s.points+=300;emit('bonus')}
-      if(o.type==='ramp'&&gap<.29)launch(o.big?'big':'ramp')
+      if(o.type==='ramp'&&!s.air&&gap<.29)launch(o.big?'big':'ramp')
       if(o.type==='gate'){
         const short=o.shortcut!=null&&Math.abs(s.x-o.shortcut)<.18
         if(Math.abs(gap-o.w)<.065){
-          o.bend=side;s.v=-side*.45;s.speed*=.92;emit('pole',{x:o.x+side*o.w})
+          o.bend=side;s.wobble=side*.38;s.v=-side*.45;s.speed*=.92;emit('pole',{x:o.x+side*o.w})
         }
         if(short||gap<=o.w+.03){
           s.combo++;s.bestChain=Math.max(s.combo,s.bestChain)

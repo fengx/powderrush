@@ -101,7 +101,7 @@ function poseFor(s){
  s.air?(s.late?'panic':s.air<.14?'prepare':s.trick||(s.flight-s.air<.14?'launch':'fly')):
  s.land?'land':s.wobble?'shake':recent('alarm',.48)?'panic':recent('launchPad',.28)?'load':
  recent('brush',.28)?'surprise':recent('brake',.15)?'brake':recent('pass',.36)?'look':
- s.speed>139?'extreme':s.rush||s.speed>112?'tuck':Math.abs(s.lean)>.34?(s.lean<0?'carveL':'carveR'):
+ s.tucking?'tuck':s.speed>139?'extreme':s.rush||s.speed>112?'tuck':Math.abs(s.lean)>.34?(s.lean<0?'carveL':'carveR'):
  t<.32?'plant':t<.8?'skate':idle>7.54?'goggles':'glide'
  let [crouch,arms,spread,twist,head]=poses[state]
  if(s.signature&&state==='grab'){

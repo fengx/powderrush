@@ -66,10 +66,7 @@ for(let i=-10;i<W+12;i+=5){
 let b=Y-35+j*16-55*((i-M)/M)**2+Math.sin(i*.022)*6
 rect(i-5,b,11,Y+6-b,0,color);path([i-6,b+1,i,b-rand()*24,i+7,b+2],color)
 }}
-if(home&&W>620){
-for(let k of [0,7])path([0,80+k,W*.32,294+k],null,ink,2)
-cabin(W*.083,136,1);cabin(W*.192,208,.65)
-}
+
 rect(0,Y,W,H-Y,0,grad(Y,H,'#bde6ff','#f8fdff','#d4efff'))
 for(let sign of [-1,1]){
 at(M,Y);c.scale(sign,1)
@@ -221,6 +218,10 @@ if(home){
 for(let sign of [-1,1]){
 pine(M+sign*W*.455,657,Math.min(370,W*.44))
 pine(M+sign*W*.374,716,Math.min(224,W*.4))
+}
+if(W>620){
+  for(let k of [0,8])path([0,100+k,W*.34,311+k],null,ink,3)
+  cabin(W*.078,148,1.7);cabin(W*.206,228,1.11)
 }
 flag(M,464,Math.min(229,W*.31),81)
 let s=Math.min(innerHeight<410?1.19:1.32,W/305),b=innerHeight<410?584:555

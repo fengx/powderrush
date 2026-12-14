@@ -123,6 +123,8 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
+      case 'actionCue':hit('approach',.54,0,e.jump?1.1:.88);hit('pick',.38,.085,e.jump?1.55:.65);break
+      case 'tuck':hit('sky',.4,0,.8);break
       case 'ability':hit('sky');hit('gem',.64,.09);break
       case 'notice':hit(e.special?'treasure':'crack',.74);hit(e.special?'five':'chop',.52,.16);break
       case 'rope':hit('snap');hit('woo',.6,.15);break

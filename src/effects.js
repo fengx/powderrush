@@ -33,10 +33,10 @@ const Effects=(()=>{
       if(k==='land')text=e.bonus?e.name+' · '+e.grade+' +'+e.bonus:e.grade==='clean'?'':e.grade
       if(k==='coin'){
         spray(px,591,gold,12,236,'star');spray(px,594,'#ff9123',6,190,'coin')
-        pop=s.time+.17;reward={px,until:s.time+.42,value:e.value}
+        pop=s.time+.17;reward=s.id==='attack'||s.id==='race'?null:{px,until:s.time+.42,value:e.value}
         if(e.chain%5===0)text=e.chain+' coin streak!'
         if(e.chain%20===0){
-          text='Jackpot bonus +500'
+          text=s.id==='attack'||s.id==='race'?'Coin streak ×'+e.chain:'Jackpot bonus +500'
           for(let j=0;j<4;j++)spray(px,506,[gold,'#ff4c62','#00bbc9',white][j],48,560,'confetti')
         }
       }
@@ -61,6 +61,7 @@ const Effects=(()=>{
       }
       if(['land','smash','crash','boost'].includes(k))spray(px,620,k==='boost'?gold:white,1,0,'ring')
       if(until>s.time&&(accent==='discovery'&&k!=='crash'||k==='clear'||accent==='alarm'&&k==='perfect'||accent==='pole'&&['gate','miss'].includes(k)))continue
+      if((s.id==='race'||s.id==='frenzy'&&k==='land')&&text)text=text.replace(/ *\+\d+$/,'')
       if(text){message=text;accent=k;until=s.time+(['alarm','ramp','boost'].includes(k)?1.08:.72)}
     }
     for(let i=used-1;i>=0;i--){

@@ -13,14 +13,24 @@ function save(k,v){try{localStorage.setItem(k,v)}catch{volatileSave=true}}
 function read(k){try{return localStorage.getItem(k)}catch{volatileSave=true}}
 const profile=Passport.load(read('rushV2'),best)
 function persist(){save('rushV2',JSON.stringify(profile))}
+function validTape(t){
+  return t?.version===Routes.version&&t.format===2&&Object.hasOwn(Courses.names,t.id)&&
+    Number.isSafeInteger(t.seed)&&Number.isSafeInteger(t.ticks)&&t.ticks>0&&
+    Number.isSafeInteger(t.score)&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&
+    Array.isArray(t.inputs)&&t.inputs[0]?.[0]===0&&t.inputs.every((a,i)=>
+      Array.isArray(a)&&a.length===5&&Number.isSafeInteger(a[0])&&a[0]<t.ticks&&
+      (!i||a[0]>t.inputs[i-1][0])&&Number.isFinite(a[1])&&Math.abs(a[1])<=1)
+}
 function readTape(key){
   try{
     const t=JSON.parse(read(key))
-    if(t?.version===Routes.version&&t.format===2&&Object.hasOwn(Courses.names,t.id)&&Number.isSafeInteger(t.seed)&&
-      t.inputs?.[0]?.[0]===0&&t.inputs.every(a=>Array.isArray(a)&&a.length===5&&Number.isFinite(a[1])&&Math.abs(a[1])<=1))return t
+    if(validTape(t)&&(!t.opponent||t.id==='ghost'&&validTape(t.opponent)&&t.opponent.id==='summit'&&t.opponent.seed===t.seed))return t
   }catch{}
   return null
 }
+let personal=readTape('rushGhost')
+if(personal?.id!=='summit')personal=null
+const recordKey=(id,date=Passport.day())=>id==='daily'?'daily-'+Routes.version+'-'+date:id
 lastRun=readTape('rushTape')
 $('#best').onclick=passport
 function speaker(){
@@ -38,7 +48,7 @@ function display(state){
   $('nav').hidden=!panel.hidden
   more.textContent=state==='play'?'Ⅱ':'?'
   more.ariaLabel=state==='play'?'Pause':'How to play'
-  $('#best span').textContent=(!profile.records[selected]&&profile.records.legacy?'Legacy ':'Best ')+(profile.records[selected]||profile.records.legacy||0).toLocaleString()+' ▸'
+  $('#best span').textContent=(!profile.records[recordKey(selected)]&&profile.records.legacy?'Legacy ':'Best ')+(profile.records[recordKey(selected)]||profile.records.legacy||0).toLocaleString()+' ▸'
   $('#routes span').textContent=Courses.names[selected]
   $('#hint').innerHTML=navigator.maxTouchPoints?'Drag to carve · Tap Jump twice to flip':'← → Carve &nbsp; · &nbsp; Space to jump &nbsp; · &nbsp; R to retry'
   Input.reset()
@@ -63,10 +73,11 @@ function home(){
 function routes(){
   AudioEngine.unlock()
   const info=['30 sec','Survival','Open slope','Two paths','Collisions','Escape','Tricks','20 coins','9 ramps','12 boosts','9 combos','90 sec','10 skiers']
-  const choices=Object.entries(Courses.names).filter(([id])=>!/^(world|event)/.test(id)).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
+  const choices=Object.entries(Courses.names).filter(([id])=>!/^(world|event)/.test(id)&&(!Modes.menu[id]||id==='endless')).map(([id,name],i)=>[name+'<small>'+info[i]+'</small>',()=>{selected=id;start()}])
   choices.splice(2,0,['Mountain map <small>12 routes</small>',mountains])
   choices.splice(3,0,['Event passes <small>15 challenges</small>',eventMenu])
   choices.splice(4,0,['Ski passport <small>Gear & goals</small>',passport])
+  choices.splice(2,0,['Game modes <small>8 ways to ski</small>',modesMenu])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',home]])
   const link=document.createElement('a');link.href='original/index.html';link.textContent='Play the original version';$('#actions').append(link)
@@ -79,7 +90,10 @@ function help(){
 }
 function pause(){
   dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points',[
-    ['Resume',resume],['Restart',()=>start()],['Ski controls',controls],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Main menu',home]])
+    ['Resume',resume],
+    ...(selected==='chill'&&!watch?[['Finish ride',()=>{if(!run.tick)advance();run.outcome='Ride complete';run.first.win=run.time;finish()}]]:[]),
+    ...(selected==='ghost'&&run.shadow?[['Ghost · '+(run.hideGhost?'Hidden':'Visible'),()=>{run.hideGhost=!run.hideGhost;save('hideGhost',run.hideGhost);pause()}]]:[]),
+    ['Restart',()=>start()],['Ski controls',controls],['Sound studio',studio],['Reduced motion · '+(reduced?'On':'Off'),motion],['Choose course',routes],['Main menu',home]])
 }
 function resume(){AudioEngine.unlock();display('play');previousTime=performance.now()}
 function toggle(){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
@@ -87,8 +101,14 @@ function start(tape=null){
   if(tape&&tape.version!==Routes.version)return home()
   clipEnd=0;watch=tape;playIndex=0;inputs=[];recording=[]
   selected=tape?.id||selected
-  startSeed=tape?.seed||(selected==='endless'?1+Math.floor(Math.random()*999999):37)
-  run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=tape?.date||Passport.day()
+  const date=tape?.date||Passport.day()
+  const opponent=selected==='ghost'?(tape?tape.opponent:personal):null
+  startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
+  run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
+  if(opponent){
+    run.opponent=opponent;run.shadow=Ski.create('summit',opponent.seed)
+    run.hideGhost=read('hideGhost')==='true';run.shadow.index=0
+  }
   stage=0;Effects.reset();AudioEngine.unlock();AudioEngine.set('start')
   display('play');scenery(false);redraw()
   previousTime=performance.now();acc=0
@@ -100,11 +120,15 @@ function finish(){
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    lastRun={format:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date}
-    run.notes=Passport.finish(profile,run,run.date)
+    lastRun={format:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    run.notes=Passport.finish(profile,run,run.date,recordKey(selected,run.date))
     persist()
     save('rushTape',JSON.stringify(lastRun))
-    if(selected==='summit'&&run.first.win&&run.score>(readTape('rushGhost')?.score??-1))save('rushGhost',JSON.stringify(lastRun))
+    if(['summit','ghost'].includes(selected)&&run.first.win&&(!personal||run.tick<personal.ticks)){
+      personal={...lastRun,id:'summit',opponent:undefined}
+      save('rushGhost',JSON.stringify(personal))
+      run.notes.push('Fastest Summit')
+    }
     if(run.record)AudioEngine.play({type:'record'})
     best=profile.records.legacy||0
   }
@@ -116,6 +140,8 @@ function results(){
   if(run.duels.length){
     try{const results=JSON.parse(localStorage.rushDuels||'[]');rivalNote='<p>Rival wins · '+results.filter(r=>r.win).length+' / '+results.length+'</p>'}catch{}
   }
+  if(selected==='ghost'&&run.first.win)rivalNote='<p>'+(run.opponent?run.tick===run.opponent.ticks?'Dead heat':Math.abs((run.tick-run.opponent.ticks)/120).toFixed(2)+' s '+(run.tick<run.opponent.ticks?'ahead':'behind'):'Ghost recorded')+'</p>'
+  if(selected==='daily')rivalNote='<p>'+run.date+' UTC</p>'
   const reason=run.course.show!=null&&!run.first.prize?'<p>'+Festivals.catalog[run.course.show][1]+'</p>':run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
   const prize=run.notes?.length?'<p class="prize">'+run.notes.join(' · ')+'</p>':''
   dialog('end',run.outcome,'<canvas id="celebrate" width="560" height="134" aria-hidden="true"></canvas><strong id="count">'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote+prize+'<p>'+nextGoal()+'</p>',[
@@ -169,6 +195,14 @@ function advance(seek=false){
     if(jump||run.assist!==inputs.at(-1)?.[4]||held!==inputs.at(-1)?.[3]||inputs.at(-1)?.[1]!==dir)inputs.push([run.tick,dir,jump,held,run.assist])
   }
   Ski.step(run,dir,jump,held)
+  if(run.shadow&&!run.shadow.outcome){
+    const g=run.shadow,t=run.opponent.inputs
+    if(t[g.index+1]?.[0]===g.tick)g.index++
+    const [tick,value,pressed,hold,assist]=t[g.index]
+    g.assist=assist
+    Ski.step(g,value,pressed&&tick===g.tick,hold)
+  }
+  if(watch&&selected==='chill'&&run.tick>=watch.ticks){run.outcome='Ride complete';run.first.win=run.time}
   Passport.observe(run)
   if(seek)return
   if(clipEnd&&(run.tick>=clipEnd||run.outcome))return exitClip()
@@ -181,16 +215,17 @@ let lastSpeed=-1
 const hudNodes={}
 function updateHud(s){
   const put=(id,value)=>{const el=hudNodes[id]??=$(id);if(el.textContent!==String(value))el.textContent=value}
-  put('#score',s.score.toLocaleString())
+  put('#score',s.id==='race'?s.time.toFixed(1)+'s':s.score.toLocaleString())
+  $('#charge').hidden=!!Modes.limit(s.id)
   put('#speed',Passport.kmh(s))
   put('#distance',Math.floor(s.d/4)+' m')
   if(lastSpeed!==Math.round(s.speed)){lastSpeed=Math.round(s.speed);$('#meter').style.setProperty('--speed',(lastSpeed/176*100)+'%')}
-  put('#lives','♥'.repeat(s.hearts)+'♡'.repeat(3-s.hearts))
+  put('#lives',s.id==='chill'?'∞':'♥'.repeat(s.hearts)+'♡'.repeat(3-s.hearts))
   $('#chain').style.setProperty('--pct',(s.streak%20|| (s.streak?20:0))*5+'%')
   put('#coins','● '+s.coins)
   $('#coins').style.transform=reduced?'none':'scale('+(1+Math.max(0,Effects.pop()-s.time))+')'
   cells.forEach((el,i)=>el.classList.toggle('lit',!!s.rush||i<s.chain))
-  put('#combo',watch?'REPLAY':s.rush?'RUSH '+s.rush.toFixed(1)+'s':s.combo?s.combo+' streak':'Gates 0/3')
+  put('#combo',watch?'REPLAY':s.id==='attack'?'Trick points':s.id==='frenzy'?'Coin points':s.rush?'RUSH '+s.rush.toFixed(1)+'s':s.combo?s.combo+' streak':'Gates 0/3')
   put('#jump',clipEnd?'Skip':s.air?(s.trick?'Air':s.lean<-.1?'Spin':'Flip'):'Jump')
   let text=s.ground==='packed'?'':Courses.snow[s.ground][2]
   if(s.course.world!=null&&s.time<3)text=Worlds.hints[s.course.world]
@@ -204,6 +239,13 @@ function updateHud(s){
   if(s.course.show!=null)text=Festivals.catalog[s.course.show][1]
   if(s.mission&&s.time<4)text=s.mission
   if(!text&&s.time<4)text='Daily · '+s.coins+' / '+Passport.task(s.date)+' coins'
+  if(Modes.limit(s.id))text=(s.id==='attack'?'Tricks':'Coins')+' · '+Math.ceil(Modes.limit(s.id)-s.time)+'s'
+  if(s.id==='race')text='Rank '+(s.place||4)+' / 4 · '+Math.ceil((s.course.end-s.d)/4)+' m'
+  if(s.id==='escape'&&!s.started)text='Gates → yellow lanes'
+  if(s.id==='endless'&&s.time<4)text='Stay inside gates'
+  if(s.id==='ghost')text=s.shadow?Math.abs(Math.round((s.d-s.shadow.d)/4))+' m '+(s.d<s.shadow.d?'behind':'ahead'):'Set your time'
+  if(s.id==='daily')text=s.date+' UTC'
+  if(s.id==='chill'&&s.time<4)text='Pause to finish'
   put('#status',text)
 }
 function redraw(){
@@ -294,9 +336,9 @@ function passport(){
   ['Records & tricks',records],['Mountain map',mountains],['Main menu',home]])
 }
 function records(){
- const list=Object.entries(profile.records).filter(([k])=>k==='legacy'||Object.hasOwn(Courses.names,k))
+ const list=Object.entries(profile.records).filter(([k])=>k==='legacy'||Object.hasOwn(Courses.names,k)||/^daily-\d+-\d{4}-\d\d-\d\d$/.test(k))
  dialog('records','Logbook','<p>'+Object.entries(Freestyle.names).filter(([m])=>profile.moves[m]).map(([m,n])=>n+' ×'+Number(profile.moves[m])).join(' · ' )+'</p>'+
-  (list.map(([k,n])=>'<p>'+(Courses.names[k]||'Legacy best')+' · '+Number(n).toLocaleString()+'</p>').join('')||'<p>Complete a run to set your first record.</p>'),[['Back',passport]])
+  (list.map(([k,n])=>'<p>'+(Courses.names[k]||(k.startsWith('daily-')?'Daily '+k.slice(-10):'Legacy best'))+' · '+Number(n).toLocaleString()+'</p>').join('')||'<p>Complete a run to set your first record.</p>'),[['Back',passport]])
 }
 function locker(i){
  const {goals,earned}=Passport
@@ -322,4 +364,12 @@ function locker(i){
    rider(148,270,1.34,-.3,0,0,true,{kit})
    rider(402,270,1.34,.18,0,0,false,{kit})
  }finally{c=main}
+}
+
+function modesMenu(){
+ dialog('modes','Game modes','Pick a challenge or take a free ride.',[
+   ...Object.entries(Modes.menu).map(([id,[name,goal]])=>[name+'<small>'+(id==='daily'?Passport.day():id==='ghost'&&personal?(personal.ticks/120).toFixed(2)+'s':Modes.limit(id)?Modes.limit(id)+'s':'›')+'</small>',()=>{
+     dialog('brief',name,'<p>'+goal+'</p>'+(id==='daily'?'<p>'+Passport.day()+' UTC</p>':'')+'<p>Best · '+(profile.records[recordKey(id)]||0)+'</p>',[
+       ['Start',()=>{selected=id;start()}],['Back',modesMenu]])
+   }]),['Back',routes]])
 }

@@ -106,3 +106,6 @@ nav button{width:39px;height:39px;font-size:20px}
 #panel:has(#model) button:not(:nth-child(2),:nth-child(3)){grid-column:1/-1}
 #panel:has(#model) .go{font-size:16px;letter-spacing:0}
 @media(max-height:500px){#model{max-height:106px;object-fit:contain}#celebrate{display:none}}
+@media(max-width:390px){
+ #status{bottom:calc(var(--edge) + 90px + env(safe-area-inset-bottom));font-size:11px}
+}

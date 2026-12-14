@@ -2,6 +2,8 @@
 const Courses = (() => {
   const names = {summit:'Summit sprint', endless:'Endless run', carve:'Free carve',
     fork:'Split ridge', impact:'Impact park', chase:'Avalanche', air:'Air park',reward:'Coin rush',tricks:'Flight school',power:'Power valley',fusion:'Fusion pass',tour:'Grand tour',traffic:'Rival ridge'}
+  const modes=typeof module==='undefined'?Modes:require('./modes.js')
+  for(const [id,[name]] of Object.entries(modes.menu))names[id]=name
   const worlds=typeof module==='undefined'?Worlds:require('./worlds.js')
   worlds.names.forEach((name,i)=>names['world'+i]=name)
   const events=typeof module==='undefined'?Festivals:require('./events.js')
@@ -72,7 +74,7 @@ const Courses = (() => {
       add('power',2150,0,{power:'spring'});tile('cosmic',2190,2460);ramp(2250)
       add('power',2635,0,{power:'shield'});chase(2710)
     }
-    if(id==='summit'){
+    if(id==='summit'||id==='ghost'){
       coins(41,0,0,5,17);gate(132)
       coins(164,0,-.18);gate(270,-.18)
       tree(245,.63);tree(324,-.71)
@@ -96,6 +98,7 @@ const Courses = (() => {
     }
     if(id==='fork'){split(185);end=735}
     if(id==='chase')chase(120)
+    if(id==='escape'){chase(610);gate(155);gate(293);gate(452);coins(55,0);coins(220,0);coins(420,0)}
     if(id==='impact'){
       gate(128,.34);tree(299,0);tree(477,.34)
       tile('turbo',550,780)
@@ -124,6 +127,7 @@ const Courses = (() => {
     }
     const routes=typeof module==='undefined'?Routes:require('./routes.js')
     const api={add,ramp,coins,tile,tree,racers,gate}
+    end=modes.setup(id,api)||end
     if(id==='tour'){end=routes.reference(api);alarm=5500}
     const team=typeof module==='undefined'?Team:require('./rivals.js')
     end=team.course(api,id)||end
@@ -134,7 +138,7 @@ const Courses = (() => {
     const generator=routes.create(rand,api,tier)
     let secret=1140
     function extend(d){
-      if(id!=='endless')return
+      if(!['endless','daily','chill'].includes(id))return
       generator.extend(d)
       if(d+460>=secret){
         const find=Math.floor(rand()*12)

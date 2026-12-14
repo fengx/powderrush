@@ -1,4 +1,5 @@
 const Ski = (() => {
+  const modes=typeof module==='undefined'?Modes:require('./modes.js')
   const courses=typeof module==='undefined'?Courses:require('./course.js')
   const magic=typeof module==='undefined'?Powers:require('./powers.js')
   const team=typeof module==='undefined'?Team:require('./rivals.js')
@@ -32,7 +33,7 @@ const Ski = (() => {
       emit('boost')
     }
     function hurt(){
-      if(s.shield>0||magic.block(s,emit))return
+      if(s.id==="chill"||s.shield>0||magic.block(s,emit))return
       s.shield=1.4;s.hearts--;s.combo=s.chain=0;s.rush=0
       if(!s.hearts)s.outcome='Wipeout!'
     }
@@ -162,9 +163,10 @@ const Ski = (() => {
       if(s.pressure>=1){if(magic.block(s,emit))s.pressure=.2;else s.outcome=C.show===4?'Caught by the yeti!':'Snowed in!'}
     }
     if(!s.outcome)events.update(s,emit)
+    if(!s.outcome)modes.update(s,emit)
     if(!s.outcome&&s.d>=C.end)s.outcome=s.failed?'Challenge missed':C.show===4?'Yeti escaped!':s.started?'Avalanche escaped!':'Finish!'
-    if(s.outcome)emit(s.d>=C.end&&s.hearts&&!s.failed?'win':'lose')
-    s.score=s.points+Math.floor(s.d/5)
+    if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')
+    s.score=modes.score(s)
     if(s.tick%120===0){
       C.objects.splice(0,C.objects.length,...C.objects.filter(o=>o.d>s.d-125))
       C.tiles.splice(0,C.tiles.length,...C.tiles.filter(o=>o.stop>s.d-125))

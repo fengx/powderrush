@@ -63,10 +63,17 @@ const Routes=(()=>{
          row.tiles.push(['turbo',row.at-off-30,row.at,alt,width/235])
          row.objects=row.objects.filter(o=>o.type!=='tree'||Math.abs(o.x-alt)>.27)
        }
-     }else push('gem',-60,0)
+     }
      if(!safe(prev,row)){
        // Preserve a traversable gate at a rejected join, remove all hazards.
        row.x=prev*.55;row.objects=[];row.tiles=[];row.fallback=true;delete gate.shortcut;delete gate.fork;row.fork=-1;gate.fallback=true
+     }
+     if(index%4===3){
+       // An outside pickup replaces this gate. Bank the crown at the next one.
+       const edge=(row.x===0?sign:Math.sign(row.x))*.91
+       row.objects=row.objects.filter(o=>Math.abs(o.x-edge)>.44)
+       gate.edge=edge
+       push('edge',0,edge,{heart:recovery,alternate:true})
      }
      for(let j=1;j<=5;j++)push('coin',gap*(j/6-1),prev+(row.x-prev)*j/6)
      push('gate',0,row.x,gate)
@@ -81,6 +88,7 @@ const Routes=(()=>{
  }
  function reference({coins,tree,ramp,tile,gate,add,racers}){
    for(let i=0;i<18;i++)coins(70+i*500,0,0,6,35)
+   add('edge',320,.91);add('edge',7490,-.91,{heart:true})
    gate(475,0);gate(762,.19);gate(1020,-.14)
    tile('turbo',1050,1270);ramp(1360,0,true);tile('powder',2020,2400)
    racers.push({d:1580,x:.48,speed:45,hue:165})
@@ -93,6 +101,6 @@ const Routes=(()=>{
    return 9000
  }
  const beats=['Coin trail','Slalom','Turbo','Trick line','Powder','Rival','Draft','Choose a fork','Ice run','Treasure','Warning','Avalanche','Breakaway','Escape ramp','Big air','Village','Festival','Final race']
- return {beats,phrases,forks,safe,create,reference,version:1}
+ return {beats,phrases,forks,safe,create,reference,version:2}
 })()
 if(typeof module!=='undefined')module.exports=Routes

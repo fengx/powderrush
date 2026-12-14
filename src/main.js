@@ -16,7 +16,7 @@ if(lowEffects)detail=0
 const profile=Passport.load(read('rushV2'),best)
 function persist(){save('rushV2',JSON.stringify(profile))}
 function validTape(t){
-  return t?.version===Routes.version&&t.format===2&&Object.hasOwn(Courses.names,t.id)&&
+  return t?.version===Routes.version&&Object.hasOwn(Freestyle.crew,t.rider)&&t.format===2&&Object.hasOwn(Courses.names,t.id)&&
     (t.id!=='endless'||t.survival===2)&&Number.isSafeInteger(t.seed)&&Number.isSafeInteger(t.ticks)&&t.ticks>0&&
     Number.isSafeInteger(t.score)&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&
     Array.isArray(t.inputs)&&t.inputs[0]?.[0]===0&&t.inputs.every((a,i)=>
@@ -35,6 +35,7 @@ if(personal?.id!=='summit')personal=null
 const recordKey=(id,date=Passport.day())=>id==='endless'?'endless-v2':id==='daily'?'daily-'+Routes.version+'-'+date:id
 lastRun=readTape('rushTape')
 $('#best').onclick=passport
+$('#crew').onclick=()=>riders()
 function speaker(){
   AudioEngine.mute(muted)
   sound.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2Z"/><path stroke="currentColor" stroke-width="2.5" fill="none" d="'+(muted?'M16 9l6 6m0-6l-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')+'"/></svg>'
@@ -44,7 +45,7 @@ speaker()
 sound.onclick=()=>{muted=!muted;save('powderMute',muted);speaker();AudioEngine.unlock();sound.blur()}
 function display(state){
   mode=state;sampleStart=frames=delayed=0
-  menu.hidden=state!=='home';$('#best').hidden=menu.hidden
+  menu.hidden=state!=='home';$('#crew').hidden=menu.hidden;$('#best').hidden=menu.hidden
   hud.hidden=state!=='play'
   panel.hidden=!hud.hidden||!menu.hidden
   $('nav').hidden=!panel.hidden
@@ -103,7 +104,7 @@ function displayOptions(){
 }
 function help(){
   AudioEngine.unlock()
-  dialog('help','How to ski','<p>Drag anywhere or use ← → or A / D. Follow the coins. Pass three gates to charge a boost that breaks trees.</p><p>Tap Jump or press Space to launch. In the air, jump again to flip, or steer left and jump to spin.</p><p>At the fork, left is powder and turbo. Right is hot snow and low gravity. Escape the avalanche on yellow strips.</p>',[
+  dialog('help','How to ski','<p>Drag anywhere or use ← → or A / D. Follow the coins. Pass three gates to charge a boost that breaks trees.</p><p>Tap Jump or press Space to launch. In the air, tap again for a front flip, steer right for a backflip or left to spin.</p><p>Follow the chevrons out to a crown. Return through the next gate for 900 points or hit its center for 1,400. Red hearts heal on contact.</p>',[
     ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Back',home]])
 }
 function pause(){
@@ -128,8 +129,10 @@ function start(tape=null){
   const opponent=selected==='ghost'?(tape?tape.opponent:personal):null
   startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
   run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
+  run.rider=tape?.rider||profile.rider||'nova'
+  if(tape)run.outfit=Passport.outfit({...profile,rider:run.rider,style:tape.style,gear:tape.gear||{}})
   if(opponent){
-    run.opponent=opponent;run.shadow=Ski.create('summit',opponent.seed)
+    run.opponent=opponent;run.shadow=Ski.create('summit',opponent.seed);run.shadow.rider=opponent.rider||'nova'
     run.hideGhost=read('hideGhost')==='true';run.shadow.index=0
   }
   stage=0;Effects.reset();AudioEngine.unlock();AudioEngine.set('start')
@@ -143,7 +146,7 @@ function finish(){
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    lastRun={format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    lastRun={rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
     run.notes=Passport.finish(profile,run,run.date,recordKey(selected,run.date))
     persist()
     save('rushTape',JSON.stringify(lastRun))
@@ -166,6 +169,8 @@ function results(){
   if(selected==='ghost'&&run.first.win)rivalNote='<p>'+(run.opponent?run.tick===run.opponent.ticks?'Dead heat':Math.abs((run.tick-run.opponent.ticks)/120).toFixed(2)+' s '+(run.tick<run.opponent.ticks?'ahead':'behind'):'Ghost recorded')+'</p>'
   if(selected==='daily')rivalNote='<p>'+run.date+' UTC</p>'
   const reason=run.course.show!=null&&!run.first.prize?'<p>'+Festivals.catalog[run.course.show][1]+'</p>':run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
+  const haul=[run.crowns&&run.crowns+' banked',run.restored&&run.restored+' ♥ restored',run.specials&&run.specials+' signature'].filter(Boolean)
+  if(haul.length)rivalNote+='<p>'+haul.join(' · ')+'</p>'
   const prize=run.notes?.length?'<p class="prize">'+run.notes.join(' · ')+'</p>':''
   dialog('end',run.outcome,'<canvas id="celebrate" width="560" height="134" aria-hidden="true"></canvas><strong id="count">'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote+prize+'<p>'+nextGoal()+'</p>',[
     ['Run again',()=>start()],...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(lastRun)],['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
@@ -249,14 +254,16 @@ function updateHud(s){
   $('#coins').style.transform=reduced?'none':'scale('+(1+Math.max(0,Effects.pop()-s.time))+')'
   cells.forEach((el,i)=>el.classList.toggle('lit',!!s.rush||i<s.chain))
   put('#combo',watch?'REPLAY':s.id==='attack'?'Trick points':s.id==='frenzy'?'Coin points':s.rush?'RUSH '+s.rush.toFixed(1)+'s':s.combo?s.combo+' streak':'Gates 0/3')
-  put('#jump',clipEnd?'Skip':s.air?(s.trick?'Air':s.lean<-.1?'Spin':'Flip'):'Jump')
+  const ready=s.ramp&&s.air>=.26&&s.chainTricks.length===1&&s.turns>=.96&&s.trick===Freestyle.crew[s.rider].setup
+  put('#jump',clipEnd?'Skip':s.air?(s.air<.26?'Land':ready?'Special':s.trick?(s.turns>=.84&&s.ramp&&s.chainTricks.length<3?'Link':'Air'):s.lean<-.1?'Spin':s.lean>.35?'Back':'Flip'):'Jump')
+  $('#jump').classList.toggle('ready',!!ready&&!clipEnd)
   let text=s.ground==='packed'?'':Courses.snow[s.ground][2]
   if(s.course.world!=null&&s.time<3)text=Worlds.hints[s.course.world]
   const fork=s.course.objects.find(o=>o.type==='fork')
   if(fork&&fork.d-s.d<195&&!s.branch)text='← Powder  ·  Hot →'
   if(s.started)text='Escape · '+Math.ceil(Math.max(0,s.course.end-s.d)/4)+' m'
   put('#buffs',Object.entries(s.powers).map(([k,t])=>Powers.catalog[k][0]+' '+Math.ceil(t-s.time)+'s').join('  ·  '))
-  if(s.id==='tour')text=Routes.beats[Math.min(17,Math.floor(s.d/400))]+' · '+Math.max(0,Math.ceil(90-s.d/100))+'s'
+  if(s.id==='tour')text=Routes.beats[Math.min(17,Math.floor(s.d/500))]+' · '+Math.max(0,Math.ceil(90-s.d/100))+'s'
   const racing=s.course.racers.find(r=>!r.passed&&r.deadline)
   if(racing)text=(s.id==='tour'&&!racing.drafted?'Draft to win':'Pass')+' · '+Math.max(0,racing.deadline-s.time).toFixed(1)+' s'
   if(s.course.show!=null)text=Festivals.catalog[s.course.show][1]
@@ -269,6 +276,12 @@ function updateHud(s){
   if(s.id==='ghost')text=s.shadow?Math.abs(Math.round((s.d-s.shadow.d)/4))+' m '+(s.d<s.shadow.d?'behind':'ahead'):'Set your time'
   if(s.id==='daily')text=s.date+' UTC'
   if(s.id==='chill'&&s.time<4)text='Pause to finish'
+  const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-s.d<=285)
+  if(edge){
+    const target=edge.heart&&s.hearts<3?'♥ +1':'Crown'
+    text=(edge.x<0?'« ':'')+target+' · '+Math.ceil((edge.d-s.d)/4)+' m'+(edge.x>0?' »':'')
+  }
+  if(s.carrying)text='Next gate · +900'
   put('#status',text)
 }
 function redraw(){
@@ -356,12 +369,12 @@ function passport(){
   '<p>'+nextGoal()+'</p>',[
   ['Locker <small>'+count+' / '+Passport.goals.length+'</small>',()=>locker(0)],
   ['Peak tour <small>'+profile.peaks+' / 12</small>',()=>{selected='world'+Math.min(profile.peaks,11);start()}],
-  ['Records & tricks',records],['Mountain map',mountains],['Main menu',home]])
+  ['Riders · Free',()=>riders()],['Records & tricks',records],['Mountain map',mountains],['Main menu',home]])
 }
 function records(){
- const list=Object.entries(profile.records).filter(([k])=>k==='legacy'||k==='endless-v2'||Object.hasOwn(Courses.names,k)||/^daily-\d+-\d{4}-\d\d-\d\d$/.test(k))
+ const list=Object.entries(profile.records).filter(([k])=>k==='legacy'||k.startsWith('v3.0/')||k==='endless-v2'||Object.hasOwn(Courses.names,k)||/^daily-\d+-\d{4}-\d\d-\d\d$/.test(k))
  dialog('records','Logbook','<p>'+Object.entries(Freestyle.names).filter(([m])=>profile.moves[m]).map(([m,n])=>n+' ×'+Number(profile.moves[m])).join(' · ' )+'</p>'+
-  (list.map(([k,n])=>'<p>'+(k==='endless-v2'?'Endless Rush':k==='endless'?'Earlier survival':Courses.names[k]||(k.startsWith('daily-')?'Daily '+k.slice(-10):'Legacy best'))+' · '+Number(n).toLocaleString()+'</p>').join('')||'<p>Complete a run to set your first record.</p>'),[['Back',passport]])
+  (list.map(([k,n])=>'<p>'+(k.startsWith('v3.0/')?'3.0 · '+(Courses.names[k.slice(5)]||'Survival'):k==='endless-v2'?'Endless Rush':k==='endless'?'Earlier survival':Courses.names[k]||(k.startsWith('daily-')?'Daily '+k.slice(-10):'Legacy best'))+' · '+Number(n).toLocaleString()+'</p>').join('')||'<p>Complete a run to set your first record.</p>'),[['Back',passport]])
 }
 function locker(i){
  const {goals,earned}=Passport
@@ -395,4 +408,41 @@ function modesMenu(){
      dialog('brief',name,'<p>'+goal+'</p>'+(id==='daily'?'<p>'+Passport.day()+' UTC</p>':'')+'<p>Best · '+(profile.records[recordKey(id)]||0)+'</p>',[
        ['Start',()=>{selected=id;start()}],['Back',modesMenu]])
    }]),['Back',routes]])
+}
+
+function riders(id=profile.rider,style=profile.style){
+ function equip(){
+   profile.rider=id;profile.style=style
+   // Choosing a new character replaces a previous character costume.
+   delete profile.gear.character
+   persist()
+ }
+ const chosen=Freestyle.crew[id]
+ const setup=Freestyle.names[chosen.setup].toLowerCase()
+ const cue={nova:'Keep straight',pip:'Steer right',lux:'Steer left'}[id]
+ dialog('riders','Choose a rider',
+  '<div id="lineup"></div><div id="styles" role="group" aria-label="Free outfits"></div><div id="signature"><strong>'+chosen.move+
+  '</strong> · +450<p>Off a big ramp, '+cue.toLowerCase()+' and tap Jump for a '+setup+
+  '. Tap Special after one turn. Release and land straight.</p></div>',[
+    ['Ski as '+chosen.name,()=>{equip();home()}],
+    ['Train in Flight school',()=>{equip();selected='tricks';start()}],
+    ['Back',home]])
+ const box=$('#lineup')
+ for(const [key,r] of Object.entries(Freestyle.crew)){
+   const btn=document.createElement('button')
+   btn.setAttribute('aria-pressed',key===id)
+   btn.innerHTML='<canvas width="216" height="235"></canvas>'+r.name
+   btn.onclick=()=>riders(key,style)
+   box.append(btn)
+   const main=c;c=btn.firstChild.getContext('2d')
+   const kit=Passport.outfit({...profile,rider:key,style,gear:{...profile.gear,character:null}})
+   try{rider(112,194,1.06,-.25,0,0,true,{kit})}finally{c=main}
+ }
+ for(const [key,item] of Object.entries(Passport.styles)){
+   const btn=document.createElement('button')
+   btn.textContent=item.name;btn.setAttribute('aria-pressed',key===style)
+   btn.onclick=()=>{riders(id,key);$('#styles [aria-pressed=true]').focus({preventScroll:true})}
+   $('#styles').append(btn)
+ }
+ $('#lineup [aria-pressed=true]').focus({preventScroll:true})
 }

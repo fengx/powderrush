@@ -117,3 +117,40 @@ nav button{width:39px;height:39px;font-size:20px}
 #start{min-height:44px}
 @media(max-width:360px){#actions .go{font-size:16px;letter-spacing:0}}
 body>canvas:focus{outline:none}
+#crew{width:auto;padding:0 13px;font-size:16px;background:#ffda40;box-shadow:0 4px var(--ink),inset 0 -4px #ffa338}
+#jump.ready{background:#76ffe4;box-shadow:0 5px var(--ink),inset 0 -5px #13bdac;font-size:15px}
+#lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#lineup button{width:100%;min-width:0;display:block;height:auto;padding:0 0 9px;background:linear-gradient(#b3ecff,white 78%);font-size:16px}
+#lineup button[aria-pressed=true]{background:linear-gradient(#ffbf29,#fff5a1);box-shadow:0 4px var(--ink),inset 0 -4px #ffb724}
+#lineup canvas{position:static;display:block;width:100%;height:auto}
+#signature{margin:17px 0 8px;padding:10px 10px 1px;background:#e0f2ff;border-radius:14px}
+#signature strong{color:#284fa2}
+#signature p{font-size:14px}
+@media(max-width:380px){
+ #crew{font-size:14px;padding:0 7px}
+ #best{padding:0 5px;font-size:12px;gap:3px}
+ #best svg{width:17px}
+ #jump.ready{font-size:13px}
+}
+@media(max-height:430px){#lineup canvas{height:76px;object-fit:contain}#signature p{font-size:13px}}
+#styles{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:12px}
+#styles button{font-size:13px;color:var(--ink);width:100%;height:44px;padding:0 3px;background:white}
+#styles [aria-pressed=true]{background:#17477c;color:white;box-shadow:0 3px var(--ink)}
+@media(max-height:480px) and (min-width:540px){
+ #panel:has(#lineup){width:min(94vw,760px);padding:12px 15px 17px;display:grid;grid-template-columns:1.5fr 1fr;gap:6px 15px;align-items:center}
+ #panel:has(#lineup) h2{grid-column:1/-1;font-size:20px;margin:0}
+ #panel:has(#lineup) #body{margin:0}
+ #panel:has(#lineup) #actions .go{font-size:16px}
+ #panel:has(#lineup) #actions button{font-size:14px}
+ #lineup canvas{height:62px;object-fit:contain}
+ #signature{margin:9px 0 0;padding:5px;font-size:14px}
+ #signature p{font-size:12px;margin:3px 0 0}
+ #styles{margin-top:8px}
+}
+@media(max-width:360px) and (max-height:625px){
+ #status{bottom:calc(var(--edge) + 71px);font-size:11px;padding:5px 7px}
+ #panel:has(#lineup) #body{margin:8px 0}
+ #lineup canvas{height:76px;object-fit:contain}
+ #signature{margin-top:10px}
+ #signature p{font-size:13px}
+}

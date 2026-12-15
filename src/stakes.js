@@ -18,6 +18,10 @@ const Stakes=(()=>{
    v.loot+=n;emit('skim',{name:'Close ×'+v.chain+' · +'+n,level:v.chain})
    if(v.chain===5)recover(s,emit,'Fearless')
  }
+ function bankValue(s,amount){
+   const g=s.legend?.gear
+   return g?.includes('odds')?Math.floor(amount*(g.includes('risk')?1.5:1.25)):amount
+ }
  function settle(s,emit,carry=false,lost=false){
    const v=s.course.mountain.vault
    if(carry&&v.loot>0&&v.mult<5){
@@ -25,8 +29,14 @@ const Stakes=(()=>{
      emit('crown',{name:'Carry ×'+v.mult+' · No crashes!'})
      return
    }
-   const n=v.mult*v.loot
-   if(lost){v.lost+=n;if(n)emit('dropped',{name:'Purse lost −'+n})}
+   const value=v.mult*v.loot,g=s.legend?.gear
+   const n=lost?value:bankValue(s,value)
+   if(lost){
+     const refund=g?.includes('insurance')?Math.floor(n*(g.includes('shield')?1:.5)):0
+     v.lost+=n-refund
+     if(refund){v.bank+=refund;s.points+=refund;emit('cash',{name:'Covered +'+refund})}
+     if(n>refund)emit('dropped',{name:'Purse lost −'+(n-refund)})
+   }
    else{v.bank+=n;s.points+=n;if(n)emit('cash',{name:'Banked +'+n})}
    v.mult=1;v.loot=0
  }
@@ -63,6 +73,15 @@ const Stakes=(()=>{
      v.lodge=true
      if(t>=1360){
        v.lodge=false;q.paid=true
+       if(s.legend&&!s.legend.wagered&&s.x>.64&&v.loot>0&&v.mult<5&&q.index%3===0&&!s.outcome){
+         const value=v.mult*v.loot
+         s.legend.wagered=true
+         s.legend.bet={value,gates:0}
+         v.choices.push({allIn:true,value})
+         v.loot=0;v.mult=1
+         emit('relic',{name:'All in · Right + 3 centers'})
+         return
+       }
        const carry=s.x>0&&v.loot>0&&v.mult<5
        v.choices.push({carry,value:v.mult*v.loot})
        if(!carry&&s.x<-.77&&v.loot>=300&&recover(s,emit,'Lodge'))v.loot-=300
@@ -71,6 +90,6 @@ const Stakes=(()=>{
    }
    if(s.outcome)settle(s,emit,false,!s.hearts)
  }
- return {init,update,settle,recover,skim}
+ return {init,update,settle,recover,skim,bankValue}
 })()
 if(typeof module!=='undefined')module.exports=Stakes

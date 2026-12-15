@@ -2,6 +2,13 @@ const M=require('../src/mountain')
 function pilot(s,side=-.35,bank=-.4){
  const m=s.course.mountain,q=M.section(m,s.d),g=M.sample(q,s.d+14)
  let x=q.choices&&!q.locked?side:g.x
+ if(s.legend&&q.locked&&!q.showdown){
+   const next=s.course.objects.find(o=>o.type==='gate'&&!o.hit&&o.d>=s.d)
+   if(next){
+     const shift=next.x-M.sample(q,next.d).x
+     x+=shift*Math.max(0,Math.min(1,(145-next.d+s.d)/95))
+   }
+ }
  const t=s.d-q.start
  let jump=false,hold=false,brake=false
  if(m.vault?.save)jump=true

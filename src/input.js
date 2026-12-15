@@ -31,14 +31,14 @@ const Input=(()=>{
       return
     }
     if(key==='m'&&run?.course.mountain?.vault&&['play','pause'].includes(mode)){if(!e.repeat)toggle();return}
-    if(key==='r'&&run){if(!e.repeat)start();return}
+    if(key==='r'&&run){if(!e.repeat)restartSlope();return}
     if(key===' '||key==='enter'){
       if(e.target!==$('#jump')&&e.target.matches?.('button:focus-visible,a,input'))return
       e.preventDefault()
       if(e.repeat)return
       if(mode==="play"&&clipEnd)return exitClip()
       if(mode==="play"){action=true;pressing=true}
-      else if(mode==='home'||mode==='end')start()
+      else if(mode==='home'||mode==='end')restartSlope()
       else if(mode==='pause')resume()
     }
     if(mode==='play'&&key.startsWith('arrow'))e.preventDefault()

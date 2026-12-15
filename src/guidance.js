@@ -16,6 +16,7 @@ const Guidance=(()=>{
      if(left>.48)return cue('Prepare to jump',name+' · '+(touch?'Tap Jump':'Space')+' · '+distance(d),'warn','jump')
      return cue(s.charge?'Release now!':'Jump now!',name+' · '+(touch?'Tap Jump':'Space'),'jump','jump')
    }
+   if(s.flow?.rail)return cue('Rail grind','Jump to dismount','safe')
    const e=q?.encounter
    if(e?.seen&&!e.done){
      const [name,action]=(e.special?events.rare:events.hazards)[e.k]
@@ -47,6 +48,7 @@ const Guidance=(()=>{
        if(s.braking&&!over)return cue('Stay crouched','Keep holding until clear','safe','crouch')
        return cue('↓ Crouch now!',key+' · '+o.limit+' km/h max','brake','crouch')
      }
+     if(o.type==='gap'&&q?.rail&&!s.air&&o.d-s.d>speed*.52)return cue('Jump or grind','Land on the gold rail','warn','jump')
      if(o.type==='gap'&&q?.k===14&&!s.air&&s.course.objects.some(p=>p.type==='ramp'&&!p.hit&&p.d<o.d))
        return cue('Aim for the ramp','Automatic jump · '+distance(o.d),'warn')
      if(o.type==='gap'&&Math.abs(s.x-o.x)>o.w+.06)return cue('Stay clear of gap',distance(o.d))
@@ -58,7 +60,7 @@ const Guidance=(()=>{
      const name=duels.names[r.rival]
      if(!r.start)return cue('★ '+name+' · Optional','Ski through the star to accept')
      const goals=['Beat them to the bridge','Land 300 trick points','Ski through 3 rings','Collect 10 coins','Finish black without a crash','Front flip off the ramp']
-     return cue(name+' · +1,200',goals[r.kind])
+     return cue(name+' · +'+(r.prize||1200).toLocaleString(),r.label||goals[r.kind])
    }
    let other
    for(const p of s.course.racers){

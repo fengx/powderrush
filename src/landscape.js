@@ -217,3 +217,44 @@ function suspendedLift(span){
  }
  c.restore()
 }
+
+// Painted only when the background canvas changes. Distant silhouettes never
+// intrude on the collision plane below the horizon.
+function alpineSkyline(region,y){
+ const color=Legend.regions[region][3]
+ rect(0,40,W,y-40,0,grad(40,y,color+'00',color+'94'))
+ for(const sign of [-1,1]){
+   at(M,y);c.scale(sign,1)
+   if([3,8,10].includes(region)){
+     for(let i=0;i<19;i++){
+       const x=M*(.19+i/22),h=15+rand()*59,w=M*.055
+       rect(x,-h,w,h,0,region===8?'#beefff':'#182852')
+       path([x,-h,x+w,-h,x+w*.6,-h-9],color)
+       rect(x,-h,w*.3,h,0,'#fff3')
+       for(let b=-h+6;b<-2;b+=9)rect(x+3,b,w*.5,2,0,region===3?'#fd7ced':'#fff597')
+     }
+   }else if([1,6,9].includes(region)){
+     for(let i=0;i<11;i++){
+       const x=M*(.15+i*.08),h=rand()*77+16,w=M*.1
+       path([x,0,x+w*.24,-h*.77,x+w*.74,-h,x+w,0],'#95dced')
+       path([x+w*.74,-h,x+w,-h*.75,x+w*1.45,0,x+w,0],color)
+       path([x+w*.24,-h*.77,x+w*.74,-h,x+w,-h*.75],white)
+     }
+   }else if([2,5,7].includes(region)){
+     const x=M*.66
+     path([M*.12,0,x-13,-94,x+18,-92,M*1.14,0],color)
+     path([M*.12,0,x-13,-94,x+7,-85,x-27,-65,x-17,-69,x-M*.14,0],'#ffffff66')
+     if(region===7){
+       path([x-14,-94,x+20,-93,x+29,-62,x+17,-69,x+48,-7,x,-75,x-10,-65], '#ffb441')
+       for(let i=0;i<12;i++)spark(x+rand()*55-20,-100-rand()*44,3+rand()*4,gold)
+     }
+   }else{
+     for(let i=0;i<32;i++){
+       const x=M*(.11+i*.03),h=12+rand()*55
+       path([x-13,0,x,-h,x+13,0],i%2?color:'#123e56')
+       path([x,-h,x-5,-h*.5,x,-h*.56,x+8,0], '#b6ececa6')
+     }
+   }
+   end()
+ }
+}

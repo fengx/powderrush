@@ -186,3 +186,10 @@ Build the first milestone as a short, repeatable course plus the existing endles
 - [x] Held acceleration, powder rewards, wider turns and replay compatibility
 - [x] Faceted scenery, rider fade, obstacle instructions and pickup receipts
 - [x] Descent fork previews, live progress and a separate 12-peak map
+
+## [M16 · The Mountain Fights Back](planning/m16/README.md)
+
+- [x] Legend release with nine forks, upgrades, adrenaline and interactive terrain
+- [x] Regional progression, rival memory, Storm chase, event finales and replay
+- [x] Independent review, cross-engine form factors and balance fixtures
+- [ ] Further exploration of switch skiing, extended disaster sequences and independent rival crews

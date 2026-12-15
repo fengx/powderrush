@@ -112,7 +112,7 @@ const Effects=(()=>{
     }
     if(until>s.time){
       const bump=reduced?1:1+.06*Math.sin(Math.min(1,(until-s.time)*4)*pi)
-      const receipt=innerHeight>innerWidth&&Loot.receipt(s)
+      const receipt=innerHeight>innerWidth&&Loot.receipt(s)||s.legend&&(!$('#advice').hidden||!s.course.mountain.current?.locked)
       if(!receipt&&(!s.course.mountain?.vault?.lodge||!s.course.mountain.vault.loot||accent==='raceWin'||accent==='raceLoss'))label(message,Math.max(171,(s.course.mountain && (s.air||s.charge)?116:90)*H/innerHeight+28),bump,accent==='alarm'||accent==='crash'?'#ff8a5d':gold)
     }
   }

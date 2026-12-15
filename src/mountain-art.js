@@ -46,6 +46,11 @@ function mountainTerrain(s,project){
  if(q.k===9&&s.d>q.start&&s.d<q.start+1050)rect(0,0,W,315,0,grad(0,315,'#171349f0','#32249400'))
 }
 function mountainPiece(o,a,b,z){
+ if(run.legend?.bet&&o.type==='gate'&&!o.hit){
+   const w=U*.119*z
+   path([a-w,b,a-w,b-62*z,a+w,b-62*z,a+w,b],'#ffc600b0','#ac5c0a',2*z)
+   spark(a,b-38*z,20*z)
+ }
  if(o.type==='ring'&&run.course.mountain.current?.race?.start)oval(a,b-47*z,38*z,51*z,null,'#8327ea',9*z)
  if(o.type==='finishBridge'){
    rect(a-U*z,b-28*z,2*U*z,30*z,4,'#97503f',ink,4*z)
@@ -102,7 +107,7 @@ function drawJunction(s,q,project){
    c.textAlign='center';c.fillStyle=white;c.font='900 17px Arial'
    c.fillText((i?'':'‹ ')+Mountain.sites[opt.k][0]+(i?' ›':''),0,-13,145)
    c.font='bold 16px Arial'
-   c.fillText(['● Green','■ Blue','◆ Black','◆◆ Black','★ Secret'][opt.rank]+(opt.k===12?' · Powder ×'+2*(1+opt.rank):' · Coins ×'+(1+opt.rank)),0,10,146)
+   c.fillText(s.legend?.bet?(i?'×5 · 3 centers':'Lose purse'):s.legend?(opt.rank===4?'Vault +4,000':Legend.directions(q)[i]):['● Green','■ Blue','◆ Black','◆◆ Black','★ Secret'][opt.rank]+(opt.k===12?' · Powder ×'+2*(1+opt.rank):' · Coins ×'+(1+opt.rank)),0,10,146)
    if(q.race?.side===side)spark(67,-31,13,gold)
    rect(-65,22,130,7,3,'#ffffff44')
    rect(-65,22,130*Math.max(.01,Math.min(1,delta/360)),7,3,active?gold:white)
@@ -126,6 +131,26 @@ function drawLodge(s,q,project){
  if(!v.lodge||!v.loot)return
  const d=q.start+1360
  const z=Math.min(W/408,innerHeight<450?2:1.24)
+ if(s.legend&&!s.legend.wagered&&q.index%3===0&&v.mult<5){
+   const heal=s.hearts<3&&s.time>=v.healAt&&v.loot>=300
+   const value=Stakes.bankValue(s,(v.loot-(heal&&s.x<-.77?300:0))*v.mult)
+   const pick=s.x<=0?0:s.x<=.64?1:2
+   const rows=[
+     ['Bank +'+value,heal?'‹‹ Heal −'+300*v.mult:'Keep points','#066555'],
+     ['Carry ×'+Math.min(5,v.mult*2),'Crash loses all','#81234e'],
+     ['Once · ×5 ››','Right + 3 centers','#4c308e']
+   ]
+   rows.forEach(([title,detail,color],i)=>{
+     at(M+(i-1)*132*z,H*Math.min(.43,Math.max(.225,120/innerHeight)),z)
+     rect(-62,-33,124,75,14,color,i===pick?gold:white,i===pick?6:3)
+     c.fillStyle=white;c.font='900 19px Arial';c.textAlign='center'
+     c.fillText(title,0,-4,115)
+     c.font='bold 16px Arial';c.fillText(detail,0,18,115)
+     rect(-52,26,104*Math.min(1,(d-s.d)/330),5,2,gold)
+     end()
+   })
+   return
+ }
  for(const side of [-1,1]){
    const bank=side<0||!v.loot||v.mult===5,active=side===(s.x>0?1:-1)
    const [x,y,r]=project(d,side*.82)
@@ -137,7 +162,7 @@ function drawLodge(s,q,project){
    rect(-93,-33,186,75,16,bank?'#066555':'#81234e',active?gold:white,active?6:3)
    c.fillStyle=white;c.font='900 21px Arial';c.textAlign='center'
    const heal=side<0&&s.hearts<3&&s.time>=v.healAt&&v.loot>=300
-   c.fillText(bank?'Bank +'+(v.loot-(heal&&s.x<-.77?300:0))*v.mult:'Carry ×'+Math.min(5,v.mult*2),0,-4,165)
+   c.fillText(bank?'Bank +'+Stakes.bankValue(s,(v.loot-(heal&&s.x<-.77?300:0))*v.mult):'Carry ×'+Math.min(5,v.mult*2),0,-4,165)
    c.font='bold 17px Arial'
    c.fillText(heal?'‹ Far left ♥ −'+300*v.mult:bank?'Keep points':'Crash loses all',0,19,165)
    rect(-78,26,156*Math.min(1,(d-s.d)/330),5,2,gold)

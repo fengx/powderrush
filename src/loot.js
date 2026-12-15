@@ -45,8 +45,8 @@ const Loot=(()=>{
    })
    if(s.carrying)rows.unshift('<li>♛ Crown · '+(s.outcome?'Unbanked':'Next gate +900, center +1,400')+'</li>')
    if(s.bag?.powder)rows.push('<li>Powder bonus included in coins · +'+s.bag.powder+'</li>')
-   if(s.bag?.bonus)rows.push('<li>Aurora bonus included in coins · +'+s.bag.bonus+'</li>')
-   const rush=s.stamina!=null||s.id==='tour'||s.classic?'':('<p>Hold accelerate for 3 seconds. Aurora Rush '+(s.id==='attack'?'smashes trees':'doubles coin points and smashes trees')+' for 4 seconds. Alternate wide turns for up to 2 extra seconds.'+(s.course.mountain?' Brake to cancel.':'')+'</p>')
+   if(s.bag?.bonus)rows.push('<li>'+(s.legend?'Adrenaline':'Aurora')+' bonus included in coins · +'+s.bag.bonus+'</li>')
+   const rush=s.legend||s.stamina!=null||s.id==='tour'||s.classic?'':('<p>Hold accelerate for 3 seconds. Aurora Rush '+(s.id==='attack'?'smashes trees':'doubles coin points and smashes trees')+' for 4 seconds. Alternate wide turns for up to 2 extra seconds.'+(s.course.mountain?' Brake to cancel.':'')+'</p>')
    return '<details class="inventory"><summary>Pickups · '+(s.bag?.points||0).toLocaleString()+' points</summary><ul>'+rows.join('')+
      '</ul><p>♛ Bring a crown through the next gate for 900 points. Hit the gold center for 1,400. Miss the gate or take damage and you lose it.</p>'+rush+'</details>'
  }

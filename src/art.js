@@ -45,9 +45,16 @@ function cabin(a,b,s){
 }
 const bg=document.createElement('canvas')
 function scenery(home){
-seed=79
+const region=!home&&run?.legend?run.legend.region:-1
+seed=79+Math.max(0,region)*19
 let Y=home?390:220,theme=stage%3
 let sky=[['#0063d9','#23bdfa','#d6faff'],['#6040c7','#ff8e89','#ffdf97'],['#101f60','#176598','#71f9df']][theme]
+if(region>=0){
+ const tint=Legend.regions[region][3]
+ const top=['#064d96','#071a48','#29094a'][theme]
+ const horizon=['#dbffff','#ffe4a2','#83ffe7'][theme]
+ sky=[top,tint,horizon]
+}
 rect(0,0,W,Y+10,0,grad(0,Y,...sky))
 let sun=M+W*.32,sy=Y*.39,r=Math.min(W*.085,Y*.128)
 let glow=c.createRadialGradient(sun,sy,0,sun,sy,r*3.7);glow.addColorStop(0,'#fffccac9');glow.addColorStop(1,'#fffccb00')
@@ -69,6 +76,7 @@ let b=Y-35+j*16-55*((i-M)/M)**2+Math.sin(i*.022)*6
 rect(i-5,b,11,Y+6-b,0,color);path([i-6,b+1,i,b-rand()*24,i+7,b+2],color)
 }}
 
+if(region>=0)alpineSkyline(region,Y)
 rect(0,Y,W,H-Y,0,grad(Y,H,'#bde6ff','#f8fdff','#d4efff'))
 for(let sign of [-1,1]){
 at(M,Y);c.scale(sign,1)
@@ -122,20 +130,22 @@ if(kit.board)rect(-39,32,78,40,19,'#914add',ink,5)
 let spread=lift>1?1:0
 for(let side of [-1,1]){
 const edge=pose.edge||0,inside=edge*side
-const foot=side*(20+Math.abs(edge)*5)-edge*6
-const heel=kit.board?0:-inside*12-(pose.kick||0)*side
-at(foot,41+heel,1,lean*.27+edge*(pose.state==="brake"?1.03:.12)-side*(pose.spread??(spread?.48:flop*.6)))
+const load=pose.flow&&!lift&&!flop?Math.min(1,Math.abs(edge)):0
+const foot=side*(20+Math.abs(edge)*5)-edge*(6+5*load)
+const heel=kit.board?0:-inside*(12+6*load)-(pose.kick||0)*side
+const angleSki=pose.flow?.rail ? .91 : lean*.27+edge*(pose.state==="brake"?1.03:.12)+load*inside*.095
+at(foot,41+heel,1,angleSki-side*(pose.spread??(spread?.48:flop*.6)))
 
 if(!kit.board){rect(-8,-17,16,65,8,kit.skis||red,ink,4);rect(-5,23,10,17,3,gold)}
 end()
-let knee=foot+lean*14+edge*11+side*tuck*.34, hip=side*14+lean*14
-path([hip,10+tuck,knee,29+tuck*.42+heel*.76,foot,47+heel],null,ink,23)
-path([hip,10+tuck,knee,29+tuck*.42+heel*.76,foot,47+heel],null,'#1562a4',14)
+let knee=foot+lean*14+edge*(11+load*6)+side*tuck*.34, hip=side*14+lean*14
+path([hip,10+tuck,knee,29+tuck*.42+heel*.76-load*inside*4,foot,47+heel],null,ink,23)
+path([hip,10+tuck,knee,29+tuck*.42+heel*.76-load*inside*4,foot,47+heel],null,'#1562a4',14)
 at(foot,36+heel)
 rect(-11,7,22,15,5,'#103458',ink,3)
 rect(-8,10,16,4,2,'#62e9fd');end()
 at(side*25+lean*23,-6+tuck+inside*9,1,-side*(pose.arms!=null?.74+pose.arms:spread?1.26:.74+flop)+lean*.45)
-path([0,16,-side*18,68+lean*side*18],null,ink,4)
+path([0,16,-side*18,68+lean*side*18+load*inside*8],null,ink,4)
 path([-side*25,55,-side*5,62],null,ink,4)
 rect(-11,-6,22,42,10,kit.suit||red,ink,5);rect(-10,14,20,6,0,'#ffb82f')
 oval(0,32,12,12,'#1d4774',ink,4);end()

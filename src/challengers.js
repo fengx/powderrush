@@ -1,7 +1,7 @@
 const Challengers=(()=>{
  const lineup=[0,4,3,1,2,4]
- const names=['Rex','Mimi','Bruno','Echo','Frost']
- const colors=['#ff453c','#ec3999','#188273','#8050d2','#168bd8']
+ const names=['Rex','Mimi','Bruno','Echo','Frost','Blaze','Yuki','Phantom']
+ const colors=['#ff453c','#ec3999','#188273','#8050d2','#168bd8','#ee631c','#008478','#533089']
  const goals=['Race to bridge','Land 300','Follow 3 rings','10 coins','Clean diamond','Copy flip']
  const skills={nova:['Air',3],pip:['Dash',3],lux:['Focus',5]}
  function plan(m,q){
@@ -36,7 +36,7 @@ const Challengers=(()=>{
    if(!r.start){
      if(Math.abs(s.x-r.x)>.24){r.done=true;return}
      r.start=s.time;r.coins=s.coins;r.hits=0
-     emit('challenge',{name:names[r.rival]+' · '+goals[r.kind]})
+     emit('challenge',{name:names[r.rival]+' · '+(r.label||goals[r.kind])})
    }
    for(const e of s.events){
      if(e.type==='crash')r.hits++
@@ -51,10 +51,10 @@ const Challengers=(()=>{
    const end=[927,1010,910,908,998,1010][r.kind]
    if(t>692)r.demoSide??=s.x>0?-.55:.55
    const g=sample(q,s.d+56)
-   r.progress=(s.time-r.start)*(r.pace??=Math.max(85,s.speed*.94)*(q.k===12?.66:q.k===5?.84:[7,9].includes(q.k)?.86:1))
+   r.progress=(s.time-r.start)*Math.min(r.factor?196:Infinity,(r.factor||1)*(r.pace??=Math.max(85,s.speed*.94)*(q.k===12?.66:q.k===5?.84:[7,9].includes(q.k)?.86:1)))
    r.lead=r.kind===0?Math.min(200,Math.max(-62,50+r.progress-t)):56
    const shortcut=Math.cos(t/70)*.26
-   r.pos=g.x+[shortcut,0,-.2,Math.sin(t*.01)*.18,.17][r.rival]
+   r.pos=g.x+[shortcut,0,-.2,Math.sin(t*.01)*.18,.17,Math.sin(t*.03)*.22,-.13,Math.cos(t*.019)*.2][r.rival]
    if(r.rival===1){
      const gate=s.course.objects.find(o=>o.type==='gate'&&o.d>=s.d+30)
      if(gate&&gate.d-s.d<115)r.pos=gate.x
@@ -62,11 +62,11 @@ const Challengers=(()=>{
    if(r.rival===2&&t>590&&t<660)r.bash=true
    if(!s.outcome&&(t<end||r.launched&&s.air))return
    r.done=true;r.finished=s.time
-   r.win=t>=end&&s.hearts>0&&[r.progress<=end-50,r.points>=300,r.marks>=3,s.coins-r.coins>=10,!r.hits&&q.rank>=2,!!r.copy][r.kind]
+   r.win=t>=end&&s.hearts>0&&[r.progress<=end-50,r.points>=(r.target||300),r.marks>=3,s.coins-r.coins>=(r.target||10),!r.hits&&q.rank>=2,!!r.copy][r.kind]
    const n=names[r.rival]
    s.duels.push({rival:n,win:r.win,kind:r.kind})
-   if(r.win)s.points+=1200
-   emit(r.win?'raceWin':'raceLoss',{name:n+(r.win?' beaten +1200':' wins')})
+   if(r.win)s.points+=r.prize||1200
+   emit(r.win?'raceWin':'raceLoss',{name:n+(r.win?' beaten +'+(r.prize||1200):' wins')})
  }
  function activate(s,dir,emit){
    const m=s.course.mountain
@@ -80,8 +80,8 @@ const Challengers=(()=>{
  function hint(s){
    const r=s.course.mountain.current?.race
    if(!r||r.done)return ''
-   if(!r.start)return (r.side<0?'‹ ':'')+'Steer to ★ · '+goals[r.kind]+(r.side>0?' ›':'')
-   return goals[r.kind]+[' · '+Math.round(-r.lead/4)+' m',' · '+r.points,' · '+r.marks,' · '+(s.coins-r.coins),r.hits?' · hit':'',r.copy?' ✓':' · straight'][r.kind]
+   if(!r.start)return (r.side<0?'‹ ':'')+'Steer to ★ · '+(r.label||goals[r.kind])+(r.side>0?' ›':'')
+   return (r.label||goals[r.kind])+[' · '+Math.round(-r.lead/4)+' m',' · '+r.points,' · '+r.marks,' · '+(s.coins-r.coins),r.hits?' · hit':'',r.copy?' ✓':' · straight'][r.kind]
  }
  return {lineup,plan,populate,update,activate,hint,names,colors,goals,skills}
 })()

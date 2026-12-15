@@ -1,4 +1,6 @@
 const Ski = (() => {
+  const flow=typeof module==='undefined'?Flow:require('./flow')
+  const legend=()=>typeof module==='undefined'?Legend:require('./legend')
   const loot=typeof module==='undefined'?Loot:require('./loot')
   const burst=typeof module==='undefined'?Aurora:require('./aurora')
   const encounters=typeof module==='undefined'?Encounters:require('./encounters')
@@ -17,10 +19,15 @@ const Ski = (() => {
   const bound=(n,r=1)=>Math.max(-r,Math.min(r,n))
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k))
   function create(id='summit',seed=37,tier=0){
-    return {id,seed,course:courses.build(id,seed,tier),tick:0,time:0,d:0,x:0,v:0,lean:0,
+    const s={id,seed,course:courses.build(id,seed,tier),tick:0,time:0,d:0,x:0,v:0,lean:0,
       rider:'nova',gates:0,found:[],duels:[],passes:0,powers:{},cooldowns:{},worldTime:0,timeScale:1,standing:0,assist:true,ignition:0,flatReady:true,sky:0,smooth:0,chainTricks:[],speed:66,ground:'packed',rush:0,cool:0,air:0,flight:0,rotation:0,trick:'',
       crash:0,shield:0,land:0,hearts:3,chain:0,combo:0,coins:0,points:0,score:0,
       crowns:0,restored:0,carrying:false,streak:0,perfects:0,smashes:0,smashTime:-10,stop:0,wobble:0,pressure:0,started:false,outcome:'',events:[],first:{},last:{},branch:'',bestChain:0}
+    if(id==='descent'&&seed>=30000&&seed<42000){
+      flow.init(s)
+      legend().init(s)
+    }
+    return s
   }
   function step(s,dir=0,jump=false,held=false,brake=false,accelerate=false){
     if(s.outcome)return
@@ -43,13 +50,17 @@ const Ski = (() => {
     magic.update(s,dt)
     if(!s.powers.freeze)s.worldTime+=dt*s.timeScale
     if(s.stop>0){s.stop-=dt;return}
+    if(s.legend){
+      legend().before(s,emit,dir,jump,held,brake,accelerate)
+      flow.before(s,emit,dir,brake,accelerate)
+    }
     function boost(){
       if(s.cool>0){s.points+=35;emit("bank");return}
       s.rush=1.97;s.ignition=.22;s.cool=3.8
       emit('boost')
     }
     function hurt(){
-      if(s.id==="chill"||s.shield>0||magic.block(s,emit))return
+      if(s.id==="chill"||s.shield>0||s.legend&&flow.shield(s,emit)||magic.block(s,emit))return
       s.shield=1.4;s.hearts--;s.combo=s.chain=0;s.rush=0;burst.stop(s)
       if(s.carrying){s.carrying=false;emit('dropped',{name:'Crown lost'})}
       if(!s.hearts)s.outcome='Wipeout!'
@@ -60,12 +71,14 @@ const Ski = (() => {
       if(C.mountain)edges.takeoff(s,kind,emit)
       if(s.powers.spring)s.flight*=1.32
       if(s.powers.glider)s.flight*=1.38
+      if(s.legend)flow.takeoff(s,kind,accelerate,emit)
       s.air=s.flight=Math.min(s.flight,3.3)
       emit(kind,{ramp:s.ramp})
     }
     for(const key of ['ignition','rush','shield','cool','crash','land'])s[key]=Math.max(0,s[key]-dt)
     if(s.air>0){
-      s.air=Math.max(0,s.air-dt*s.timeScale)
+      if(s.legend)flow.updraft(s,emit)
+      s.air=Math.max(0,s.air-dt*s.timeScale*(s.flow?.airbrake?1.52:1))
       free.update(s,held,dt)
       if(!s.air){
         const result=free.land(s),bonus=result.bonus*(s.prism||1)
@@ -105,7 +118,9 @@ const Ski = (() => {
     if(tuck&&!s.tucking)emit('tuck')
     if(tuck&&sprint)s.stamina=Math.max(0,s.stamina-dt)
     s.tucking=tuck
-    burst.update(s,accelerate,emit)
+    const f=s.flow
+    if(s.legend)flow.move(s,accelerate,emit)
+    else burst.update(s,accelerate,emit)
     const target=6*s.smooth+(82+Math.min(38,s.d*.009))*(s.air?1:pace)*(s.rush||s.powers.rocket||s.super?1.39:1)
     const power=s.crash?0:bound(dir)
     if(!s.air&&s.lean*power<-.56){if(s.lean*power<-.88)s.speed*=.95;emit('reverse')}
@@ -114,14 +129,17 @@ const Ski = (() => {
     if(C.mountain)rivals.activate(s,power,emit)
     if(C.mountain)edges.steer(s,power,emit,dt)
     const turn=C.mountain?(s.braking?1.4:Math.max(.68,1.1-(s.speed-80)*.003)):1
-    const edge=turn*(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
-    s.v=ease(s.v,edge,s.air?5:20*grip)
+    const edge=turn*(f?.turn||1)*(s.air?s.lean:.45*power+.55*s.lean)*(1.97-.0039*s.speed)
+    s.v=ease(s.v,edge,s.air?5:20*grip*(f?.grip||1))
     s.x=bound(s.x+s.v*dt)
     if(Math.abs(s.x)===1&&s.x*s.v>0)s.v=0
     const drag=Math.abs(edge-s.v)*9+Math.abs(s.lean)*3
-    s.speed=ease(s.speed,s.crash?37:s.braking?40:Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)*(s.aurora?1.5:tuck?1.28:1)-drag),s.air?.6:3.4)
+    const boostFactor=(f?f.rush:s.aurora?1.5:0)||(tuck?1.28:1)
+    const cruising=Math.min(C.mountain?212:176,target*(C.mountain?.grade||1)*(f?.pace||1)*boostFactor-drag)
+    s.speed=ease(s.speed,s.crash?37:s.braking?40:cruising,f?.airbrake?4.8:s.air?.6:3.4)
     s.d+=(s.id==='tour'?100:s.speed)*dt*s.timeScale
     C.extend(s.d)
+    if(s.legend&&C.mountain.current)flow.ride(s,emit)
     if(C.mountain)hills.update(s,emit,hurt,launch)
     team.update(s,emit,dt)
     for(const o of C.objects){
@@ -136,6 +154,7 @@ const Ski = (() => {
       if(o.hit||s.d<o.d)continue
       o.hit=s.time
       const gap=Math.abs(s.x-o.x),side=Math.sign(s.x-o.x)||1
+      if(o.type==='gap'&&f?.rail){emit('clear',{name:'Rail crossing'});continue}
       if(C.mountain)hills.contact(s,o,gap,emit,hurt,launch)
       if(o.hazard)events.contact(s,o,gap,emit,hurt)
       if(o.type==='discovery')worlds.interact(s,o,gap,emit,launch)
@@ -145,7 +164,7 @@ const Ski = (() => {
         const power=magic.grant(s,o.power)
         if(power){o.gone=true;emit('power',{power})}
       }
-      if(o.type==='coin'&&(gap<(s.aurora?.47:.175)||s.magnet)){
+      if(o.type==='coin'&&(gap<Math.max(s.legend?.radius||0,s.aurora?.47:.175)||s.magnet)){
         o.gone=true;s.coins++;s.streak++
         const value=(s.powers.double?2:1)*(s.ground==='hot'?20:10)+(s.streak%20===0?500:s.streak%10===0?150:s.streak%5===0?50:0)
         const deep=!s.classic&&!s.air&&s.ground==='powder'
@@ -237,6 +256,14 @@ const Ski = (() => {
     if(vault)hills.journey.track(s)
     if(vault)stakes.update(s,emit,hills.sample(C.mountain.current,s.d))
     if(C.mountain)rivals.update(s,emit,hills.sample)
+    if(s.legend){
+      flow.after(s,emit)
+      legend().after(s,emit,hurt,launch)
+      if(s.outcome&&s.failed){
+        stakes.settle(s,emit,false,true)
+        if(s.legend.bet){vault.lost+=s.legend.bet.value;delete s.legend.bet}
+      }
+    }
     if(s.outcome)emit((s.d>=C.end||!!modes.limit(s.id))&&s.hearts&&!s.failed?'win':'lose')
     if(s.events.length)loot.record(s)
     s.score=modes.score(s)

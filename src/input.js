@@ -19,8 +19,14 @@ const Input=(()=>{
     }
   })
   const keys=new Set()
-  let braking=false,pull=false,push=false,pressing=false,drag=null,target=null,action=false
-  const reset=()=>{braking=pull=push=pressing=false;tilt=0;base=null;keys.clear();drag=target=null;action=false}
+  let braking=false,pull=false,push=false,pressing=false,drag=null,target=null,action=false,pivot=false
+  const brakeHeld=()=>braking||pull||keys.has('arrowdown')||keys.has('s')
+  function pressJump(){
+    action=pressing=true
+    // Latch a short chord even when both thumbs release before the next frame.
+    if(run?.legend?.plus&&brakeHeld())pivot=true
+  }
+  const reset=()=>{braking=pull=push=pressing=false;tilt=0;base=null;keys.clear();drag=target=null;action=pivot=false}
   screen.orientation?.addEventListener?.('change',reset)
   window.addEventListener('orientationchange',reset)
   window.addEventListener('keydown',e=>{
@@ -32,12 +38,17 @@ const Input=(()=>{
     }
     if(key==='m'&&run?.course.mountain?.vault&&['play','pause'].includes(mode)){if(!e.repeat)toggle();return}
     if(key==='r'&&run){if(!e.repeat)restartSlope();return}
+    if(key==='x'&&mode==='play'&&run?.legend?.plus&&!clipEnd){
+      e.preventDefault()
+      if(!e.repeat)pivot=true
+      return
+    }
     if(key===' '||key==='enter'){
       if(e.target!==$('#jump')&&e.target.matches?.('button:focus-visible,a,input'))return
       e.preventDefault()
       if(e.repeat)return
       if(mode==="play"&&clipEnd)return exitClip()
-      if(mode==="play"){action=true;pressing=true}
+      if(mode==="play")pressJump()
       else if(mode==='home'||mode==='end')restartSlope()
       else if(mode==='pause')resume()
     }
@@ -61,7 +72,7 @@ const Input=(()=>{
   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId){drag=target=null;pull=push=false}
   }
-  $('#jump').onpointerdown=e=>{e.preventDefault();if(clipEnd)return;action=true;pressing=true;e.target.setPointerCapture(e.pointerId)}
+  $('#jump').onpointerdown=e=>{e.preventDefault();if(clipEnd)return;pressJump();e.target.setPointerCapture(e.pointerId)}
   $('#jump').onlostpointercapture=$('#jump').onpointercancel=$('#jump').onpointerup=()=>pressing=false
   $('#jump').onclick=()=>{if(clipEnd)exitClip()}
   const brake=$('#brake')
@@ -71,8 +82,11 @@ const Input=(()=>{
     const right=keys.has('arrowright')||keys.has('d')
     const left=keys.has('arrowleft')||keys.has('a')
     const dir=target===null?(right||left?Number(right)-Number(left):enabled?tilt:0):clamp((target-s.x)*10-s.v*.41-s.lean*.24)
-    const jump=action;action=false
-    return [clamp(dir*preferences.sensitivity),jump,pressing,!!s.course.mountain&&(braking||pull||keys.has('arrowdown')||keys.has('s')),push||keys.has('arrowup')||keys.has('w')]
+    const brake=!!s.course.mountain&&brakeHeld()
+    // A one-tick brake + jump chord fits the existing seven-field replay format.
+    const turn=!!s.legend?.plus&&(pivot||action&&brake)
+    const jump=action||turn;action=pivot=false
+    return [clamp(dir*preferences.sensitivity),jump,!turn&&pressing,brake||turn,push||keys.has('arrowup')||keys.has('w')]
   }
   return {sample,reset,preferences,configure,motion,get tilting(){return enabled}}
 })()

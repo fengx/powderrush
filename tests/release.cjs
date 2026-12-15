@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
 const urls=['index.html','original/index.html','style.css',...fs.readdirSync('src').sort().map(n=>'src/'+n)]
 const digest=buf=>crypto.createHash('sha256').update(buf).digest('hex')
 const manifest=urls.map(name=>digest(fs.readFileSync(name))+'  '+name).join('\n')+'\n'
-if(process.argv.includes('--manifest'))fs.writeFileSync('planning/m16/SHA256SUMS',manifest)
-else assert.equal(manifest,fs.readFileSync('planning/m16/SHA256SUMS','utf8'))
+if(process.argv.includes('--manifest'))fs.writeFileSync('planning/m16plus/SHA256SUMS',manifest)
+else assert.equal(manifest,fs.readFileSync('planning/m16plus/SHA256SUMS','utf8'))
 const base=process.env.GAME_URL||'file://'+process.cwd()+'/index.html'
 require('./browser.cjs')(async browser=>{
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})

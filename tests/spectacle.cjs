@@ -2,8 +2,10 @@ const assert=require('node:assert/strict')
 const test=require('node:test')
 const S=require('../src/physics'),M=require('../src/mountain'),Show=require('../src/spectacle')
 
+// Freeze v4.0 replay rules. Plus train and surf use tests/rides.cjs.
+function classic(seed){const s=S.create('descent',seed);s.legend.plus=false;return s}
 function stage(index,seed,side,play=true){
- const s=S.create('descent',seed)
+ const s=classic(seed)
  const m=s.course.mountain,q=m.sections[index]
  for(let j=0;j<index;j++)m.path.push({side:-1,rank:1,tick:j})
  const forecast=Show.preview(s,index)
@@ -46,7 +48,7 @@ test('All showpieces can be earned with normal inputs on both branches in all th
 })
 test('Missing an objective does not cost a heart or settle a second time',()=>{
  for(let seed=30000;seed<30008;seed++){
-   const s=S.create('descent',seed),m=s.course.mountain,q=m.sections[8]
+   const s=classic(seed),m=s.course.mountain,q=m.sections[8]
    s.d=q.start;s.time=12;m.current=q;q.locked=true;q.k=12
    const emit=()=>{}
    Show.update(s,emit)

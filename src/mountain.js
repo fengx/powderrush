@@ -42,7 +42,8 @@ const Mountain=(()=>{
  function sample(q,d){
    const t=d-q.start,[,width,amp,bends,grade,wall]=sites[q.k]
    const fade=clamp(Math.min(t/175,(1050-t)/150))
-   const x=amp*Math.sin(2*Math.PI*bends*clamp(t/1050))*q.sign*fade
+   const bend=q.change?q.change.side*q.change.power*.097*fade*Math.sin(t*.009):0
+   const x=bend+amp*Math.sin(2*Math.PI*bends*clamp(t/1050))*q.sign*fade
    let w=1.1+(width-1.1+(q.adjust||0))*fade
    if(q.k===10&&t>540)w-=.16*fade
    if(q.k===1)w+=.16*fade
@@ -59,6 +60,7 @@ const Mountain=(()=>{
  }
  function populate(m,q){
    const {add,gate,coins,ramp,tile}=m.api,a=q.start
+   if(q.change)(typeof module==='undefined'?Aftermath:require('./aftermath')).add(m,q,sample)
    if(!q.showdown)encounters.setup(m,q,sample)
    const clear=!!q.encounter
    for(const t of [202,490,844]){
@@ -138,7 +140,7 @@ const Mountain=(()=>{
      if(s.x*q.side<limit){s.x=limit*q.side;s.v=0}
    }
    const off=s.x-g.x
-   if(q.k===11&&!s.air&&Math.abs(off)>.54&&!s.land){
+   if(q.k===11&&!(s.legend?.plus&&q.showdown)&&!s.air&&Math.abs(off)>.54&&!s.land){
      launch('big',{big:true});s.v=-Math.sign(off)*.74
    }
    if(s.x<g.lo||s.x>g.hi){

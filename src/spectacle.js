@@ -2,6 +2,8 @@
 // section. Scores are guaranteed once earned. Failure costs the medal, never a life.
 const Spectacle=(()=>{
  const mountain=typeof module==='undefined'?Mountain:require('./mountain')
+ const roofs=typeof module==='undefined'?Rooftops:require('./rooftops')
+ const rides=typeof module==='undefined'?Rides:require('./rides')
  const names=['Avalanche escape','Midnight express','Dragon flight','Eruption','Heli rescue','Frozen wave','Zero gravity','Festival sprint']
  const goals=['Outrun the snow','Jump onto train roofs','Jump through ice rings','Ski over blue vents','Steer to red crosses','Ski over turquoise waves','Jump, tap again, land twice','Hit gate centers']
  const palette=['#165e9d','#27216a','#1b3260','#ae243c','#126582','#0a628c','#3e217a','#50185e']
@@ -39,11 +41,13 @@ const Spectacle=(()=>{
  function update(s,emit,hurt,launch){
    if(!s.legend||s.outcome)return
    const m=s.course.mountain,q=m.current
-   if(!q||!q.locked)return
+   if(!q||!q.locked||s.legend.park&&s.d<q.start)return
    const i=m.sections.indexOf(q)
    if(i%3!==2)return
    if(!q.showpiece){
      q.showpiece=make(s,m,q,i)
+     if(s.legend.plus&&q.showpiece.kind<2)rides.setup(s,q,q.showpiece)
+     if(s.legend.plus&&q.showpiece.kind===7)roofs.setup(s,q,q.showpiece)
      emit('overture',{kind:q.showpiece.kind,name:names[q.showpiece.kind]})
    }
    const a=q.showpiece,k=a.kind,d=s.d-a.start
@@ -56,6 +60,7 @@ const Spectacle=(()=>{
      a.left=a.limit-(s.time-a.began)
      a.pressure=mountain.clamp(.48+(s.time-a.began-d/1000*a.limit)*.24)
    }
+   if(a.ride)rides.step(s,q,a,emit)
    for(const t of a.markers){
      if(t.done||t.d>s.d)continue
      t.done=true
@@ -68,16 +73,19 @@ const Spectacle=(()=>{
      if(k===5)s.speed=Math.min(212,s.speed+24)
      emit('seal',{kind:k,x:t.x,level:a.progress})
    }
-   if(k===6||k===7){
+   if(a.village)roofs.step(s,q,a,emit)
+   if(k===6||k===7&&!a.village){
      for(const e of s.events)if(k===6?e.type==='land'&&e.trick&&e.bonus>0:e.type==='perfect')a.progress++
    }
    if(d<1000)return
    a.done=true;a.ended=s.time
-   a.won=k===0?a.left>=0:a.progress>=2
+   a.won=a.ride?rides.finish(s,a,emit):k===0?a.left>=0:a.progress>=2
    const bonus=a.won?(a.final?10000:3500):0
    if(a.won&&k===4&&s.hearts<3){s.hearts++;s.restored++;emit('recoverHeart',{name:'Rescue +1 ♥'})}
    if(a.final){s.legend.medal=a.won;s.legend.finalTick=s.tick}
    const result={name:names[k],won:a.won,bonus,final:a.final}
+   if(a.village)Object.assign(result,{rideBonus:a.village.earned,rideLabel:'Roofs '+a.progress+'/3'})
+   if(a.ride)Object.assign(result,{rideBonus:a.ride.points,rideLabel:rides.label(a)})
    ;(s.legend.scenes??=[]).push(result)
    s.points+=bonus
    emit('curtain',{...result,name:a.won?(a.final?'Gold medal':'Stage clear')+' +'+bonus:'Challenge missed'})
@@ -88,8 +96,10 @@ const Spectacle=(()=>{
    const k=a.kind
    if(a.done){
      if(s.time-a.ended>2.5)return
-     return {title:a.won?(a.final?'Gold medal +10,000':'Stage clear +3,500'):'Challenge missed',detail:names[k],tone:a.won?'safe':'guide'}
+     return {title:a.won?(a.final?'Gold medal +10,000':'Stage clear +3,500'):'Challenge missed',detail:a.ride?rides.label(a):names[k],tone:a.won?'safe':'guide'}
    }
+   if(a.village)return roofs.cue(s,a)
+   if(a.ride)return rides.cue(s,a)
    if(!k)return {title:a.left<=0?'Snow caught up':names[k],detail:a.left<=0?'No medal · Ski on':'Sprint · '+Math.ceil((1000+a.start-s.d)/4)+' m in '+a.left.toFixed(1)+'s',tone:'warn'}
    const title=names[k]+' · '+Math.min(2,a.progress)+'/2'
    const next=a.markers.find(t=>!t.done)
@@ -190,7 +200,9 @@ const Spectacle=(()=>{
    c.save()
    c.globalAlpha=mountain.clamp((s.d-a.start)/55)*mountain.clamp((a.start+1160-s.d)/140)
    sky(s,a)
-   if(k===7){
+   if(a.ride)rides.draw(s,p,a)
+   if(a.village)roofs.draw(s,p,a)
+   else if(k===7){
      for(const off of [202,490,844]){
        const d=a.start+off
        if(d-s.d>282||d-s.d< -30)continue
@@ -261,7 +273,7 @@ const Spectacle=(()=>{
      }
      c.restore()
    }
-   if(!a||a.kind!==0)return
+   if(!a||a.kind!==0||a.ride)return
    c.save()
    c.globalAlpha=mountain.clamp((s.d-a.start)/100)*(a.done?mountain.clamp(1-(s.time-a.ended)*2):1)
    avalanche({pressure:a.pressure*.6})

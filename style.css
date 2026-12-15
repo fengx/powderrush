@@ -290,3 +290,85 @@ body>canvas:focus{outline:none}
 .peakChart span{display:block;font:700 12px/1.06 Arial}
 .peakChart b{display:block;font-size:15px;margin-bottom:2px}
 @media(max-width:360px){.peakChart span{font-size:11px}}
+
+/* Legend lodge */
+#choices,.peakNav,.forecasts{display:flex;justify-content:center;align-items:center;gap:9px}
+#legendRun{font-size:17px;background:#51338e;border-color:#141d48;color:#fff4b1;box-shadow:0 4px #141d48,inset 0 3px #a476df;width:auto;padding:0 15px;min-height:44px}
+#rushBar{background:linear-gradient(90deg,#583887 var(--fill),#152e4c var(--fill));border-bottom:2px solid var(--mode,#84f3f9)}
+#panel:has(.legendPoster,.draftHead){padding:15px;width:min(95vw,434px)}
+#panel:has(.legendPoster,.draftHead) h2{font-size:clamp(17px,4.7vw,24px);margin:0;letter-spacing:-.5px}
+#panel:has(.legendPoster,.draftHead) #body{margin:10px 0;font:600 14px/1.3 Arial}
+.legendPoster{position:relative;isolation:isolate;text-align:left;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:5px;color:white;border-radius:15px;overflow:hidden;background:linear-gradient(125deg,#0a254c,var(--peak) 77%);height:128px;padding:15px;text-shadow:0 2px 4px #051737}
+.legendPoster svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.legendPoster strong{font:italic 1000 clamp(21px,6vw,28px)/1 Arial;text-shadow:0 3px #102e50;-webkit-text-stroke:4px #102e50;paint-order:stroke fill}
+.legendPoster span,.draftHead{font:900 12px Arial;letter-spacing:1.1px;color:#ffe163}
+.legendPoster small{background:#102e50dc;padding:4px 9px;border-radius:8px;font-size:13px}
+.peakNav{margin:9px 0;justify-content:space-between;font-size:14px}
+.peakNav button{font-size:27px;flex-shrink:0}
+.forecasts{align-items:stretch;gap:5px}
+.forecasts span{background:#e1eef8;border-bottom:3px solid #b9d8ed;border-radius:8px;padding:8px 4px;flex:1;font-size:13px}
+.forecasts b{display:block;color:#1b6471;font-size:10px;letter-spacing:1.2px;margin-bottom:4px}
+#panel:has(.legendPoster) #actions{grid-template-columns:1fr 1fr}
+#panel:has(.legendPoster) #actions button{font-size:14px;padding:0 4px}
+#panel:has(.legendPoster) #actions .go{grid-column:1/-1;font-size:20px}
+.draftHead{background:linear-gradient(120deg,#102d59,#54328f);border-radius:12px;padding:12px}
+.draftHead strong{display:block;font-size:20px;letter-spacing:0;color:white;margin-top:4px}
+#panel:has(.draftHead) #actions button:has(.sigil){min-height:75px;height:auto;padding:10px;justify-content:start;text-align:left;gap:12px;background:#e3f3ff;box-shadow:0 4px #102e50,inset 0 -5px #b2d3ec;font:900 17px Arial;letter-spacing:0;border:3px solid #173252}
+#panel:has(.draftHead) #actions button:has(em){background:#fff1b7;box-shadow:0 4px #102e50,inset 0 -5px #f5ce67}
+#panel:has(.draftHead) #actions button:hover{background:#c6f9f2}
+#actions .sigil{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#19395e;color:#ffdf49;font-size:26px}
+#actions .sigil+span small,#actions em{display:block;white-space:normal;font:600 14px/1.25 Arial;margin:2px 0}
+#actions em{color:#75293f}
+.runLog{background:#e8f4fe;padding:9px;border-radius:12px;margin-top:7px;line-height:1.5}
+.runLog summary{cursor:pointer;color:#155879;padding:6px}
+#wardrobe{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#wardrobe button{height:auto;width:100%;padding:3px 0 9px;flex-direction:column;gap:2px;font-size:16px}
+#wardrobe button[aria-pressed=true]{background:#ffdd47}
+#wardrobe small{font-size:11px}
+#wardrobe canvas{position:static;width:80px;height:90px}
+#mountainLink{user-select:text;touch-action:auto}
+@media(max-width:480px),(max-height:490px){
+ #legendRun,#routes{padding:0 8px;font-size:14px}
+ #choices{gap:6px}
+ .legendPoster{height:103px}
+ .peakNav{font-size:12px}
+ #panel:has(.legendPoster,.draftHead){padding:10px}
+}
+@media(max-height:410px){
+ #homeRuns,#choices{gap:5px}
+ #homeRuns #start{width:94px;font-size:18px}
+ #legendRun,#routes,#expedition{font-size:13px;padding:0 5px}
+}
+@media(max-height:490px) and (min-width:470px){
+ #panel:has(.legendPoster,.draftHead){width:min(96vw,780px);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:5px 12px}
+ #panel:has(.legendPoster,.draftHead) h2{grid-column:1/-1;font-size:17px}
+ #panel:has(.legendPoster,.draftHead) #body{margin:0}
+ #panel:has(.legendPoster) #actions{grid-template-columns:1fr;gap:7px}
+ #panel:has(.legendPoster,.draftHead) #actions button:has(.sigil){min-height:55px;padding:5px;font-size:15px}
+ #actions .sigil{width:32px;height:32px;font-size:20px}
+ #actions .sigil+span small,#actions em{font-size:12px}
+ .legendPoster{height:79px;gap:2px;padding:8px}
+ .forecasts span{font-size:11px;padding:3px}
+}
+#wardrobe button{min-width:0}
+#wardrobe canvas{max-width:100%;object-fit:contain}
+@media(max-height:360px){
+ .legendPoster{padding:6px}
+ .legendPoster strong{font-size:18px}
+ .peakNav{margin:5px 0;font-size:11px;gap:3px}
+ #panel:has(.legendPoster,.draftHead) #body{font-size:12px}
+ #panel:has(.legendPoster,.draftHead) #body p{margin:6px 0}
+ #panel:has(.legendPoster,.draftHead) #actions{gap:6px}
+}
+@media(max-width:620px) and (orientation:landscape){
+ .legendPoster{height:92px}
+ .legendPoster strong{font-size:17px}
+}
+#panel:has(.legendPoster) #actions button:nth-child(5){background:#493278;color:white;box-shadow:0 4px #102e50,inset 0 -4px #301958}
+#panel:has(.legendPoster) #actions button:last-child{grid-column:1/-1}
+@media(max-height:490px) and (min-width:470px){
+ #panel:has(.legendPoster) #actions{grid-template-columns:1fr 1fr}
+ #panel:has(.legendPoster) #actions button{font-size:13px}
+}
+#combo.storm{background:#102e50;border-radius:8px;padding:2px 5px}
+#mountainLink{overflow-wrap:anywhere}

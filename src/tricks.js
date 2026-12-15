@@ -109,6 +109,12 @@ function poseFor(s){
    if(s.rider==='lux'){spread=-1.06;arms=1.65;twist=-.27;crouch=6}
    if(s.rider==='nova'){spread=.62;arms=-.95;twist=.44;crouch=28}
  }
+ const flow=s.flow
+ if(flow&&!s.crash&&!s.trick){
+   if(flow.rail){arms=1.07;spread=.06;twist=.42;crouch=11}
+   if(flow.airbrake){arms=1.25;spread=.85;twist=0;crouch=-6}
+   if(flow.wall){arms=.88;twist=.36*Math.sign(s.x);crouch=18}
+ }
  const elapsed=s.flight-s.air
  const preload=s.air&&!s.ramp&&elapsed<.1?Math.sin(pi*elapsed/.1):0
  const lip=s.charge?Math.min(1,s.charge/.65):state==='load'?Math.min(1,(s.time-s.last.launchPad)/.22):0
@@ -116,7 +122,7 @@ function poseFor(s){
  const edge=s.air||s.crash?0:s.braking?(s.lean<0?-1:1):s.lean
  const kick=state==='skate'?Math.sin(t*13)*7:0
  const flex=['flail','dizzy','shake','skate','panic'].includes(state)?Math.sin(t*27)*.36:0
- return {state,edge,kick,tuck:crouch*(state==='land'?impact:state==='load'?lip:1)+preload*32,
+ return {state,edge,kick,flow,tuck:crouch*(state==='land'?impact:state==='load'?lip:1)+preload*32,
   arms:arms+flex-impact*.56-preload*1.25,
   spread,twist:twist+flex,head:head-flex,pace:s.speed}
 }

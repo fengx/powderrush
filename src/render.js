@@ -191,6 +191,7 @@ function playfield(s){
     }
   }
   else sceneryProps(s,project)
+  if(s.legend)Spectacle.trail(s,project)
   const span=liftSpan(s,project)
   Effects.tracks(s,project,size)
   if(s.course.mountain)drawChallenger(s,s.course.mountain.current||s.course.mountain.sections[0],project)
@@ -232,6 +233,7 @@ function playfield(s){
       spark(21,-20,12);end()
     }
     if(o.type==='edge'&&!o.hit)edgePrize(a,b,z,o.heart&&s.hearts<3)
+    if(o.type==='relic'&&!o.hit)Gear.draw(o,a,b,z)
     if(o.type==='giant')coin(a,b-z*47,2.45*z)
     if(o.type==='fence'){
       at(a,b,z);for(let t=-2;t<=2;t++)rect(t*U*.15,-62,11,62,2,'#b76435',ink,2)
@@ -270,6 +272,8 @@ function playfield(s){
     }
     c.globalAlpha=1
   }
+  if(s.course.mountain?.current?.rail)drawRail(s,project)
+  if(s.legend)drawMemory(s,project,size)
   if(s.shadow&&!s.hideGhost){
     const g=s.shadow,delta=g.d-s.d
     if(delta>=-45&&delta<280){
@@ -295,6 +299,12 @@ function playfield(s){
     if(!quietFlashes&&!reduced)oval(player,581-lift,77*size,86*size,'#ffe76155',gold,4)
   }
   if(s.started&&s.course.show!==4)avalanche(s)
+  if(s.legend?.storm&&s.legend.lead<9){
+    c.save()
+    c.globalAlpha=Math.min(1,(9-s.legend.lead)*.4)
+    avalanche({pressure:1-s.legend.lead/9})
+    c.restore()
+  }else if(s.legend)Spectacle.foreground(s)
   eventWeather(s)
   const flop=Math.sin(pi*s.crash/.66)
 
@@ -356,12 +366,26 @@ function edgePrize(a,b,z,heart){
   end()
 }
 
+function drawRail(s,project){
+  const q=s.course.mountain.current
+  for(let t=695;t>515;t-=12){
+    const d=q.start+t
+    if(d>s.d+286||d<s.d-75)continue
+    const [x,y,z]=project(d,Mountain.sample(q,d).x)
+    const [u,v,w]=project(d-12,Mountain.sample(q,d-12).x)
+    if(t%36===11)rect(x-6*z,y-15*z,12*z,18*z,2*z,ink)
+    for(const [size,tint] of [[26,ink],[19,'#ff9f17'],[9,'#fff788']])
+      path([x,y-14*z,u,v-14*w],null,tint,size*z)
+  }
+  if(s.flow?.rail&&!reduced&&!quietFlashes)
+    for(let j=0;j<5;j++)spark(M+s.x*U*.76+Math.sin(j*72+clock*6)*26,642+(clock*130+j*11)%55,6,gold)
+}
 function auroraSky(s,player,lift){
   const t=reduced||quietFlashes?0:s.time
   c.save()
   c.globalAlpha=Math.min(.9,s.aurora/46)
   for(const side of [-1,1]){
-    const hue=side<0?'#af26ff':'#00dcca',width=Math.min(W*.25,250)
+    const hue=Flow.colors[s.flow?.mode]||(side<0?'#af26ff':'#00dcca'),width=Math.min(W*.25,250)
     at(side<0?0:W,0);c.scale(-side,1)
     const wash=c.createLinearGradient(0,0,width,0)
     wash.addColorStop(0,hue+'99');wash.addColorStop(1,hue+'00')

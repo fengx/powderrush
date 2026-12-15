@@ -123,7 +123,35 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
-      case 'aurora':quieter(.46,.26);hit('sky');hit('jackpot',.62,.09);hit('woo',.5,.28);break
+      case 'skill':{
+        const key={rail:'ice',wall:'skid',carve:'chop',slide:'skid',draft:'pass',tail:'launch',sling:'sky',rebound:'snap',airbrake:'brush',chain:'chain',melt:'crack'}[e.skill]
+        hit(key,.49)
+        if(['rail','chain','carve','rebound'].includes(e.skill))hit('glass1',.43,.065)
+        break
+      }
+      case 'gear':hit('pick',.53);hit('brass1',.32,.06);break
+      case 'relic':hit('magnet',.45);hit('treasure',.63,.1);break
+      case 'fusion':case 'jackpot':
+        quieter(.42,.3);hit('brass0',.52);hit('brass2',.62,.09)
+        hit(e.type==='jackpot'?'jackpot':'cosmic',.7,.18);break
+      case 'overture':
+        quieter(.38,.35)
+        hit(['alarm','pass','sky','crack','approach','powder','cosmic','crowd'][e.kind],.85,0,.82)
+        hit('brass1',.56,.26,.75,-.6);hit('brass2',.55,.39,.75,.6);break
+      case 'seal':hit(['sky','chain','cosmic','ice','gem','powder'][e.kind],.65)
+        hit('glass'+Math.min(2,e.level-1),.58,.07);break
+      case 'curtain':
+        if(!e.won){hit('miss',.52);break}
+        quieter(.45,.42);hit('jackpot',.7);hit('crowd',.63,.25)
+        if(e.final)hit('record',.68,.47)
+        break
+      case 'aurora':
+        if(e.mode){
+          const key={Supernova:'record',Inferno:'ignition',Phantom:'cosmic',Tempest:'boost'}[e.mode]
+          hit(key,.68);hit('sky',.5,.16);hit('woo',.41,.34)
+          quieter(.46,.29);break
+        }
+        quieter(.46,.26);hit('sky');hit('jackpot',.62,.09);hit('woo',.5,.28);break
       case 'arc':hit('five',.62);hit('gem',.54,.09);break
       case 'actionCue':hit('approach',.54,0,e.jump?1.1:.88);hit('pick',.38,.085,e.jump?1.55:.65);break
       case 'tuck':hit('sky',.4,0,.8);break
@@ -197,6 +225,15 @@ const AudioEngine=(()=>{
       s?.crash?[.15,.23,.12,.52,0,0,0,0]:
       air?[.07,.12,.24,1,.6,.94,0,.08]:
       [.87,.93,.68,.55,.85,s?.combo>=2?.45:.1,rush?.92:fast?.62:.07,chase?.84:0]
+    if(ride&&s?.legend&&!s.crash){
+      const stage=s.course.mountain.current?.showpiece,mode=s.flow?.mode
+      if(stage&&!stage.done){mix[7]=stage.final?1:.72;mix[4]*=.6;mix[3]=.74}
+      if(s.course.mountain.current?.race?.start&&!s.course.mountain.current.race.done)mix[7]=.72
+      if(mode==='Phantom'){mix[2]*=.5;mix[5]=1;mix[3]=.92}
+      if(mode==='Tempest'){mix[4]=.85;mix[5]=.8;mix[6]=.78}
+      if(mode==='Inferno'){mix[1]=1;mix[7]=.87}
+      if(mode==='Supernova'||stage?.final&&stage.won)mix.splice(0,8,.95,.98,.63,.72,1,.75,1,.6)
+    }
     let i=0
     for(const stem of Object.values(stems))ramp(stem.channel,mix[i++],ride?.063:.18)
   }
@@ -207,6 +244,13 @@ const AudioEngine=(()=>{
     const contact=s.air?0:1,v=s.speed/120,edge=Math.abs(s.lean),ice=s.ground==='ice'
     const area=s.course.world??0
     const volumes=[v*(.25+area*.008)*contact,contact*(s.braking?.69:edge*(ice?.68:.42)),.32*v*v,.39*Math.max(0,v-.66),s.pressure*.84+([7,8].includes(area)?.15:0)]
+    const stage=s.legend&&s.course.mountain.current?.showpiece
+    if(stage&&!stage.done){
+      if(stage.kind===0)volumes[4]=.18+.7*stage.pressure
+      if(stage.kind===3)volumes[3]+=.38
+      if(stage.kind===5)volumes[4]+=.34
+      if(stage.kind===4||stage.kind===1)volumes[3]+=.18*(1+Math.sin(s.time*(stage.kind===4?28:12)))
+    }
     let i=0
     for(const b of Object.values(beds))ramp(b.ch,volumes[i++],.04)
     beds.edge.node.playbackRate.setTargetAtTime(ice?1.52:s.ground==='powder'?.49:.77+edge*.32,lastMix,.045)

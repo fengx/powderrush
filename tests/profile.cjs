@@ -18,15 +18,17 @@ require('./browser.cjs')(async browser=>{
       return [clamp((goal-s.x)*7-s.v*.77-s.lean*.5),s.air>0&&!s.trick&&s.flight-s.air>.18]
     }
   })
-  if(/^m1[45]/.test(version)){
+  if(/^m1[456]/.test(version)){
     await p.evaluate(([driver,fast])=>{
       selected='descent'
       const pilot=Function('M','return '+driver)(Mountain)
       Input.sample=s=>[...pilot(s),fast]
-    },[require('./expedition.cjs').toString(),version.startsWith('m15')])
+    },[require('./expedition.cjs').toString(),/^m1[56]/.test(version)])
   }
-  await p.click('#start')
-  if(/^m1[45]/.test(version))await p.waitForFunction(()=>run.time>=32||mode==='end',null,{timeout:60000})
+  if(version.startsWith('m16')){
+    await p.evaluate(()=>{openDescent(0,30001);document.querySelector('#actions button').click()})
+  }else await p.click('#start')
+  if(/^m1[456]/.test(version))await p.waitForFunction(()=>run.time>=32||mode==='end',null,{timeout:60000})
   else await p.waitForFunction(()=>mode==='end',undefined,{timeout:90000})
   results[name]=await p.evaluate(()=>{
     const spans=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
@@ -35,7 +37,7 @@ require('./browser.cjs')(async browser=>{
     return {fps:+(spans.length/wall).toFixed(1),p95ms:pct(spans,.95),p99ms:pct(spans,.99),over33ms:spans.filter(x=>x>33.5).length,over50ms:spans.filter(x=>x>50).length,drawP95:pct(costs.sort((a,b)=>a-b),.95),size:[cv.width,cv.height],seconds:+wall.toFixed(2),outcome:run.outcome,bursts:run.bursts||0}
   })
   console.log(version,name,results[name])
-  fs.writeFileSync((/^m1[45]/.test(version)?'planning/'+version.slice(0,3)+'/':'planning/m02/')+version+'.json',JSON.stringify(results,null,2))
+  fs.writeFileSync((/^m1[456]/.test(version)?'planning/'+version.slice(0,3)+'/':'planning/m02/')+version+'.json',JSON.stringify(results,null,2))
   await p.close()
  }
 })

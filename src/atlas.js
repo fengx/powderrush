@@ -20,7 +20,7 @@ const Atlas=(()=>{
      const side=q.locked?(q.side===1?'Right':'Left'):''
      const v=q.zone
      const status=s.first.win||i>n?'✓':current?'●':n+1
-     const hint=q.choices[0].k===12&&!q.locked?'Powder ×2 · Mint lane speeds up':q.locked?side+' · '+name(q):q.secret?'Hidden line · far left':q.race?'★ '+Challengers.names[q.race.rival]+' on '+(q.race.side>0?'right':'left'):'Steer to choose'
+     const hint=s.legend?(q.contract|| (q.secret?"★ Far left · Vault +4,000":Legend.directions(q).join("  /  "))):q.choices[0].k===12&&!q.locked?'Powder ×2 · Mint lane speeds up':q.locked?side+' · '+name(q):q.secret?'Hidden line · far left':q.race?'★ '+Challengers.names[q.race.rival]+' on '+(q.race.side>0?'right':'left'):'Steer to choose'
      const trail=(a,chosen)=>'<path d="M160 1 C160 23 '+a+' 8 '+a+' 48 S160 74 160 97" stroke="'+(chosen?'#ffbf00':'#5984a7')+'" stroke-width="'+(chosen?8:4)+'" '+(chosen?'':'stroke-dasharray="5 4"')+' fill="none"/>'
      return '<li class="leg zone'+v+(current?' here':'')+'" aria-label="Section '+(n+1)+' of '+m.total+'">'+
        '<svg viewBox="0 0 320 98" preserveAspectRatio="none" aria-hidden="true">'+
@@ -28,7 +28,7 @@ const Atlas=(()=>{
        '<path fill="#6395c32e" d="M52 5L26 71 85 34ZM120 12L103 70 197 76ZM264 0L217 76 320 51Z"/>'+
        [6,15,305,314].map((u,j)=>'<path transform="translate('+u+' '+(52+j%2*11)+')" d="M0 0L-5 12H-3L-7 20H7L3 12H5Z" fill="#196577"/>').join('')+
        trail(85,q.locked&&x===85)+trail(235,q.locked&&x===235)+'</svg>'+
-       '<div class="waypoint">'+(n+1)+' · '+q.zoneName+'</div>'+
+       '<div class="waypoint">'+(n+1)+' · '+(q.showdown?Spectacle.preview(s,n):q.zoneName)+'</div>'+
        card(q,-1)+'<span class="pin">'+status+'</span>'+card(q,1)+
        '<div class="legNote">'+hint+'</div></li>'
    }).join('')

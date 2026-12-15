@@ -25,7 +25,8 @@ const Mountain=(()=>{
    const rare=seed>=13000&&seed<13015?seed-13000:null
    const duel=seed>=14000&&seed<14006?seed-14000:null
    const demo=duel!=null||hazard!=null||rare!=null
-   const total=demo||site!=null||layout!=null?1:[6,15,30][journey.index(seed)]
+   const legend=seed>=30000&&seed<42000
+   const total=legend?9:demo||site!=null||layout!=null?1:[6,15,30][journey.index(seed)]
    const sections=Array.from({length:total},(_,i)=>({
      start:i*span+360,k:site??(seed+i*7)%15,sign:(i+seed)%2?1:-1
    }))
@@ -33,7 +34,7 @@ const Mountain=(()=>{
    if(!demo&&site===null)sections.forEach((q,i)=>forks.setup(q,layout??(seed+7*i)%30))
    const m={duel,hazard,rare,sections,api,site,layout,path:[],total,seed,alt:4800}
    if(duel===4)sections[0].rank=2
-   sections.forEach(q=>rivals.plan(m,q))
+   if(!legend)sections.forEach(q=>rivals.plan(m,q))
    stakes.init(m);journey.build(m)
    return m
  }
@@ -58,18 +59,28 @@ const Mountain=(()=>{
  }
  function populate(m,q){
    const {add,gate,coins,ramp,tile}=m.api,a=q.start
-   encounters.setup(m,q,sample)
+   if(!q.showdown)encounters.setup(m,q,sample)
    const clear=!!q.encounter
    for(const t of [202,490,844]){
-     const x=sample(q,a+t).x
-     gate(a+t,x,q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank]+(q.adjust||0)*.5)
-     for(let i=1;i<=5;i++)add('coin',a+t-i*23,sample(q,a+t-i*23).x)
+     const g=sample(q,a+t)
+     const test=m.total===9&&!q.showdown
+     const w=q.rank==null?.26:[.41,.32,.235,.195,.22][q.rank]+(q.adjust||0)*.5
+     const width=test?Math.min(.28,w):w
+     // Wide runs need a line too. Bend the coins into the offset gate,
+     // keeping the entire opening inside the skiable corridor.
+     const room=Math.min(g.x-g.lo,g.hi-g.x)-width-.035
+     const offset=test&&t!==490?(t===202?q.side:-q.side)*Math.min(.39,Math.max(0,room)):0
+     gate(a+t,g.x+offset,width)
+     for(let i=1;i<=5;i++){
+       const p=sample(q,a+t-i*23)
+       add('coin',a+t-i*23,offset?clamp(p.x+offset*(1-i/6),p.lo+.04,p.hi-.04):p.x)
+     }
    }
    if(q.k===7||q.k===9)add('arch',a+645,sample(q,a+645).x,{limit:q.k===7?74:91})
    if(q.k===2)tile('ice',a+50,a+1020)
    if(q.k===9)tile('ice',a+300,a+710)
    if(q.k===12)tile('powder',a+80,a+980)
-   if(q.k===5)for(let t=clear?455:280;t<900;t+=175)add('mound',a+t,sample(q,a+t).x)
+   if(q.k===5&&!q.showdown)for(let t=clear?455:280;t<900;t+=175)add('mound',a+t,sample(q,a+t).x)
    if(q.k===13||q.k===3)for(const t of m.total>1?[672]:[330,672])add('tree',a+t,sample(q,a+t).x+(t===330?.35:-.35))
    if(q.k===14){ramp(a+550,sample(q,a+550).x,true);add('bonus',a+637,sample(q,a+637).x)}
    if(q.k===11)for(const t of [270,690])add('bonus',a+t,t===270?.66:-.66)
@@ -78,13 +89,14 @@ const Mountain=(()=>{
    }
    if(q.rank>=2){
      for(const t of [350,705])add('giant',a+t,sample(q,a+t).x)
-     if(q.rank===4&&!clear){ramp(a+330,0,true);add('bonus',a+423,0)}
+     if(q.rank===4&&!clear&&!q.showdown){ramp(a+330,0,true);add('bonus',a+423,0)}
    }
    rivals.populate(m,q,sample)
    q.ready=true
  }
  function impact(s,emit,hurt,name,fall=false){
    if(s.shield||s.immune||s.outcome)return
+   if(s.flow?.guard){s.flow.guard=false;s.shield=1.1;emit('blocked');return}
    const v=s.course.mountain.vault
    if(fall&&v&&!v.used&&s.hearts===1&&s.d>1800){
      v.used=true;v.save=96;s.shield=1.4;s.speed=40

@@ -106,10 +106,10 @@ function rivalMenu(){
       return [(badges.includes(name)?'★ ':'')+name+' <small>'+title+'</small>',()=>duelRun(i)]
     }),['Back',routes]])
 }
-function openDescent(i=0,seed){
+function openDescent(i=0,seed,storm=false){
   query.set('journey',Journey.options[i])
   for(const key of ['duel','rare','hazard','site','fork'])query.delete(key)
-  selected='descent';start(null,seed)
+  selected='descent';start(null,seed,storm)
 }
 function duelRun(kind){
   selected='descent'
@@ -124,7 +124,7 @@ function routes(){
   choices.splice(3,0,['Event passes <small>15 challenges</small>',eventMenu])
   choices.splice(4,0,['Ski passport <small>Gear & goals</small>',passport])
   choices.splice(2,0,['Game modes <small>8 ways to ski</small>',modesMenu])
-  choices.push(['Mountain rivals <small>'+trophyCase().length+' / 5 badges</small>',rivalMenu])
+  choices.push(['Mountain rivals <small>'+trophyCase().length+' / 8 badges</small>',rivalMenu])
   if(lastRun)choices.push(['Watch last run',()=>start(lastRun)])
   dialog('routes','Pick a course','Choose a run to start.',[...choices,['Back',()=>run?(run.outcome?results():pause()):home()]])
   const link=document.createElement('a');link.href='original/index.html';link.textContent='Play the original version';$('#actions').append(link)
@@ -142,20 +142,25 @@ function help(){
     ['Play',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Back',home]])
 }
 function pause(){
-  dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points'+Loot.summary(run)+(run.course.mountain?.vault?trailMap(run):''),[
+  dialog('pause','Paused',Courses.names[selected]+' · '+run.score+' points'+legendSummary(run)+Loot.summary(run)+(run.course.mountain?.vault?trailMap(run):''),[
     ['Resume',resume],
     ...(selected==='chill'&&!watch?[['Finish ride',()=>{if(!run.tick)advance();run.outcome='Ride complete';run.first.win=run.time;finish()}]]:[]),
     ...(selected==='ghost'&&run.shadow?[['Ghost · '+(run.hideGhost?'Hidden':'Visible'),()=>{run.hideGhost=!run.hideGhost;save('hideGhost',run.hideGhost);pause()}]]:[]),
-    ['Restart',()=>start()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Main menu',home]])
+    ['Restart',()=>restartSlope()],['Ski controls',controls],['Sound studio',studio],['Display & motion',displayOptions],['Choose course',routes],['Main menu',home]])
 }
 function resume(){AudioEngine.unlock();display('play');previousTime=performance.now()}
 function toggle(){
+  if(mode==='draft')return run.tick?undefined:legendMenu(run.seed)
   if(!panel.hidden&&mode!=='pause'&&mode!=='end'){
     const back=[...$('#actions').children].find(el=>el.textContent==='Back')
     if(back)return back.click()
   }
   if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
-function start(tape=null,plannedSeed=null){
+function restartSlope(){
+  if(run?.legend)return openDescent(0,run.seed,run.legend.storm)
+  start()
+}
+function start(tape=null,plannedSeed=null,storm=false){
   if(tape&&tape.version!==Routes.version)return home()
   clipEnd=0;watch=tape;playIndex=0;inputs=[];recording=[]
   selected=tape?.id||selected
@@ -192,9 +197,11 @@ function start(tape=null,plannedSeed=null){
     run.shadow.classic=!opponent.auroraRules
     run.hideGhost=read('hideGhost')==='true';run.shadow.index=0
   }
+  if(run.legend)prepareLegend(run,tape,storm)
   stage=0;Effects.reset();AudioEngine.unlock();AudioEngine.set('start')
   display('play');scenery(false);redraw()
   previousTime=performance.now();acc=0
+  if(run.legend&&!watch)draft(run,0)
 }
 function finish(){
   if(!watch){
@@ -207,9 +214,10 @@ function finish(){
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    lastRun={auroraRules:1,badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    if(run.legend)saveLegend(run)
+    lastRun={legend:run.legend?{picks:run.legend.picks,memory:run.legend.memory,skin:run.legend.skin}:undefined,auroraRules:1,badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
     const m=run.course.mountain
-    run.notes=m&&!m.vault?['Practice']:Passport.finish(profile,run,run.date,m?'descent-'+Journey.options[m.journey]:recordKey(selected,run.date))
+    run.notes=m&&!m.vault?['Practice']:Passport.finish(profile,run,run.date,run.legend?(run.legend.storm?'storm-':'legend-')+run.legend.region:m?'descent-'+Journey.options[m.journey]:recordKey(selected,run.date))
     persist()
     save('rushTape',JSON.stringify(lastRun))
     if(['summit','ghost'].includes(selected)&&run.first.win&&(!personal||run.tick<personal.ticks)){
@@ -224,7 +232,7 @@ function finish(){
   results()
 }
 function results(){
-  let rivalNote=''
+  let rivalNote=legendSummary(run)
   if(run.duels.length){
     try{const results=JSON.parse(localStorage.rushDuels||'[]');rivalNote='<p>Rival wins · '+results.filter(r=>r.win).length+' / '+results.length+'</p>'}catch{}
   }
@@ -235,13 +243,13 @@ function results(){
   if(selected==='ghost'&&run.first.win)rivalNote='<p>'+(run.opponent?run.tick===run.opponent.ticks?'Dead heat':Math.abs((run.tick-run.opponent.ticks)/120).toFixed(2)+' s '+(run.tick<run.opponent.ticks?'ahead':'behind'):'Ghost recorded')+'</p>'
   if(selected==='daily')rivalNote='<p>'+run.date+' UTC</p>'
   const reason=run.course.show!=null&&!run.first.prize?'<p>'+Festivals.catalog[run.course.show][1]+'</p>':run.outcome==='Snowed in!'?'<p>Follow the yellow boost strips, then take the last ramp.</p>':''
-  const haul=[run.bursts&&run.bursts+' Aurora Rush',run.crowns&&run.crowns+' banked',run.restored&&run.restored+' ♥ restored',run.specials&&run.specials+' signature'].filter(Boolean)
+  const haul=[run.bursts&&run.bursts+(run.legend?' adrenaline bursts':' Aurora Rush'),run.crowns&&run.crowns+' banked',run.restored&&run.restored+' ♥ restored',run.specials&&run.specials+' signature'].filter(Boolean)
   if(haul.length)rivalNote+='<p>'+haul.join(' · ')+'</p>'
   rivalNote+=Loot.summary(run)
   if(run.course.mountain?.vault)rivalNote+=trailMap(run)
   const prize=run.notes?.length?'<p class="prize">'+run.notes.join(' · ')+'</p>':''
   dialog('end',run.outcome,'<canvas id="celebrate" width="560" height="134" aria-hidden="true"></canvas><strong id="count">'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote+prize+'<p>'+nextGoal()+'</p>',[
-    ['Run again',()=>start()],...(run.course.mountain&&run.duels.length?[['Rematch '+run.duels.at(-1).rival,()=>duelRun(run.duels.at(-1).kind)]]:[]),...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(lastRun)],['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
+    ['Run again',restartSlope],...(run.legend?[['Legend lodge',()=>legendMenu(run.seed)]]:[]),...(!run.legend&&run.course.mountain&&run.duels.length?[['Rematch '+run.duels.at(-1).rival,()=>duelRun(run.duels.at(-1).kind)]]:[]),...(run.legend?.finalTick?[['Replay finale',()=>highlight(true)]]:[]),...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(lastRun)],['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
   const scene=$('#celebrate')
   function settle(f){
     const main=c;c=scene.getContext('2d')
@@ -269,11 +277,11 @@ function results(){
     requestAnimationFrame(step)
   }
 }
-function highlight(){
-  const peak=run.highlight.tick
+function highlight(finale=false){
+  const peak=finale===true?run.legend.finalTick:run.highlight.tick
   summaryRun=run
   start(lastRun)
-  while(run.tick<peak-320&&!run.outcome)advance(true)
+  while(run.tick<peak-(finale===true?840:320)&&!run.outcome)advance(true)
   clipEnd=peak+70;previousTime=performance.now()
   $('#jump').textContent='Skip'
 }
@@ -281,6 +289,13 @@ function exitClip(){
   clipEnd=0;run=summaryRun;watch=null;redraw();results()
 }
 function advance(seek=false){
+  if(run.legend&&!run.outcome){
+    const act=run.legend.picks.length
+    if(act<3&&run.d>=act*5400){
+      if(!watch)return draft(run,act)
+      takeGear(run,act,watch.legend?.picks?.[act])
+    }
+  }
   let dir,jump,held,brake,fast
   if(watch){
     if(watch.inputs[playIndex+1]?.[0]===run.tick)playIndex++
@@ -326,7 +341,14 @@ function updateHud(s){
   const bar=$('#rushBar')
   bar.hidden=!(s.aurora||s.windup||s.restTicks)
   $('#dial').classList.toggle('aurora',!!s.aurora)
-  if(!bar.hidden){
+  if(s.legend){
+    bar.hidden=false
+    const f=Flow.hud(s)
+    bar.style.setProperty('--fill',Math.round(f.ratio*100)+'%')
+    bar.style.setProperty('--mode',f.color)
+    put('#rushBar',f.text)
+  }else if(!bar.hidden){
+    bar.style.removeProperty('--mode')
     const fraction=s.aurora?s.aurora/(Aurora.duration+120*s.extensions):s.restTicks?1-s.restTicks/Aurora.rest:s.windup/Aurora.windup
     bar.style.setProperty('--fill',Math.round(fraction*100)+'%')
     put('#rushBar',s.aurora?'×2 · '+(s.aurora/120).toFixed(1)+'s':s.restTicks?'Rest '+Math.ceil(s.restTicks/120)+'s':'Rush '+Math.ceil((360-s.windup)/120)+'s')
@@ -390,6 +412,16 @@ function updateHud(s){
     else if(s.air&&s.trick)text=s.prepared?'Landing':'Release upright'
     else if(gap)text=s.air?'Over the gap':gap.d-s.d<48?'Jump!':'Gap · '+Math.ceil((gap.d-s.d)/4)+' m'
   }
+  if(s.legend&&!watch){
+    const q=s.course.mountain.current
+    if(q?.locked&&!q.showdown&&!q.checked)put('#buffs',s.gates-q.gates>=2?'Gates ✓':'Gates '+(s.gates-q.gates)+'/2')
+  }
+  $('#combo').classList.toggle('storm',!!s.legend?.storm&&!watch)
+  if(s.legend?.storm&&!watch){
+    const lead=Math.max(0,s.legend.lead??12)
+    put('#combo','Storm '+lead.toFixed(1)+'s')
+    $('#combo').style.color=lead<4?'#ffb0ad':'#ffe872'
+  }else $('#combo').style.color=''
   if(s.course.mountain)text=Encounters.hint(s)||text
   const purse=s.course.mountain?.vault
   if(purse?.save)text='Jump now!'
@@ -402,7 +434,8 @@ function updateHud(s){
     put('#routePin','Map '+(Math.min(Math.floor(s.d/Mountain.span)+1,s.course.mountain.total))+'/'+s.course.mountain.total)
     pin.style.setProperty('--pct',Math.min(100,Math.floor(100*s.d/s.course.end))+'%')
   }
-  const advice=Guidance.read(s,!!navigator.maxTouchPoints)
+  let advice=Guidance.read(s,!!navigator.maxTouchPoints)
+  if(s.legend)advice=Legend.hint(s,advice)
   const card=$('#advice')
   card.hidden=!advice
   const move=advice?.action||''
@@ -432,10 +465,11 @@ function updateHud(s){
   $('#status').classList.toggle('loot',!!show)
   if(show)text=item.join('\n')
   else if(s.carrying&&!move)text='♛ Next gate +900 · Center +1,400'
+  if(s.legend&&!move&&!show&&!purse?.save&&!purse?.lodge)text=Legend.status(s,text)
   put('#status',text)
 }
 function redraw(){
-  if(run){playfield(run);updateHud(run)}
+  if(run){updateHud(run);playfield(run)}
   else snowfield(true)
 }
 let sampleStart=0,frames=0,delayed=0
@@ -461,6 +495,8 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 $('#start').onclick=()=>start()
+$('#legendRun').onclick=()=>legendMenu()
+
 $('#routes').onclick=routes
 more.onclick=toggle
 window.onblur=()=>{if(mode==='play')pause()}
@@ -608,7 +644,7 @@ function journeyMenu(i=0){
   dialog('expedition','Mountain descent','<div id="journeys">'+tabs+'</div>'+Atlas.view(preview,true)+
     '<p>Scroll the map. Steer at each fork. ★ is an optional rival. Bank left or risk double at lodges.</p>',[
     ['Ski '+Journey.labels[i],()=>openDescent(i,seed)],
-    ['Mountain rivals',rivalMenu],['Practice terrain',()=>rehearse()],['Back',home]])
+    ['★ Legend · 9 forks',()=>legendMenu()],['Mountain rivals',rivalMenu],['Practice terrain',()=>rehearse()],['Back',home]])
   $('#journeys').querySelectorAll('button').forEach((button,n)=>button.onclick=()=>{if(n!==i){journeyMenu(n);$('#journeys [aria-pressed=true]').focus({preventScroll:true})}})
 }
 function rehearse(page=0){
@@ -627,3 +663,4 @@ function trailMap(s){
 }
 $('#routePin').onclick=()=>{if(mode==='play')pause()}
 $('#expedition').onclick=journeyMenu
+if(/^([3][0-9]|4[01])[0-9]{3}$/.test(query.get('legend')))legendMenu()

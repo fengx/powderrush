@@ -1,6 +1,9 @@
 // Legend seeds encode a region and a reproducible route. Each act is three forks.
 const Legend=(()=>{
  const node=typeof module!=='undefined'
+ const changes=node?require('./aftermath'):Aftermath
+ const hero=node?require('./hero'):Hero
+ const park=node?require('./park'):Park
  const gear=node?require('./gear'):Gear, show=node?require('./spectacle'):Spectacle
  const forks=node?require('./junctions'):Junctions,rivals=node?require('./challengers'):Challengers
  const regions=[
@@ -18,7 +21,7 @@ const Legend=(()=>{
  function init(s){
    const m=s.course.mountain,region=Math.floor((m.seed-30000)/1000)
    const [name,signature,boss]=regions[region]
-   s.legend={region,name,keys:0,vaults:0,rescues:0,route:[],picks:[],mistakes:[],trail:[],redeemed:0}
+   s.legend={plus:true,region,name,keys:0,vaults:0,rescues:0,route:[],picks:[],mistakes:[],trail:[],redeemed:0}
    m.band=region<3?0:region<8?1:2
    m.sections.forEach((q,i)=>{
      const n=mix(m.seed*31+i)
@@ -141,24 +144,37 @@ const Legend=(()=>{
      if(!q.damage){s.points+=1250;l.redeemed++;note(s,emit,'Redemption +1,250')}
    }
    gear.after(s,emit,hurt,launch)
+   if(l.plus){hero.update(s,emit);changes.update(s,q,emit)}
    show.update(s,emit,hurt,launch)
+   if(l.plus&&q.showpiece?.ended===s.time)changes.commit(s,q.showpiece,q)
    chase(s,emit)
+   if(l.park)park.finish(s)
  }
  function hint(s,base){
    const l=s.legend,q=s.course.mountain.current
    if(!q||!q.locked||s.outcome||s.crash||s.course.mountain.vault.lodge||s.course.mountain.vault.save)return base
    if(base?.action||base&&base.tone!=='guide')return base
-   return show.cue(s)||gear.cue(s)||base
+   return show.cue(s)||park.hint(s)||gear.cue(s)||base
  }
  function status(s,text){
    const l=s.legend,q=s.course.mountain.current
    if(!q||s.crash)return text
+   if(l.plus&&q.showpiece?.ride){
+     const a=q.showpiece
+     return a.kind?(node?require('./rides'):Rides).label(a):'Wave +'+a.ride.points+(a.ride.tricks?' · '+a.ride.tricks+' returns':'')
+   }
+   if(l.plus&&q.showpiece?.village)return 'Rooftops · +'+q.showpiece.village.earned
+   if(l.park==='switch')return s.flow.switch?'↶ Switch · +'+s.flow.switchPoints:'Forward · +'+s.flow.switchPoints
+   if(q.change&&!q.change.crossed&&!l.bet){
+     const z=q.change
+     return (z.side<0?'← ':'')+z.name+' +'+(z.won?1250:650)+(z.side>0?' →':'')
+   }
    if(!q.locked&&l.bet)return 'All in → Right + 3 gold centers'
    if(!q.locked)return q.secret?'★ Vault · Steer hard left':q.showdown?show.preview(s,q.index):q.race?'Key opens vault in 2 forks':'Right · Stay clean for +2,000'
    if(q.checked&&l.notice?.until>s.time)return l.notice.title
    if(l.receipt?.until>s.time)return l.receipt.title
    if(l.notice?.until>s.time)return l.notice.title
-   return text
+   return l.plus&&!q.crew?.finished?(node?require('./crew'):Crew).status(s)||text:text
  }
  return {regions,init,restore,before,after,hint,status,directions,mix}
 })()

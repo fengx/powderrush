@@ -123,6 +123,17 @@ const AudioEngine=(()=>{
     const v=.956+Math.random()*.09
     const hit=(key,vol=.8,delay=0,rate=v,pos=p)=>sample(key,vol,pos,rate,delay,2)
     switch(e.type){
+      case 'pivot':hit('spin',.74,0,1.21);hit('brush',.44,.07);break
+      case 'switchOn':hit('glass0',.59);hit('glass2',.34,.09);break
+      case 'switchDrop':case 'pivotLate':hit('miss',.42);break
+      case 'switchGate':hit('glass2',.47,0,1.12);break
+      case 'switchCash':hit('ten',.76);hit('sky',.44,.06);break
+      case 'surf':hit('powder',.64,0,.72);hit('sky',.38,.12);break
+      case 'roof':hit('land',.53,0,1.23);hit('brass1',.4,.06);break
+      case 'coupling':hit('clatter',.52,0,1.2);hit('glass2',.41,.08);break
+      case 'duck':hit('pass',.66,0,.7);break
+      case 'bail':hit('skid',.62);hit('miss',.51,.06);break
+      case 'surfFinish':case 'trainFinish':hit('woo',.75);hit('ten',.54,.11);break
       case 'skill':{
         const key={rail:'ice',wall:'skid',carve:'chop',slide:'skid',draft:'pass',tail:'launch',sling:'sky',rebound:'snap',airbrake:'brush',chain:'chain',melt:'crack'}[e.skill]
         hit(key,.49)

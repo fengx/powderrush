@@ -22,22 +22,30 @@ require('./browser.cjs')(async browser=>{
     await p.evaluate(([driver,fast])=>{
       selected='descent'
       const pilot=Function('M','return '+driver)(Mountain)
-      Input.sample=s=>[...pilot(s),fast]
+      Input.sample=s=>{
+        const q=s.course.mountain.current,a=q?.showpiece
+        if(a?.ride&&a.kind===1&&!a.done){
+          const target=Rides.lane(q,a.ride.d+18),cue=Spectacle.cue(s)
+          return [clamp((target-s.x)*10-s.v*.42-s.lean*.22),cue?.action==='jump',false,cue?.action==='crouch',true]
+        }
+        return [...pilot(s),fast]
+      }
     },[require('./expedition.cjs').toString(),/^m1[56]/.test(version)])
   }
   if(version.startsWith('m16')){
     await p.evaluate(()=>{openDescent(0,30001);document.querySelector('#actions button').click()})
   }else await p.click('#start')
-  if(/^m1[456]/.test(version))await p.waitForFunction(()=>run.time>=32||mode==='end',null,{timeout:60000})
+  if(version.startsWith('m16plus'))await p.waitForFunction(()=>mode==='draft'&&run.tick>0||mode==='end',null,{timeout:90000})
+  else if(/^m1[456]/.test(version))await p.waitForFunction(()=>run.time>=32||mode==='end',null,{timeout:60000})
   else await p.waitForFunction(()=>mode==='end',undefined,{timeout:90000})
   results[name]=await p.evaluate(()=>{
     const spans=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
     const pct=(values,k)=>+values[Math.floor(values.length*k)].toFixed(2)
     const wall=(times.at(-1)-times[0])/1000
-    return {fps:+(spans.length/wall).toFixed(1),p95ms:pct(spans,.95),p99ms:pct(spans,.99),over33ms:spans.filter(x=>x>33.5).length,over50ms:spans.filter(x=>x>50).length,drawP95:pct(costs.sort((a,b)=>a-b),.95),size:[cv.width,cv.height],seconds:+wall.toFixed(2),outcome:run.outcome,bursts:run.bursts||0}
+    return {fps:+(spans.length/wall).toFixed(1),p95ms:pct(spans,.95),p99ms:pct(spans,.99),over33ms:spans.filter(x=>x>33.5).length,over50ms:spans.filter(x=>x>50).length,drawP95:pct(costs.sort((a,b)=>a-b),.95),size:[cv.width,cv.height],seconds:+wall.toFixed(2),outcome:run.outcome,bursts:run.bursts||0,ride:run.legend?.scenes?.[0]?.rideLabel,crew:run.legend?.crewResults?.[0]?.place}
   })
   console.log(version,name,results[name])
-  fs.writeFileSync((/^m1[456]/.test(version)?'planning/'+version.slice(0,3)+'/':'planning/m02/')+version+'.json',JSON.stringify(results,null,2))
+  fs.writeFileSync((/^m1[456]/.test(version)?'planning/'+(version.startsWith('m16plus')?'m16plus':version.slice(0,3))+'/':'planning/m02/')+version+'.json',JSON.stringify(results,null,2))
   await p.close()
  }
 })

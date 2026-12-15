@@ -118,11 +118,23 @@ spark(-268,-86,24);spark(208,17,16);end()
 }
 function rider(a,b,s,lean,lift,angle,front,pose={}){
 oval(a,b,(53-lift*.085)*s,(10-lift*.02)*s,'#2877b947')
+const backward=pose.flow?.switch&&pose.state!=='celebrate'&&pose.state!=='record'
+if(pose.state==='pivot'||pose.switchYaw){
+  const yaw=(backward?pi:0)+(pose.switchYaw||0)
+  if(!reduced){
+    somersault(a,b-lift-71*s,s,0,pose,yaw)
+    return
+  }
+  front=Math.cos(yaw)<0
+}else if(backward){
+  front=!front
+}
 if(pose.pitch!=null){
   somersault(a,b-lift-71*s,s,pose.pitch,pose)
   return
 }
-at(a,b-lift-71*s,s,angle)
+at(a,b-lift-71*s*(pose.kit?.bodyHeight||1),s,angle)
+if(pose.kit?.hero)c.scale(pose.kit.bodyWidth,pose.kit.bodyHeight)
 let tuck=pose.tuck||0, flop=pose.flop||0
 if(pose.spin)c.scale(.23+.77*Math.abs(Math.cos(pose.spin)),1)
 const kit=pose.kit||{},animal=kit.character
@@ -132,11 +144,17 @@ for(let side of [-1,1]){
 const edge=pose.edge||0,inside=edge*side
 const load=pose.flow&&!lift&&!flop?Math.min(1,Math.abs(edge)):0
 const foot=side*(20+Math.abs(edge)*5)-edge*(6+5*load)
-const heel=kit.board?0:-inside*(12+6*load)-(pose.kick||0)*side
+const heel=kit.board?0:-inside*(12+6*load)-(pose.kick||0)*side+(backward&&!lift?side*(pose.flow.pivotDir||1)*6:0)
 const angleSki=pose.flow?.rail ? .91 : lean*.27+edge*(pose.state==="brake"?1.03:.12)+load*inside*.095
 at(foot,41+heel,1,angleSki-side*(pose.spread??(spread?.48:flop*.6)))
 
-if(!kit.board){rect(-8,-17,16,65,8,kit.skis||red,ink,4);rect(-5,23,10,17,3,gold)}
+if(!kit.board){
+  rect(-8,-17,16,65,8,kit.skis||red,ink,4)
+  if(backward){
+    path([-6,26,0,21,6,26],null,'#7efffe',4)
+    rect(-5,-12,10,14,3,gold)
+  }else rect(-5,23,10,17,3,gold)
+}
 end()
 let knee=foot+lean*14+edge*(11+load*6)+side*tuck*.34, hip=side*14+lean*14
 path([hip,10+tuck,knee,29+tuck*.42+heel*.76-load*inside*4,foot,47+heel],null,ink,23)
@@ -178,6 +196,7 @@ if(kit.crest==='fox'){
 }else if(kit.crest==='comet'){
  for(const side of [-1,1])path([side*30,-5,side*58,-32,side*46,0,side*31,10],kit.scarf,ink,3)
 }
+if(kit.hero)Hero.helmet(kit)
 path([-15,-40,-7,-43,0,-15,-9,-15],white)
 oval(-24,-25,8,4,'#fff9c7')
 rect(-45,-12,90,23,8,ink)
@@ -266,12 +285,25 @@ const clamp=n=>Math.max(-1,Math.min(1,n))
 
 // Pitch about the transverse axis. Positive z points down the slope.
 // Draw farther joints first so skis pass over the helmet on the near half.
-function somersault(a,b,size,angle,pose){
+function somersault(a,b,size,angle,pose,yaw=null){
  const kit=pose.kit||{},sin=Math.sin(angle),cos=Math.cos(angle)
- const fold=Math.sin(angle*.5)**2
+ const halfTurn=yaw!=null
+ const facingBack=!!pose.flow?.switch
+ const twist=halfTurn?Math.sin(Math.abs(pose.switchYaw||0)):0
+ const yawAngle=halfTurn?yaw:facingBack?pi:0
+ const fold=halfTurn?.36*twist:Math.sin(angle*.5)**2
  const tuck=Math.min(1,fold*1.65)
  const parts=[]
+ // Shoulders and gaze lead the turn. The knees and ski tips follow a
+ // fraction later, then square up before contact with the snow.
  function joint(x,y,z){
+   if(kit.hero){x*=kit.bodyWidth;y*=kit.bodyHeight}
+   if(yawAngle){
+     const amount=halfTurn?yawAngle+pose.flow.pivotDir*twist*(y<0?.37:y>40?-.19:0):yawAngle
+     const u=x*Math.cos(amount)+z*Math.sin(amount)
+     z=z*Math.cos(amount)-x*Math.sin(amount)
+     x=u
+   }
    const up=y*cos+z*sin,deep=z*cos-y*sin
    const depth=.94*deep-.34*up,k=430/(430+depth)
    return [x*k,(up*.94+deep*.34)*k,depth,k]
@@ -295,16 +327,20 @@ function somersault(a,b,size,angle,pose){
    const foot=joint(x,51-22*tuck,-6+6*tuck)
    segment(joint(side*13,10,0),knee,18,'#197abd')
    segment(knee,foot,16,'#15548c')
-   const arm=joint(side*(51-14*tuck),18-9*tuck,9+26*tuck)
+   const handX=side*(51-14*tuck+13*twist)
+   const handY=18-9*tuck-11*twist
+   const handZ=9+26*tuck+side*29*twist
+   const arm=joint(handX,handY,handZ)
    segment(joint(side*23,-10,0),arm,18,kit.suit||red)
-   segment(arm,joint(side*60,61-27*tuck,-55),4,ink,0)
-   segment(arm,joint(side*(51-14*tuck),22-9*tuck,11+26*tuck),16,'#154877')
+   segment(arm,joint(side*60,61-27*tuck+14*twist,-55+side*23*twist),4,ink,0)
+   segment(arm,joint(handX,handY+4,handZ+2),16,'#154877')
    const ski=(v)=>joint(x+side*v*.075,60-22*tuck-v*tuck*.18,v)
    if(!kit.board){
      // Split long skis at the binding for correct depth order.
      segment(ski(-68),ski(0),12,kit.skis||red,3)
      segment(ski(0),ski(82),12,kit.skis||red,3)
      segment(ski(53),ski(65),9,gold,0)
+     if(halfTurn)segment(ski(-54),ski(-41),7,'#7efffe',0)
    }
    segment(foot,ski(5),18,ink,1)
  }
@@ -313,8 +349,13 @@ function somersault(a,b,size,angle,pose){
  parts.push([head[2],()=>{
    at(head[0],head[1],head[3])
    const facing=cos*.94-sin*.34
+   const look=halfTurn?yawAngle+pose.flow.pivotDir*.74*twist:yawAngle
+   if(halfTurn){
+     c.translate(Math.sin(look)*10,0)
+     c.scale(.93+.07*Math.abs(Math.cos(look)),1)
+   }
    c.scale(1,facing<0?-1:1)
-   helmet(kit,facing<0)
+   helmet(kit,facing*Math.cos(look)<0)
    end()
  }])
  at(a,b,size)

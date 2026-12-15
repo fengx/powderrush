@@ -180,6 +180,7 @@ function playfield(s){
   terrain(s,project)
   if(s.course.mountain){
     mountainTerrain(s,project)
+    if(s.legend?.plus)Aftermath.draw(s,project)
     const m=s.course.mountain,q=m.current
     if(m.vault&&q?.zone>=2)for(let j=0;j<4;j++){
       const y=Math.floor(d/81)*81+81*j
@@ -194,6 +195,7 @@ function playfield(s){
   if(s.legend)Spectacle.trail(s,project)
   const span=liftSpan(s,project)
   Effects.tracks(s,project,size)
+  if(s.legend?.plus)Crew.draw(s,project,size)
   if(s.course.mountain)drawChallenger(s,s.course.mountain.current||s.course.mountain.sections[0],project)
   const edge=s.course.objects.find(o=>o.type==='edge'&&!o.hit&&o.d-d<=284)
   if(edge)edgePath(s,edge,project)
@@ -285,18 +287,19 @@ function playfield(s){
   }
   const prep=s.ramp?0:.058
   const jumpPhase=s.air?Math.max(0,(s.flight-s.air-prep)/(s.flight-prep)):0
+  const rideHeight=s.legend?.plus?(s.course.mountain.current?.showpiece?.village?.lift??Rides.lift(s)):0
   const lift=4*jumpPhase*(1-jumpPhase)*(s.flight>1.3?161:103)
   if(s.ignition&&!reduced&&!quietFlashes){
     const radius=40+(1-s.ignition/.22)*240
     oval(player,592,radius,radius*.45,null,'#fff8a6',s.ignition*48)
   }
-  if(s.aurora)auroraSky(s,player,lift)
+  if(s.aurora)auroraSky(s,player,lift+rideHeight)
   if(s.rush||s.speed>120){
     if(!reduced&&!quietFlashes)for(let j=0;j<22;j++){
       const t=(clock*1.45+j*.183)%1,offset=(j%2?1:-1)*(W*.4+j*10)
       path([M+offset*t,220+t*610,M+offset*(t+.12),290+t*610],null,'#ffffffbd',4*t)
     }
-    if(!quietFlashes&&!reduced)oval(player,581-lift,77*size,86*size,'#ffe76155',gold,4)
+    if(!quietFlashes&&!reduced)oval(player,581-lift-rideHeight,77*size,86*size,'#ffe76155',gold,4)
   }
   if(s.started&&s.course.show!==4)avalanche(s)
   if(s.legend?.storm&&s.legend.lead<9){
@@ -310,7 +313,7 @@ function playfield(s){
 
   const flip=s.trick==='flip'||s.trick==='backflip'?(s.trick==='flip'?1:-1)*s.rotation*2*pi:null
   const spin=s.trick==='spin'?s.rotation*2*pi:0
-  if(s.powers.shield||s.super)oval(player,582-lift,67,78,'#51bfe430',s.super?gold:'#26e4ff',4)
+  if(s.powers.shield||s.super)oval(player,582-lift-rideHeight,67,78,'#51bfe430',s.super?gold:'#26e4ff',4)
   if(s.powers.glider&&s.air)path([player-93,545-lift,player,491-lift,player+93,545-lift,player,530-lift],gold,ink,4)
   if(s.powers.ghost)c.globalAlpha=.49
   if(s.signature&&!reduced){
@@ -322,7 +325,8 @@ function playfield(s){
   if(s.outfit?.trail)for(let j=0;j<9;j++)spark(player-s.lean*j*9+18*Math.sin(j*8+clock*4),630+j*15,14-j,s.outfit.trail)
   if(s.badges?.length&&!quietFlashes)for(let i=0;i<Math.min(5,s.badges.length);i++)spark(player-24+i*12,658+Math.abs(i-2)*4,6,gold)
   if(s.ride>s.d)eventObject({type:'ball'},player,674,.9)
-  rider(player,s.ride>s.d?594:632,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...poseFor(s),kit:s.outfit,flop,spin,pitch:flip})
+  rider(player,s.ride>s.d?594:632-rideHeight,size,s.lean,lift,flop*1.23+(reduced?0:s.wobble*Math.sin(21*s.wobble)*Math.sign(s.wobble)),!!spin&&Math.cos(spin)<0,{...Hero.pose(s,poseFor(s)),kit:s.outfit,flop,spin,pitch:flip})
+  if(s.legend?.plus)Rides.over(s,project)
   c.globalAlpha=1
   if(s.crash)for(let i=0;i<3;i++)spark(player+Math.sin(i*2.1+clock*8)*43,512+Math.cos(clock*8+i*2.1)*10,12,gold)
   suspendedLift(span)

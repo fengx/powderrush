@@ -8,7 +8,7 @@ try{
   muted=localStorage.powderMute==='true'
   if(localStorage.powderMotion)reduced=localStorage.powderMotion==='true'
 }catch{}
-let volatileSave=false,clipEnd=0,summaryRun
+let volatileSave=false,clipEnd=0,summaryRun,summaryTape
 function save(k,v){try{localStorage.setItem(k,v)}catch{volatileSave=true}}
 function read(k){try{return localStorage.getItem(k)}catch{volatileSave=true}}
 let lowEffects=read('rushLow')==='true',quietFlashes=read('rushFlashes')==='true'
@@ -157,26 +157,28 @@ function toggle(){
   }
   if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='home')help();else home()}
 function restartSlope(){
+  if(run?.legend?.park)return openPark(run.legend.park)
   if(run?.legend)return openDescent(0,run.seed,run.legend.storm)
   start()
 }
-function start(tape=null,plannedSeed=null,storm=false){
+function start(tape=null,plannedSeed=null,storm=false,park=null){
   if(tape&&tape.version!==Routes.version)return home()
   clipEnd=0;watch=tape;playIndex=0;inputs=[];recording=[]
   selected=tape?.id||selected
   const date=tape?.date||Passport.day()
   const opponent=selected==='ghost'?(tape?tape.opponent:personal):null
   startSeed=tape?.seed||opponent?.seed||(selected==='daily'?Modes.dailySeed(date,Routes.version):['chill','endless'].includes(selected)?1+Math.floor(Math.random()*999999):37)
-  if(selected==='descent'&&!tape){
+  if(selected==='descent'&&!tape&&!park){
     const i=Journey.options.indexOf(query.get('journey'))
     if(i>=0)startSeed=plannedSeed??(20000+i*1000+Math.floor(Math.random()*1000))
   }
-  if(selected==='descent'&&!tape)for(const [key,base,n] of [['hazard',12000,18],['rare',13000,15],['duel',14000,6]]){
+  if(selected==='descent'&&!tape&&!park)for(const [key,base,n] of [['hazard',12000,18],['rare',13000,15],['duel',14000,6]]){
     const value=query.get(key)
     if(/^\d{1,2}$/.test(value)&&Number(value)<n)startSeed=base+Number(value)
   }
   if(selected==='descent'&&!tape&&/^([0-9]|1[0-4])$/.test(query.get('site')))startSeed=10000+Number(query.get('site'))
   if(selected==='descent'&&!tape&&/^(?:[0-9]|[12][0-9])$/.test(query.get('fork')))startSeed=11000+Number(query.get('fork'))
+  if(park)startSeed=plannedSeed
   run=Ski.create(selected,startSeed);run.assist=tape?.assist??Input.preferences.assist;run.initialAssist=run.assist;run.outfit=Passport.outfit(profile);run.date=date
   run.classic=!!tape&&!tape.auroraRules
   if(run.course.mountain)run.course.mountain.classic=run.classic
@@ -198,10 +200,12 @@ function start(tape=null,plannedSeed=null,storm=false){
     run.hideGhost=read('hideGhost')==='true';run.shadow.index=0
   }
   if(run.legend)prepareLegend(run,tape,storm)
+  const drill=tape?.legend?.park||park
+  if(run.legend&&Object.hasOwn(Park.list,drill))Park.setup(run,drill)
   stage=0;Effects.reset();AudioEngine.unlock();AudioEngine.set('start')
   display('play');scenery(false);redraw()
   previousTime=performance.now();acc=0
-  if(run.legend&&!watch)draft(run,0)
+  if(run.legend&&!watch&&!run.legend.park)draft(run,0)
 }
 function finish(){
   if(!watch){
@@ -214,10 +218,10 @@ function finish(){
       try{results=JSON.parse(localStorage.rushDuels||'[]')}catch{}
       save('rushDuels',JSON.stringify([...(Array.isArray(results)?results:[]),...run.duels].slice(-50)))
     }
-    if(run.legend)saveLegend(run)
-    lastRun={legend:run.legend?{picks:run.legend.picks,memory:run.legend.memory,skin:run.legend.skin}:undefined,auroraRules:1,badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
+    if(run.legend&&!run.legend.park)saveLegend(run)
+    lastRun={legend:run.legend?{plus:run.legend.plus,park:run.legend.park,picks:run.legend.picks,memory:run.legend.memory,skin:run.legend.skin}:undefined,auroraRules:1,badges:run.badges,rider:run.rider,style:profile.style,gear:{...profile.gear},format:2,survival:2,version:Routes.version,id:selected,seed:startSeed,assist:run.initialAssist,inputs,ticks:run.tick,score:run.score,date:run.date,opponent:run.opponent}
     const m=run.course.mountain
-    run.notes=m&&!m.vault?['Practice']:Passport.finish(profile,run,run.date,run.legend?(run.legend.storm?'storm-':'legend-')+run.legend.region:m?'descent-'+Journey.options[m.journey]:recordKey(selected,run.date))
+    run.notes=run.legend?.park||m&&!m.vault?['Practice']:Passport.finish(profile,run,run.date,run.legend?(run.legend.storm?'storm-':'legend-')+run.legend.region:m?'descent-'+Journey.options[m.journey]:recordKey(selected,run.date))
     persist()
     save('rushTape',JSON.stringify(lastRun))
     if(['summit','ghost'].includes(selected)&&run.first.win&&(!personal||run.tick<personal.ticks)){
@@ -249,7 +253,7 @@ function results(){
   if(run.course.mountain?.vault)rivalNote+=trailMap(run)
   const prize=run.notes?.length?'<p class="prize">'+run.notes.join(' · ')+'</p>':''
   dialog('end',run.outcome,'<canvas id="celebrate" width="560" height="134" aria-hidden="true"></canvas><strong id="count">'+run.score.toLocaleString()+' points</strong><br>'+run.coins+' coins · '+run.bestChain+' gate streak · '+run.time.toFixed(1)+'s'+reason+rivalNote+prize+'<p>'+nextGoal()+'</p>',[
-    ['Run again',restartSlope],...(run.legend?[['Legend lodge',()=>legendMenu(run.seed)]]:[]),...(!run.legend&&run.course.mountain&&run.duels.length?[['Rematch '+run.duels.at(-1).rival,()=>duelRun(run.duels.at(-1).kind)]]:[]),...(run.legend?.finalTick?[['Replay finale',()=>highlight(true)]]:[]),...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(lastRun)],['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
+    ['Run again',restartSlope],...(run.legend?.park?[['Stunt park',()=>stuntMenu()]]:run.legend?[['Legend lodge',()=>legendMenu(run.seed)]]:[]),...(!run.legend&&run.course.mountain&&run.duels.length?[['Rematch '+run.duels.at(-1).rival,()=>duelRun(run.duels.at(-1).kind)]]:[]),...(run.legend?.finalTick?[['Replay finale',()=>highlight(true)]]:[]),...(run.highlight?[['Best trick · '+run.highlight.bonus,highlight]]:[]),['Watch replay',()=>start(watch||lastRun)],...(run.legend?.plus?[['Save replay file',()=>exportReplay(watch||lastRun)]]:[]),['Gear & goals',passport],['Choose course',routes],['Main menu',home]])
   const scene=$('#celebrate')
   function settle(f){
     const main=c;c=scene.getContext('2d')
@@ -279,17 +283,17 @@ function results(){
 }
 function highlight(finale=false){
   const peak=finale===true?run.legend.finalTick:run.highlight.tick
-  summaryRun=run
-  start(lastRun)
+  summaryRun=run;summaryTape=watch
+  start(watch||lastRun)
   while(run.tick<peak-(finale===true?840:320)&&!run.outcome)advance(true)
   clipEnd=peak+70;previousTime=performance.now()
   $('#jump').textContent='Skip'
 }
 function exitClip(){
-  clipEnd=0;run=summaryRun;watch=null;redraw();results()
+  clipEnd=0;run=summaryRun;watch=summaryTape;redraw();results()
 }
 function advance(seek=false){
-  if(run.legend&&!run.outcome){
+  if(run.legend&&!run.legend.park&&!run.outcome){
     const act=run.legend.picks.length
     if(act<3&&run.d>=act*5400){
       if(!watch)return draft(run,act)
@@ -331,7 +335,7 @@ function updateHud(s){
   $('#brake').hidden=!s.course.mountain||!!watch
   $('#brake').classList.toggle('on',!!s.braking)
   const gauge=$('#balance')
-  gauge.hidden=!(s.course.mountain&&(s.charge||s.air&&s.trick))
+  gauge.hidden=!(s.course.mountain&&(s.charge||s.air&&s.trick&&s.trick!=='pivot'))
   if(!gauge.hidden){
     const error=s.turns-Math.round(s.turns)
     const aim=s.charge?.5+(s.charge-.65)*1.5:.5+error
@@ -363,7 +367,7 @@ function updateHud(s){
   cells.forEach((el,i)=>el.classList.toggle('lit',!!s.rush||i<s.chain))
   if(!s.course.mountain?.vault||watch)put('#combo',watch?'REPLAY':s.id==='attack'?'Trick points':s.id==='frenzy'?'Coin points':s.rush?'RUSH '+s.rush.toFixed(1)+'s':s.combo?s.combo+' streak':'Gates 0/3')
   const ready=s.ramp&&s.air>=.26&&s.chainTricks.length===1&&s.turns>=.96&&s.trick===Freestyle.crew[s.rider].setup
-  put('#jump',clipEnd?'Skip':s.air?(s.air<.26?'Land':ready?'Special':s.trick?(s.turns>=.84&&s.ramp&&s.chainTricks.length<3?'Link':'Air'):s.lean<-.1?'Spin':s.lean>.35?'Back':'Flip'):'Jump')
+  put('#jump',clipEnd?'Skip':s.trick==='pivot'?'180°':s.legend?.plus&&s.braking?'180°':s.air?(s.air<.26?'Land':ready?'Special':s.trick?(s.turns>=.84&&s.ramp&&s.chainTricks.length<3?'Link':'Air'):s.lean<-.1?'Spin':s.lean>.35?'Back':'Flip'):'Jump')
   $('#jump').classList.toggle('ready',!!ready&&!clipEnd)
   let text=s.ground==='packed'?'':Courses.snow[s.ground][2]
   if(s.course.world!=null&&s.time<3)text=Worlds.hints[s.course.world]
@@ -416,6 +420,13 @@ function updateHud(s){
     const q=s.course.mountain.current
     if(q?.locked&&!q.showdown&&!q.checked)put('#buffs',s.gates-q.gates>=2?'Gates ✓':'Gates '+(s.gates-q.gates)+'/2')
   }
+  if(s.flow?.switch&&!watch){
+    const q=s.course.mountain.current
+    const gates=q?.locked&&!q.showdown&&!q.checked?' · '+Math.min(s.gates-q.gates,2)+'/2':''
+    put('#buffs','↶ Switch '+(s.flow.switchChain||0)+gates)
+  }
+  const heat=s.course.mountain?.current?.crew
+  if(heat?.finished&&s.time-heat.finished<1.35&&!watch)put('#buffs',Crew.status(s))
   $('#combo').classList.toggle('storm',!!s.legend?.storm&&!watch)
   if(s.legend?.storm&&!watch){
     const lead=Math.max(0,s.legend.lead??12)
@@ -431,8 +442,9 @@ function updateHud(s){
   pin.hidden=!purse
   $('#distance').hidden=!!purse
   if(purse){
-    put('#routePin','Map '+(Math.min(Math.floor(s.d/Mountain.span)+1,s.course.mountain.total))+'/'+s.course.mountain.total)
-    pin.style.setProperty('--pct',Math.min(100,Math.floor(100*s.d/s.course.end))+'%')
+    put('#routePin',s.legend?.park?'Pause':'Map '+(Math.min(Math.floor(s.d/Mountain.span)+1,s.course.mountain.total))+'/'+s.course.mountain.total)
+    const initial=s.legend?.park?s.course.mountain.current.start-360:0
+    pin.style.setProperty('--pct',Math.min(100,Math.floor(100*(s.d-initial)/(s.course.end-initial)))+'%')
   }
   let advice=Guidance.read(s,!!navigator.maxTouchPoints)
   if(s.legend)advice=Legend.hint(s,advice)
@@ -441,7 +453,7 @@ function updateHud(s){
   const move=advice?.action||''
   if(card.dataset.move!==move)card.dataset.move=move
   put('#brake',move==='crouch'?'Crouch':'Brake')
-  if(move==='crouch')text=s.braking?'Stay low · '+Math.ceil(s.speed*.9)+' km/h':'No jumping'
+  if(move==='crouch'&&!s.course.mountain?.current?.showpiece?.ride)text=s.braking?'Stay low · '+Math.ceil(s.speed*.9)+' km/h':'No jumping'
   if(move==='jump')text=advice.tone==='jump'?(s.charge?'Release now!':'Jump now!'):s.charge?'Release on cue':'Watch for yellow'
   if(card.className!==(advice?.tone||'')){
     card.className=advice?.tone||''
@@ -658,9 +670,11 @@ function rehearse(page=0){
     }]),['Back',journeyMenu]])
 }
 function trailMap(s){
+  if(s.legend?.park)return '<p>'+Park.list[s.legend.park][3]+'</p>'
   const m=s.course.mountain,v=m.vault
   return Atlas.view(s)+'<p>Banked '+v.bank+' · Lost '+v.lost+' · '+Math.round(Math.max(0,s.course.end-s.d)/4)+' m left</p>'
 }
 $('#routePin').onclick=()=>{if(mode==='play')pause()}
 $('#expedition').onclick=journeyMenu
-if(/^([3][0-9]|4[01])[0-9]{3}$/.test(query.get('legend')))legendMenu()
+if(Object.hasOwn(Park.list,query.get('stunt')))stuntMenu(query.get('stunt'))
+else if(/^([3][0-9]|4[01])[0-9]{3}$/.test(query.get('legend')))legendMenu()

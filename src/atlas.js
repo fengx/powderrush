@@ -28,7 +28,7 @@ const Atlas=(()=>{
        '<path fill="#6395c32e" d="M52 5L26 71 85 34ZM120 12L103 70 197 76ZM264 0L217 76 320 51Z"/>'+
        [6,15,305,314].map((u,j)=>'<path transform="translate('+u+' '+(52+j%2*11)+')" d="M0 0L-5 12H-3L-7 20H7L3 12H5Z" fill="#196577"/>').join('')+
        trail(85,q.locked&&x===85)+trail(235,q.locked&&x===235)+'</svg>'+
-       '<div class="waypoint">'+(n+1)+' · '+(q.showdown?Spectacle.preview(s,n):q.zoneName)+'</div>'+
+       '<div class="waypoint">'+(n+1)+' · '+(q.showdown?Spectacle.preview(s,n):q.change?.name||q.zoneName)+'</div>'+
        card(q,-1)+'<span class="pin">'+status+'</span>'+card(q,1)+
        '<div class="legNote">'+hint+'</div></li>'
    }).join('')

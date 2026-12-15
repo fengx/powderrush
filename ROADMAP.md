@@ -192,4 +192,4 @@ Build the first milestone as a short, repeatable course plus the existing endles
 - [x] Legend release with nine forks, upgrades, adrenaline and interactive terrain
 - [x] Regional progression, rival memory, Storm chase, event finales and replay
 - [x] Independent review, cross-engine form factors and balance fixtures
-- [ ] Further exploration of switch skiing, extended disaster sequences and independent rival crews
+- [x] [4.1 · Stunt Park](planning/m16plus/README.md) with switch skiing, avalanche, train and rooftop lines, rival crews, terrain changes and shared replay files

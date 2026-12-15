@@ -5,7 +5,7 @@ const Flow=(()=>{
  const styles=['Inferno','Phantom','Tempest','Supernova']
  const colors={Inferno:'#ff7535',Phantom:'#46eaff',Tempest:'#cf8bff',Supernova:'#ffdb47'}
  function init(s){
-   s.flow={mode:'',mastered:0,charge:[0,0,0],held:0,draft:0,rest:0,active:0}
+   s.flow={switch:false,switchChain:0,switchPoints:0,switchBest:0,mode:'',mastered:0,charge:[0,0,0],held:0,draft:0,rest:0,active:0}
    s.aurora=s.extensions=0
  }
  function hud(s){
@@ -67,7 +67,7 @@ const Flow=(()=>{
    if(f.pending&&!f.mode&&!s.crash)activate(s,3,emit)
    if(f.mode==='Supernova'){s.super=s.magnet=s.immune=true}
    if(f.mode==='Phantom'&&s.tick<f.focus)s.timeScale*=.74
-   f.airbrake=!!(brake&&s.air)
+   f.airbrake=!!(brake&&s.air&&s.trick!=='pivot')
    if(f.airbrake&&!f.airbraked){skill(s,emit,'airbrake','Air brake');f.airbraked=true}
    if(!s.air)f.airbraked=false
    if(s.air||s.crash){f.held=0;return}
@@ -131,6 +131,11 @@ const Flow=(()=>{
    f.melting=melt
    f.grip=(s.legend.grip||1)*(melt?3:f.sliding?1.55:1)
    f.turn=(s.legend.turn||1)*(f.mode==='Phantom'?1.26:f.mode==='Inferno'?.9:s.air&&f.mode==='Tempest'?1.35:1)
+   if(f.switch&&!s.air&&!s.braking){
+     // Keep left and right intuitive. The price of skiing switch is a
+     // longer edge change, not reversed controls or random steering.
+     f.grip*=.68;f.turn*=.93
+   }
    f.pace=(s.legend.speed||1)*(f.airbrake?.57:f.surge>s.tick?1.28:melt?1.22:1)
    f.rush=f.mode==='Inferno'?1.55:f.mode==='Supernova'?1.5:0
  }
@@ -150,9 +155,37 @@ const Flow=(()=>{
      s.speed=Math.max(s.speed,95)
    }else f.wall=false
  }
+ function switchEvent(s,e,emit){
+   const f=s.flow
+   if(e.type==='land'&&e.trick==='pivot'&&e.grade!=='crash'){
+     f.switch=!f.switch
+     if(f.switch){
+       emit('switchOn',{name:'Switch · Gates +150 / +300'})
+     }else{
+       const value=Math.min(f.switchChain,6)*250
+       if(f.switchChain>=3)f.surge=s.tick+144
+       f.switchChain=0
+       s.points+=value;f.switchPoints+=value
+       emit('switchCash',{value,name:value?'Forward +'+value:'Forward'})
+     }
+     return
+   }
+   if(!f.switch)return
+   if(e.type==='miss'||e.type==='crash'||e.type==='land'&&e.grade==='crash'){
+     if(f.switchChain)emit('switchDrop',{name:'Switch streak lost'})
+     f.switchChain=0
+     if(e.type!=='miss')f.switch=false
+   }else if((e.type==='perfect'||e.type==='gate'||e.type==='shortcut')&&!s.crash){
+     const value=e.type==='perfect'?300:150
+     f.switchBest=Math.max(f.switchBest,++f.switchChain)
+     s.points+=value;f.switchPoints+=value
+     emit('switchGate',{value,chain:f.switchChain,name:'Switch ×'+f.switchChain+' +'+value})
+   }
+ }
  function after(s,emit){
    const f=s.flow
    for(const e of s.events){
+     if(s.legend.plus)switchEvent(s,e,emit)
      if(e.type==='pole'||e.type==='bump')f.rebound=s.tick+34
      if(e.type==='perfect')add(s,1,90)
      if(e.type==='skim'||e.type==='carve'){add(s,1,90);f.focus=s.tick+40}
@@ -164,7 +197,7 @@ const Flow=(()=>{
        }
      }
    }
-   if(s.crash){stop(s);f.charge[0]=0}
+   if(s.crash){stop(s);f.charge[0]=0;f.switch=false;f.switchChain=0}
  }
  return {colors,init,hud,before,move,ride,shield,takeoff,updraft,after}
 })()

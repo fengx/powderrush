@@ -1,0 +1,53 @@
+{
+  "retina": {
+    "fps": 60,
+    "p95ms": 17.5,
+    "p99ms": 17.7,
+    "over33ms": 0,
+    "over50ms": 0,
+    "drawP95": 2.2,
+    "size": [
+      2180,
+      1409
+    ],
+    "seconds": 42.73,
+    "outcome": "",
+    "bursts": 6,
+    "ride": "4/4 moves · Gold rail",
+    "crew": 3
+  },
+  "phone": {
+    "fps": 59.9,
+    "p95ms": 17.7,
+    "p99ms": 18.1,
+    "over33ms": 1,
+    "over50ms": 1,
+    "drawP95": 4.1,
+    "size": [
+      780,
+      1688
+    ],
+    "seconds": 42.83,
+    "outcome": "",
+    "bursts": 6,
+    "ride": "4/4 moves · Gold rail",
+    "crew": 3
+  },
+  "desktop": {
+    "fps": 60,
+    "p95ms": 17.2,
+    "p99ms": 17.6,
+    "over33ms": 0,
+    "over50ms": 0,
+    "drawP95": 1.7,
+    "size": [
+      1280,
+      800
+    ],
+    "seconds": 42.86,
+    "outcome": "",
+    "bursts": 6,
+    "ride": "4/4 moves · Gold rail",
+    "crew": 3
+  }
+}

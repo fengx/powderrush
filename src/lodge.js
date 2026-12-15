@@ -16,19 +16,22 @@ function legendData(){
 }
 function prepareLegend(s,tape,storm){
  const data=legendData(),l=s.legend
+ l.plus=!tape||!!tape.legend?.plus
  const skin=tape?tape.legend?.skin:Number(read('legendSkin'))
  l.skin=suits[skin]?skin:0
  if(l.skin>=3){
    const [,id,suit,helmet,scarf]=suits[l.skin]
    s.rider=id;s.outfit={...Freestyle.crew[id].kit,suit,helmet,scarf,pack:helmet,accent:scarf}
  }
- Legend.restore(s,tape?tape.legend?.memory:{storm,wins:data.wins,fall:data.last===s.seed?data.fall:null})
+ if(l.plus)s.outfit=Hero.equip(s.outfit,l.skin)
+ Legend.restore(s,tape?tape.legend?.memory:{storm,crew:data.crew,wins:data.wins,fall:data.last===s.seed?data.fall:null})
 }
 function badgesFor(s){
- return [s.legend.vaults>0,s.duels.some(r=>r.win),!!(s.first.win&&s.legend.medal)]
+ return [s.legend.vaults>0,s.duels.some(r=>r.win)||!!s.legend.crewResults?.some(r=>r.place===1),!!(s.first.win&&s.legend.medal)]
 }
 function saveLegend(s){
  const data=legendData(),l=s.legend
+ if(l.plus)data.crew=Crew.archive(s)
  data.last=s.seed
  data.fall=l.mistakes.at(-1)
  const p=data.peaks[l.region]??={stars:[false,false,false],best:0}
@@ -77,6 +80,7 @@ function draft(s,act){
    }])
  dialog('draft',act?'Upgrade your kit':'Pick your first upgrade',
   '<div class="draftHead">ACT '+(act+1)+' / 3 &nbsp; · &nbsp; '+l.name+'<br><strong>'+Spectacle.preview(s,act*3+2)+'</strong></div>'+
+  (act&&s.course.mountain.sections[act*3-1].showpiece?.consequence?'<p>'+s.course.mountain.sections[act*3-1].showpiece.consequence+' · Follow the stars for bonuses</p>':'')+
   '<p>'+(l.storm?'Storm · '+(l.lead??12).toFixed(1)+'s lead. Hold ↑. ':'')+(act?'Pass 2 gates per regular section or lose 1 ♥.':'Pass 2 of 3 gates on each approach and high pass or lose 1 ♥.')+'</p>',
   [...cards,[act?'End run':'Back',()=>act?home():legendMenu(s.seed)]])
 }
@@ -90,15 +94,19 @@ function legendSummary(s){
   (l.storm?'<div>Storm chase · '+(s.first.win?'Escaped':Math.max(0,l.lead??12).toFixed(1)+'s lead')+'</div>':'')+
   (l.penalties?'<div>Gate penalties · −'+l.penalties+' ♥</div>':'')+
   (l.wagered?'<div>All in · '+(l.bet?'In play':l.jackpot?'Banked +'+l.jackpot:'Lost')+'</div>':'')+
+  (l.moves?'<div>'+Hero.moves[l.skin][0]+' ×'+l.moves+'</div>':'')+
+  (l.plus?Crew.summary(s):'')+
+  (s.flow.switchPoints?'<div>Switch +'+s.flow.switchPoints+' · Best chain '+s.flow.switchBest+'</div>':'')+
   (l.keys?' · Key ready':'')+
   (l.redeemed?' · Redemption +1,250':'')+
-  (l.scenes||[]).map(r=>'<div>'+(r.won?'✓ ':'× ')+r.name+' '+(r.bonus?'+'+r.bonus:'')+'</div>').join('')+
+  (l.scenes||[]).map(r=>'<div>'+(r.won?'✓ ':'× ')+r.name+' '+(r.bonus?'+'+r.bonus:'')+(r.rideLabel?' · '+r.rideLabel+(r.rideBonus?' +'+r.rideBonus:''):'')+'</div>').join('')+
   '<details><summary>Equipment & skills</summary>'+kit.map(o=>'<p>'+o.icon+' '+o.name+' · '+o.detail+'</p>').join('')+
   (l.gearPoints?'<p>Gear points +'+l.gearPoints.toLocaleString()+'</p>':'')+
   (l.delivered?'<p>Relics delivered · '+l.delivered+'</p>':'')+
   '<p>'+['Inferno','Phantom','Tempest'].map((name,i)=>((s.flow.mastered>>i)&1?'✓ ':'○ ')+name).join(' · ')+(s.flow.nova?' · ★ Supernova':'')+'</p>'+
   (l.fuse?'<p>Fusion · '+l.fuse+'</p>':'')+
   '<p>Inferno · Hold ↑ or drag up. Phantom · Center gates and skim edges. Tempest · Land tricks. Earn all three for Supernova.</p>'+
+  '<p>X or Brake + Jump · Turn 180°. Pass gates backwards, then turn forward to bank your chain.</p>'+
   '<p>Hold brake through a turn to slide, or on the halfpipe wall to ride it. Brake in the air to shorten a jump. Land on a gold rail to grind.</p></details></div>'
 }
 function legendMenu(seed){
@@ -121,7 +129,7 @@ function legendMenu(seed){
  '<p>9 forks · 3 upgrades · '+total+'/36 stars<br>'+(p?.best?'Best '+p.best.toLocaleString()+' · Trail '+seed:'Later events change with your route.')+'</p>'+
  (old?'<p>Crossed skis mark your last crash. Pass cleanly for +1,250.</p>':''),
  [['Ski Legend',()=>openDescent(0,seed)],['Shuffle trail',()=>legendMenu(seed-seed%1000+(seed+137)%1000)],
- ['Map & rules',()=>legendRules(s)],['Race suits',()=>legendSkins(seed)],['Storm chase'+(p?.storm?' ★':''),()=>openDescent(0,seed,true)],['Back',home]])
+ ['Map & rules',()=>legendRules(s)],['Race suits',()=>legendSkins(seed)],['Storm chase'+(p?.storm?' ★':''),()=>openDescent(0,seed,true)],['Stunt park',()=>stuntMenu()],['Back',home]])
  document.querySelectorAll('.peakNav button').forEach((b,i)=>b.onclick=()=>legendMenu(30000+(l.region+(i?1:11))%12*1000+seed%1000))
 }
 function challengeTrail(weekly=false){
@@ -132,6 +140,7 @@ function legendRules(s){
  const link=new URL(location.href);link.search='?legend='+s.seed
  dialog('legendRules','Trail '+s.seed,Atlas.view(s,true)+
  '<p>Pass 2 gates in each regular section or lose a heart. Take a key left, then steer far left two forks later for a vault. Race on the right by touching the star. At the second fork, earn first aid with 2 gates or try a clean line. Win the last event and finish for a medal.</p>'+
+ '<p>Press X or hold Brake and tap Jump to ski backwards. Pass gates, then do another 180° to bank. In high passes, draft behind other racers, clear two gates and beat them to the third. No contact damage.</p>'+
  '<p>Hold ↑ for Inferno, center gates for Phantom, land tricks for Tempest. Earn all three for Supernova.</p>'+
  '<p>Bank left at a lodge. Carry right to double. Once per run, go all in at the far right and take the right fork and hit three gold centers for ×5.</p>'+
  '<p>Storm chase · Start 12 seconds ahead of moving snow. Hold ↑. Win a duel or event for 2 extra seconds. Zero ends the run.</p><p>Send a friend this same mountain</p><a id="mountainLink">Challenge link · '+s.seed+'</a>',
@@ -141,16 +150,16 @@ function legendRules(s){
 }
 function legendSkins(seed){
  const chosen=Number(read('legendSkin'))||0
- dialog('legendSkins','Race suits','<p>Use your regular rider or choose a Legend suit and its signature trick.</p><div id="wardrobe"></div>',[['Use regular rider',()=>{save('legendSkin','0');legendMenu(seed)}],['Back',()=>legendMenu(seed)]])
+ dialog('legendSkins','Race suits','<p>Choose a rider for Legend. Each has a special move.</p><div id="wardrobe"></div>',[['Use regular rider',()=>{save('legendSkin','0');legendMenu(seed)}],['Back',()=>legendMenu(seed)]])
  for(let i=3;i<suits.length;i++){
    const [name,id,suit,helmet,scarf]=suits[i]
    const b=document.createElement('button')
-   b.innerHTML='<canvas width="140" height="160"></canvas>'+name+'<small>'+Freestyle.crew[id].move+'</small>'
+   b.innerHTML='<canvas width="140" height="160"></canvas>'+name+'<small>'+Hero.moves[i][0]+'</small><span>'+Hero.moves[i][1]+'</span>'
    b.setAttribute('aria-pressed',chosen===i)
    $('#wardrobe').append(b)
    const prev=c
    c=b.firstChild.getContext('2d')
-   try{rider(70,144,.83,.1,0,0,true,{kit:{...Freestyle.crew[id].kit,suit,helmet,scarf,accent:scarf}})}finally{c=prev}
+   try{rider(77,141,.71,.1,0,0,true,{kit:Hero.equip({...Freestyle.crew[id].kit,suit,helmet,scarf,accent:scarf},i)})}finally{c=prev}
    b.onclick=()=>{save('legendSkin',String(i));legendMenu(seed)}
  }
 }

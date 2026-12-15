@@ -2,7 +2,7 @@ const S=require('../src/physics'),L=require('../src/legend'),G=require('../src/g
 const assert=require('node:assert/strict')
 const matrix={}
 for(const policy of ['idle','weave','safe','right','stormSafe','stormRight','stormMixed','stormCruise']){
- const a=matrix[policy]={runs:0,finished:0,gold:0,vault:0,duels:0,duelWins:0,score:0,penalties:0,crashes:0,caught:0,allIn:0,jackpots:0}
+ const a=matrix[policy]={runs:0,finished:0,gold:0,vault:0,duels:0,duelWins:0,sprints:0,podiums:0,score:0,penalties:0,crashes:0,caught:0,allIn:0,jackpots:0}
  for(let p=0;p<12;p++)for(let j=0;j<4;j++){
    const s=S.create('descent',30000+1000*p+j*231),l=s.legend
    L.restore(s,{storm:policy.startsWith('storm')})
@@ -20,6 +20,7 @@ for(const policy of ['idle','weave','safe','right','stormSafe','stormRight','sto
      if(s.events.some(e=>e.name?.startsWith('Jackpot +')))a.jackpots++
    }
    assert(s.outcome&&Number.isSafeInteger(s.score))
+   a.sprints+=l.crewResults?.length||0;a.podiums+=l.crewResults?.filter(r=>r.place===1).length||0
    a.runs++;a.finished+=+!!s.first.win;a.gold+=+(!!s.first.win&&!!l.medal)
    a.vault+=l.vaults;a.duels+=s.duels.length;a.duelWins+=s.duels.filter(r=>r.win).length
    a.penalties+=l.penalties||0;a.score+=s.score;a.crashes+=l.mistakes.length;a.caught+=+(s.outcome==='Storm caught you')
@@ -28,4 +29,4 @@ for(const policy of ['idle','weave','safe','right','stormSafe','stormRight','sto
  a.score=Math.round(a.score/a.runs)
 }
 console.table(matrix)
-require('fs').writeFileSync('planning/m16/balance.json',JSON.stringify(matrix,null,2)+'\n')
+require('fs').writeFileSync('planning/m16plus/balance.json',JSON.stringify(matrix,null,2)+'\n')

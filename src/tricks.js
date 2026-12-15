@@ -11,8 +11,8 @@ const Freestyle=(()=>{
   yellow:[1.24,'Long jump','#f49400'],ice:[1.12,'Glacier','#16a6ba'],big:[1.44,'Big air','#454ce7'],
   curve:[1.32,'Bank','#e15239'],hidden:[1.9,'Sky path','#832ab4'],moving:[1.55,'Slider','#099678']
  }
- const tricks={hop:25,grab:75,flip:150,backflip:175,spin:200,cross:250,double:450,helicopter:600,triple:900}
- const names={hop:'Hop',grab:'Grab',flip:'Front flip',backflip:'Backflip',spin:'360',cross:'Crossed skis',double:'Double flip',helicopter:'Helicopter',triple:'Triple flip'}
+ const tricks={pivot:125,hop:25,grab:75,flip:150,backflip:175,spin:200,cross:250,double:450,helicopter:600,triple:900}
+ const names={pivot:'180°',hop:'Hop',grab:'Grab',flip:'Front flip',backflip:'Backflip',spin:'360',cross:'Crossed skis',double:'Double flip',helicopter:'Helicopter',triple:'Triple flip'}
  function takeoff(s,o){
    const k=o?.kind||(o?.big?'big':o?'blue':null)
    s.signature=null;s.ramp=k;s.flight=(k?ramps[k][0]:.76)*(s.ground==='cosmic'?1.47:1)
@@ -22,7 +22,18 @@ const Freestyle=(()=>{
    if(k==='hidden')s.sky=s.d+154
    if(k==='ice')s.v*=1.45
  }
+ function pivot(s,dir,emit){
+   if(!s.legend?.plus||!s.air||s.trick||s.air<.30){
+     emit('pivotLate',{name:'180° · Try on takeoff'})
+     return
+   }
+   s.trick='pivot';s.chainTricks.push('pivot')
+   s.turnTime=s.air;s.prepared=true
+   s.flow.pivotDir=Math.sign(dir||s.lean||1)
+   emit('pivot',{name:s.flow.switch?'180° · Forward':'180° · Switch'})
+ }
  function act(s,dir,emit){
+   if(s.trick==='pivot')return
    if((!s.ramp&&s.trick)||s.chainTricks.length>=3)return
    if(s.air<.26){s.late=true;return}
    if(s.trick&&s.turns<.84)return
@@ -37,6 +48,15 @@ const Freestyle=(()=>{
  }
  function update(s,held,dt){
    if(!s.trick)return
+   // The skis follow a half turn with an eased takeoff and landing.
+   // Use remaining flight time so that air brakes shorten the move cleanly.
+   if(s.trick==='pivot'){
+     const duration=Math.min(.58,s.turnTime)
+     const q=Math.max(0,Math.min(1,Math.max((s.turnTime-s.air)/duration,1-s.air/duration)))
+     s.turns=q*q*(3-2*q)
+     s.rotation=s.turns*.5
+     return
+   }
    const rate=s.assist?2.6:2.25
    if(!held)s.prepared=true
    if(['grab','cross'].includes(s.trick)){
@@ -73,12 +93,15 @@ const Freestyle=(()=>{
      else score=Math.min(50,score)
      s.flatReady=false
    }
+   // A clean trick starting backwards gets half again. The hop itself
+   // doesn't multiply and ordinary flat-ground anti-spam still applies.
+   if(s.flow?.switch&&s.trick&&s.trick!=='pivot'&&score)score+=Math.floor(score*.5)
    const signature=s.signature&&grade==='perfect'&&s.ramp&&!['race','frenzy'].includes(s.id)?s.signature:null
    if(signature){score+=450;s.specials=(s.specials||0)+1}
    s.ramp=null;s.signature=null
    return {grade,signature,bonus:score,name:moves.map(k=>names[k]).join(' + '),moves}
  }
- return {crew,ramps,tricks,names,takeoff,act,update,land}
+ return {crew,ramps,tricks,names,takeoff,act,pivot,update,land}
 })()
 if(typeof module!=='undefined')module.exports=Freestyle
 
@@ -88,7 +111,7 @@ const poses={
  tuck:[20,-.5,-.06,0,-.08],brake:[28,-.35,.39,0,-.21],look:[4,.16,0,.18,.65],goggles:[0,1.3,0,0,-.2],
  plant:[8,-.35,.12,.08,-.22],load:[21,-.1,.18,0,.2],launch:[-9,1,.32,0,-.15],fly:[-2,.46,.4,0,.2],
  grab:[19,-.8,.53,.3,-.25],cross:[9,.88,-.87,0,-.12],flip:[24,-.43,.2,0,.24],backflip:[13,.92,.1,0,-.25],
- spin:[7,1,.24,.1,.2],flail:[1,1.23,.7,.25,.45],prepare:[2,.25,.18,0,.07],land:[22,-.4,0,0,.26],
+ pivot:[9,.85,.08,.1,.2],spin:[7,1,.24,.1,.2],flail:[1,1.23,.7,.25,.45],prepare:[2,.25,.18,0,.07],land:[22,-.4,0,0,.26],
  celebrate:[-8,1.78,.16,0,-.1],surprise:[-4,.94,.37,0,.2],panic:[3,1.33,.19,-.16,-.27],
  dizzy:[12,.24,.2,.4,-.45],shake:[8,.65,.13,-.17,.3],recover:[10,.47,.12,0,.17],
  buried:[32,1.42,.19,.6,.6],record:[-9,1.94,.18,.15,-.18],extreme:[24,-.64,-.1,0,-.15]
@@ -115,6 +138,10 @@ function poseFor(s){
    if(flow.airbrake){arms=1.25;spread=.85;twist=0;crouch=-6}
    if(flow.wall){arms=.88;twist=.36*Math.sign(s.x);crouch=18}
  }
+ if(flow?.switch&&!s.air&&!s.crash&&!s.outcome){
+   const look=(s.lean<-.13?-1:s.lean>.13?1:flow.pivotDir||1)
+   twist-=look*.16;head+=look*.27;arms+=.20;spread+=.045
+ }
  const elapsed=s.flight-s.air
  const preload=s.air&&!s.ramp&&elapsed<.1?Math.sin(pi*elapsed/.1):0
  const lip=s.charge?Math.min(1,s.charge/.65):state==='load'?Math.min(1,(s.time-s.last.launchPad)/.22):0
@@ -122,7 +149,7 @@ function poseFor(s){
  const edge=s.air||s.crash?0:s.braking?(s.lean<0?-1:1):s.lean
  const kick=state==='skate'?Math.sin(t*13)*7:0
  const flex=['flail','dizzy','shake','skate','panic'].includes(state)?Math.sin(t*27)*.36:0
- return {state,edge,kick,flow,tuck:crouch*(state==='land'?impact:state==='load'?lip:1)+preload*32,
+ return {state,edge,kick,flow,switchYaw:s.trick==='pivot'?s.turns*flow.pivotDir*pi:0,tuck:crouch*(state==='land'?impact:state==='load'?lip:1)+preload*32,
   arms:arms+flex-impact*.56-preload*1.25,
   spread,twist:twist+flex,head:head-flex,pace:s.speed}
 }

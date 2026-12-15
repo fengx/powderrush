@@ -30,6 +30,7 @@ const Challengers=(()=>{
        if(m.energy===goal&&!m.ready){m.ready=true;emit('ability',{name:label+' ready'})}
      }
    }
+   if(s.legend?.plus)(typeof module==='undefined'?Crew:require('./crew')).update(s,emit,sample)
    if(!r||r.done)return
    const t=s.d-q.start
    if(t<50)return

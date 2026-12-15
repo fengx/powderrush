@@ -69,7 +69,7 @@ const Stakes=(()=>{
      }
      if(e.type==='signature')recover(s,emit,'Signature')
    }
-   if(q!==m.sections.at(-1)&&t>=1030&&!q.paid){
+   if(!s.legend?.park&&q!==m.sections.at(-1)&&t>=1030&&!q.paid){
      v.lodge=true
      if(t>=1360){
        v.lodge=false;q.paid=true

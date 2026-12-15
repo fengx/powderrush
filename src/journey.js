@@ -23,7 +23,7 @@ const Journey=(()=>{
    q.band=m.band;q.gates=s.gates
    q.adjust=[.08,.04,0,-.02,-.04][m.band]
    q.rate=[.94,.98,1,1.04,1.08][m.band]
-   q.rest=m.sections.indexOf(q)%5===3
+   q.rest=!!s.legend?.park||m.sections.indexOf(q)%5===3
  }
  function track(s){
    const m=s.course.mountain

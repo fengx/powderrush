@@ -28,6 +28,10 @@ const Effects=(()=>{
       const a=M+e.x*U*.76,k=e.type
       let text=e.name||words[k]
       if(k==='aurora'||k==='arc')for(const side of [-1,1])spray(px+side*32,599,side>0?'#30fff0':'#ff65d6',26,420,'star',side*.54)
+      if(['surf','switchOn','coupling','roof','duck'].includes(k))spray(px,600,k==='surf'?'#63ecff':gold,18,270,'crystal')
+      if(['switchCash','surfFinish','trainFinish'].includes(k)){
+        spray(px,545,gold,38,360,'star');spray(px,600,white,1,0,'ring')
+      }
       if(k==='carve')spray(px,605,'#10baff',46,410,'star')
       if(['crown','cash','recoverHeart','signature'].includes(k)){
         const tint=k==='recoverHeart'?'#ff3661':k==='signature'?s.outfit?.accent||white:gold

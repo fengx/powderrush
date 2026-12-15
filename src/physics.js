@@ -50,6 +50,11 @@ const Ski = (() => {
     magic.update(s,dt)
     if(!s.powers.freeze)s.worldTime+=dt*s.timeScale
     if(s.stop>0){s.stop-=dt;return}
+    const pivot=!!(s.legend?.plus&&jump&&brake&&!held&&!s.charge)
+    if(pivot){
+      // Neither the X shortcut nor a two-thumb chord should brake a launch.
+      jump=brake=false
+    }
     if(s.legend){
       legend().before(s,emit,dir,jump,held,brake,accelerate)
       flow.before(s,emit,dir,brake,accelerate)
@@ -89,6 +94,10 @@ const Ski = (() => {
       }
     }
     if(C.mountain)jump=edges.controls(s,jump,held,brake,emit,dt)
+    if(pivot&&!s.crash){
+      if(!s.air)launch('jump')
+      free.pivot(s,dir,emit)
+    }
     if(jump&&!s.crash){
       if(!s.air)launch('jump')
       else free.act(s,dir,emit)
